@@ -1578,7 +1578,7 @@
         <div style="display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" onclick="openScanModal()">📷 <span data-i18n="scanBookBtn">Scan Book</span></button>
           <span id="existingEntryBadge" class="pill pill-ok hidden">✓ Existing Entry Loaded</span>
-          <span id="scannedFromBookBadge" class="pill pill-info hidden">📷 Scanned from Book</span>
+          <span id="existingFromScanPill" class="pill pill-info hidden">📷 Scanned from Book</span>
         </div>
 
         <select id="staffSelect" class="select-input" onchange="onStaffSelectChange()"></select>
@@ -1607,7 +1607,10 @@
           <label for="reqDateInput" style="display:block;font-size:0.74rem;font-weight:800;margin-bottom:5px;color:var(--primary);">
             📅 Date of Request (FCFS Priority — Helper &amp; PIC)
           </label>
-          <input id="reqDateInput" type="date" autocomplete="off" class="date-input" />
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="reqDateInput" type="date" autocomplete="off" class="date-input" style="flex:1;" onchange="onTab1ReqDateChange(this.value)" />
+            <button type="button" class="btn btn-sm" onclick="clearTab1ReqDate()" title="Clear Date of Request">✕ Clear</button>
+          </div>
         </div>
 
         <div id="cutoffNoticeBar" class="alert-strip alert-warn hidden"></div>
@@ -2113,8 +2116,9 @@
       <p id="editDateDesc" style="font-size:0.8rem;color:var(--text-sec);margin:0 0 10px;"></p>
       <label for="editDateModalInput" style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:5px;">Booking Date (Updates FCFS Priority)</label>
       <input id="editDateModalInput" type="date" autocomplete="off" class="date-input" />
-      <div style="display:flex;gap:8px;margin-top:12px;">
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <button type="button" id="saveReqDateBtn" class="btn btn-primary" style="flex:1;" onclick="saveEditedRequestDate()">Save Date</button>
+        <button type="button" id="clearReqDateBtn" class="btn btn-danger" onclick="clearEditedRequestDate()">🗑 Clear Date</button>
         <button type="button" class="btn" onclick="closeModal('editDateModal')">Cancel</button>
       </div>
     </div>
@@ -2395,6 +2399,8 @@
       draftDays: ["", "", "", "", "", "", ""],
       draftRemarks: "",
       draftReqDateIso: "",
+      draftReqDateCleared: false,
+      draftFromScan: false,
       weeksData: {},
       rosterSnapshots: {},
       fetchedWeekSnaps: {},
@@ -2502,6 +2508,14 @@
         converted = true;
       }
       return { days: out, converted };
+    }
+
+    function stripScanTag(rawRemark) {
+      return String(rawRemark || "")
+        .replace(/\s*[•|-]\s*Scanned from Book\b/ig, "")
+        .replace(/^Scanned from Book\s*[:•-]?\s*/i, "")
+        .replace(/\s*\(Scanned from Book\)\s*$/i, "")
+        .trim();
     }
 
     function dispDateToIso(disp) {
@@ -2730,14 +2744,19 @@
       if (action === "submitRequest") {
         const resHkm = enforceHkmBeforeHrm(body.days || []);
         const idx = wk.entries.findIndex((e) => e.staffId === body.staffId);
-        const dispDate = body.reqDateIso ? isoToDispDate(body.reqDateIso) : isoToDispDate(todayMytIso());
-        const loggedAt = (body.reqDateIso || todayMytIso()) + " 12:00:00";
+        const clearDate = !!body.clearReqDate;
+        const dispDate = clearDate
+          ? ""
+          : (body.reqDateIso ? isoToDispDate(body.reqDateIso) : (idx >= 0 ? wk.entries[idx].dispDate : isoToDispDate(todayMytIso())));
+        const loggedAt = clearDate
+          ? ""
+          : (body.reqDateIso ? `${body.reqDateIso} 12:00:00` : (idx >= 0 ? wk.entries[idx].loggedAt : `${todayMytIso()} 12:00:00`));
         const obj = {
           staffId: body.staffId,
-          loggedAt: idx >= 0 && !body.reqDateIso ? wk.entries[idx].loggedAt : loggedAt,
-          dispDate: idx >= 0 && !body.reqDateIso ? wk.entries[idx].dispDate : dispDate,
+          loggedAt,
+          dispDate,
           days: resHkm.days,
-          remarks: stripLegacyScanTag(body.remarks),
+          remarks: stripScanTag(body.remarks),
           inBook: idx >= 0 ? wk.entries[idx].inBook : false,
           pending: !!body.pending,
           fromScan: idx >= 0 ? !!wk.entries[idx].fromScan : false
@@ -2766,9 +2785,14 @@
       }
       if (action === "updateRequestDate") {
         const ent = wk.entries.find((e) => e.staffId === body.staffId);
-        if (ent && body.reqDateIso) {
-          ent.dispDate = isoToDispDate(body.reqDateIso);
-          ent.loggedAt = `${body.reqDateIso} 12:00:00`;
+        if (ent) {
+          if (body.clearDate) {
+            ent.dispDate = "";
+            ent.loggedAt = "";
+          } else if (body.reqDateIso) {
+            ent.dispDate = isoToDispDate(body.reqDateIso);
+            ent.loggedAt = `${body.reqDateIso} 12:00:00`;
+          }
         }
         saveLocalCache();
         return { ok: true, weekLabel: wkLabel, weekData: wk };
@@ -3082,6 +3106,8 @@
         state.draftDays = ["", "", "", "", "", "", ""];
         state.draftRemarks = "";
         state.draftReqDateIso = todayMytIso();
+        state.draftReqDateCleared = false;
+        state.draftFromScan = false;
         const rmkEl = document.getElementById("remarksInput");
         if (rmkEl) rmkEl.value = "";
         const dtEl = document.getElementById("reqDateInput");
@@ -3094,17 +3120,34 @@
       if (existing) {
         state.draftDays = existing.days.slice(0, 7);
         while (state.draftDays.length < 7) state.draftDays.push("");
-        state.draftRemarks = stripLegacyScanTag(existing.remarks || "");
-        state.draftReqDateIso = dispDateToIso(existing.dispDate) || todayMytIso();
+        state.draftFromScan = !!existing.fromScan || /scanned from book/i.test(existing.remarks || "");
+        state.draftRemarks = stripScanTag(existing.remarks);
+        state.draftReqDateIso = dispDateToIso(existing.dispDate) || "";
+        state.draftReqDateCleared = !state.draftReqDateIso;
       } else {
         state.draftDays = ["", "", "", "", "", "", ""];
         state.draftRemarks = "";
         state.draftReqDateIso = todayMytIso();
+        state.draftReqDateCleared = false;
+        state.draftFromScan = false;
       }
       const rmkEl = document.getElementById("remarksInput");
       if (rmkEl) rmkEl.value = state.draftRemarks;
       const dtEl = document.getElementById("reqDateInput");
       if (dtEl) dtEl.value = state.draftReqDateIso;
+    }
+
+    function onTab1ReqDateChange(val) {
+      state.draftReqDateIso = String(val || "").trim();
+      state.draftReqDateCleared = !state.draftReqDateIso;
+    }
+
+    function clearTab1ReqDate() {
+      state.draftReqDateIso = "";
+      state.draftReqDateCleared = true;
+      const dtEl = document.getElementById("reqDateInput");
+      if (dtEl) dtEl.value = "";
+      showToast("Date of Request cleared (tap Submit to save).");
     }
 
     function selectDay(dayIdx) {
@@ -3156,8 +3199,10 @@
         ? (staff.type === "office" ? `Office • ${staff.sched}` : "Shift Porter")
         : "—";
       document.getElementById("existingEntryBadge").classList.toggle("hidden", !existing);
-      const scanBadgeEl = document.getElementById("scannedFromBookBadge");
-      if (scanBadgeEl) scanBadgeEl.classList.toggle("hidden", !(existing && isEntryFromScan(existing)));
+      const scanPillEl = document.getElementById("existingFromScanPill");
+      if (scanPillEl) scanPillEl.classList.toggle("hidden", !(existing && state.draftFromScan));
+
+      // Hours & SSPA Stats
       const sspaEl = document.getElementById("statSspa");
       let jjb = 0;
       if (!staff) {
@@ -3277,13 +3322,15 @@
       const enforced = enforceHkmBeforeHrm(state.draftDays);
       if (enforced.converted) {
         state.draftDays = enforced.days;
-        showToast("HRM-only converted to HKM automatically.");
+        renderRequestTab();
+        showToast("HRM-only automatically converted to HKM ✓");
       }
-
-      const remarks = document.getElementById("remarksInput").value.trim();
-      const reqDateIso = (state.role === "helper" || state.role === "pic")
+      const remarks = stripScanTag(document.getElementById("remarksInput").value);
+      const isHelperOrPic = state.role === "helper" || state.role === "pic";
+      const reqDateIso = isHelperOrPic
         ? document.getElementById("reqDateInput").value.trim()
         : "";
+      const clearReqDate = isHelperOrPic && (!reqDateIso || state.draftReqDateCleared);
 
       const btn = document.getElementById("submitReqBtn");
       btn.disabled = true;
@@ -3295,7 +3342,8 @@
           staffId: state.staffId,
           days: state.draftDays,
           remarks,
-          reqDateIso,
+          reqDateIso: clearReqDate ? "" : reqDateIso,
+          clearReqDate,
           pending: false,
           pin: state.pin
         });
@@ -3436,11 +3484,15 @@
       }
 
       tbody.innerHTML = filtered.map((ent) => {
-        const fromScan = isEntryFromScan(ent);
-        const cleanRemark = stripLegacyScanTag(ent.remarks || "");
-        const scanPill = fromScan
-          ? `<span class="pill pill-info" style="font-size:0.63rem;padding:2px 6px;margin-top:3px;">📷 Scanned from Book</span>`
+        const isScanned = !!ent.fromScan || /scanned from book/i.test(ent.remarks || "");
+        const cleanRmk = stripScanTag(ent.remarks);
+        const scanBadge = isScanned
+          ? `<span class="pill pill-info" style="font-size:0.64rem;padding:2px 7px;margin-right:4px;">📷 Scanned from Book</span>`
           : "";
+        const remarkCellHtml = (scanBadge || cleanRmk)
+          ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;">${scanBadge}${cleanRmk ? `<span>${escapeHtml(cleanRmk)}</span>` : ""}</div>`
+          : "—";
+
         const dateBtn = isHelperOrPic
           ? `<button type="button" class="date-edit-btn" onclick="openEditDateModal('${ent.staffId}', '${escapeHtml(ent.dispDate || "")}')">📅 ${escapeHtml(ent.dispDate || "Set Date")} ✎</button>`
           : `<span style="font-size:0.7rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate || "—")}</span>`;
@@ -3454,10 +3506,9 @@
             <td class="left">
               <div style="font-weight:800;">${escapeHtml(ent.staffId)}</div>
               <div style="margin-top:3px;">${dateBtn}</div>
-              ${scanPill ? `<div>${scanPill}</div>` : ""}
             </td>
             ${DAY_SHORT.map((_, d) => `<td>${renderDayBadge(ent, d)}</td>`).join("")}
-            <td class="left" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(cleanRemark || "—")}</td>
+            <td class="left" style="max-width:210px;">${remarkCellHtml}</td>
             <td>${inBookCell}</td>
             <td>
               <div style="display:inline-flex;gap:4px;">
@@ -3471,8 +3522,8 @@
 
       // Mobile Portrait Zero-Scroll Cards
       mobileList.innerHTML = filtered.map((ent) => {
-        const fromScan = isEntryFromScan(ent);
-        const cleanRemark = stripLegacyScanTag(ent.remarks || "");
+        const isScanned = !!ent.fromScan || /scanned from book/i.test(ent.remarks || "");
+        const cleanRmk = stripScanTag(ent.remarks);
         const dateBtn = isHelperOrPic
           ? `<button type="button" class="date-edit-btn" onclick="openEditDateModal('${ent.staffId}', '${escapeHtml(ent.dispDate || "")}')">📅 ${escapeHtml(ent.dispDate || "Set Date")} ✎</button>`
           : `<span style="font-size:0.7rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate || "—")}</span>`;
@@ -3485,11 +3536,11 @@
           <div class="lb-mcard">
             <div class="lb-mcard-top">
               <div>
-                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                  <span style="font-weight:800;font-size:0.86rem;">${escapeHtml(ent.staffId)}</span>
-                  ${fromScan ? `<span class="pill pill-info" style="font-size:0.62rem;padding:2px 6px;">📷 Scanned from Book</span>` : ""}
+                <div style="font-weight:800;font-size:0.86rem;">${escapeHtml(ent.staffId)}</div>
+                <div style="margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  ${dateBtn}
+                  ${isScanned ? `<span class="pill pill-info" style="font-size:0.63rem;padding:2px 6px;">📷 Scanned from Book</span>` : ""}
                 </div>
-                <div style="margin-top:3px;">${dateBtn}</div>
               </div>
               <div style="display:flex;gap:5px;align-items:center;">
                 ${bookBtn}
@@ -3505,7 +3556,7 @@
                 </div>
               `).join("")}
             </div>
-            ${cleanRemark ? `<div style="margin-top:7px;font-size:0.73rem;color:var(--text-sec);">📝 ${escapeHtml(cleanRemark)}</div>` : ""}
+            ${cleanRmk ? `<div style="margin-top:7px;font-size:0.73rem;color:var(--text-sec);">📝 ${escapeHtml(cleanRmk)}</div>` : ""}
           </div>
         `;
       }).join("");
@@ -3575,7 +3626,7 @@
       const wk = getCurrentWeek();
       state.editDateCtx = { staffId, weekLabel: wk.label };
       document.getElementById("editDateDesc").textContent = `${staffId} — ${wk.label}`;
-      document.getElementById("editDateModalInput").value = dispDateToIso(currentDisp) || todayMytIso();
+      document.getElementById("editDateModalInput").value = dispDateToIso(currentDisp) || "";
       openModal("editDateModal");
     }
 
@@ -3583,7 +3634,7 @@
       if (!state.editDateCtx) return;
       const reqDateIso = document.getElementById("editDateModalInput").value.trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(reqDateIso)) {
-        showToast("Please pick a valid date.");
+        showToast("Please pick a valid date (or tap Clear Date).");
         return;
       }
       const btn = document.getElementById("saveReqDateBtn");
@@ -3595,11 +3646,13 @@
           weekLabel: state.editDateCtx.weekLabel,
           staffId: state.editDateCtx.staffId,
           reqDateIso,
+          clearDate: false,
           pin: state.pin
         });
         if (!res || !res.ok) throw new Error((res && res.error) || "Update failed");
         applyRemoteWeekResponse(res);
         closeModal("editDateModal");
+        loadDraftForCurrentSelection();
         renderAll();
         showToast("Date of Request updated ✓");
       } catch (err) {
@@ -3608,6 +3661,35 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Save Date";
+      }
+    }
+
+    async function clearEditedRequestDate() {
+      if (!state.editDateCtx) return;
+      const btn = document.getElementById("clearReqDateBtn");
+      btn.disabled = true;
+      btn.textContent = "Clearing...";
+      try {
+        const res = await apiPost({
+          action: "updateRequestDate",
+          weekLabel: state.editDateCtx.weekLabel,
+          staffId: state.editDateCtx.staffId,
+          reqDateIso: "",
+          clearDate: true,
+          pin: state.pin
+        });
+        if (!res || !res.ok) throw new Error((res && res.error) || "Clear date failed");
+        applyRemoteWeekResponse(res);
+        closeModal("editDateModal");
+        loadDraftForCurrentSelection();
+        renderAll();
+        showToast("Date of Request cleared ✓");
+      } catch (err) {
+        logClientError("clearRequestDate", err.message || String(err));
+        showToast(err.message || "Could not clear date");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🗑 Clear Date";
       }
     }
 
@@ -4055,7 +4137,7 @@
             const cleanDays = enforceHkmBeforeHrm(ent.days || ["", "", "", "", "", "", ""]).days;
             const dispDate = ent.dispDate || isoToDispDate(todayMytIso());
             const reqDateIso = dispDateToIso(dispDate) || todayMytIso();
-            const rmk = stripLegacyScanTag(ent.remarks || "");
+            const rmk = stripScanTag(ent.remarks || "");
             if (!mergedByPair[pairKey]) {
               mergedByPair[pairKey] = {
                 checked: true,
@@ -4065,7 +4147,8 @@
                 days: cleanDays,
                 remarks: rmk,
                 dispDate,
-                reqDateIso
+                reqDateIso,
+                dateCleared: false
               };
             } else {
               const ex = mergedByPair[pairKey];
@@ -4161,15 +4244,18 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
               <span class="pill pill-info">📷 Scanned from Book</span>
               ${isHelperOrPic ? `
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;">
-                  📅 Booked:
-                  <input type="date" autocomplete="off" class="date-input" style="width:auto;padding:4px 7px;font-size:0.73rem;" value="${escapeHtml(ent.reqDateIso)}" onchange="updateScanEntryField(${idx}, 'reqDateIso', this.value)" />
-                </label>
-              ` : `<span style="font-size:0.71rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate)}</span>`}
+                <div style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;">
+                    📅 Booked:
+                    <input type="date" autocomplete="off" class="date-input" style="width:auto;padding:4px 7px;font-size:0.73rem;" value="${escapeHtml(ent.reqDateIso || "")}" onchange="updateScanEntryField(${idx}, 'reqDateIso', this.value)" />
+                  </label>
+                  <button type="button" class="btn btn-sm" style="padding:4px 7px;" title="Clear Date" onclick="clearScanEntryDate(${idx})">✕</button>
+                </div>
+              ` : `<span style="font-size:0.71rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate || "—")}</span>`}
             </div>
 
             <div style="margin-top:7px;">
-              <input type="text" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input" style="padding:7px 9px;font-size:0.76rem;" placeholder="Remark / Reason (e.g. Balik kampung, temujanji klinik...)" value="${escapeHtml(ent.remarks)}" oninput="updateScanEntryField(${idx}, 'remarks', this.value)" />
+              <input type="text" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" class="remarks-input" style="padding:7px 9px;font-size:0.76rem;" value="${escapeHtml(ent.remarks || "")}" placeholder="📝 Real remark / reason (optional, e.g. balik kampung, klinik)..." oninput="updateScanEntryField(${idx}, 'remarks', this.value)" />
             </div>
           </div>
         `;
@@ -4183,8 +4269,19 @@
     function updateScanEntryField(idx, field, val) {
       if (!state.scanEntries[idx]) return;
       state.scanEntries[idx][field] = val;
-      if (field === "reqDateIso") state.scanEntries[idx].dispDate = isoToDispDate(val);
+      if (field === "reqDateIso") {
+        state.scanEntries[idx].dispDate = isoToDispDate(val);
+        state.scanEntries[idx].dateCleared = !val;
+      }
       if (field === "weekLabel") renderScanEntries();
+    }
+
+    function clearScanEntryDate(idx) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].reqDateIso = "";
+      state.scanEntries[idx].dispDate = "";
+      state.scanEntries[idx].dateCleared = true;
+      renderScanEntries();
     }
 
     function updateScanEntryDay(idx, dayIdx, val) {
@@ -4200,10 +4297,11 @@
           weekLabel: e.weekLabel,
           staffId: e.staffId,
           days: enforceHkmBeforeHrm(e.days).days,
-          remarks: stripLegacyScanTag(e.remarks),
+          remarks: stripScanTag(e.remarks),
           fromScan: true,
-          dispDate: e.dispDate,
-          reqDateIso: e.reqDateIso,
+          dispDate: e.dateCleared ? "" : e.dispDate,
+          reqDateIso: e.dateCleared ? "" : e.reqDateIso,
+          clearDate: !!e.dateCleared || (!e.reqDateIso && !e.dispDate),
           mergeMode
         }));
       if (!items.length) {
