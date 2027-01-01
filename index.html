@@ -1417,6 +1417,9 @@
             <tbody id="bookBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
     <!-- ================= TAB 3: 2027 ROSTER (LIVE 2-WAY SHEET SYNC) ================= -->
     <section id="pane-roster" class="hidden">
       <div class="card">
@@ -2429,13 +2432,6 @@
           ? `Synced to "${syncRes.tabName}" (${parts.join(", ")}) ✓`
           : `Roster tab "${syncRes.tabName}" already up to date ✓`);
       }
-    }
-
-    function applyRemoteWeekData(weekLabel, weekData) {
-      const target = WEEKS.find((w) => w.label.toUpperCase() === String(weekLabel || "").toUpperCase());
-      if (!target || !weekData) return;
-      target.entries = Array.isArray(weekData.entries) ? weekData.entries : [];
-      target.overrides = (weekData.overrides && typeof weekData.overrides === "object") ? weekData.overrides : {};
     }
 
     // =========================================================================
