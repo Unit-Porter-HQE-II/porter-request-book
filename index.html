@@ -1990,7 +1990,7 @@
     // 2. EXACT 12-PORTER LINEUP, SABAH 2027-28 HKA & SHIFT DEFINITIONS
     // =========================================================================
     const STAFF = [
-      { id: "NURAIN",            name: "NURAIN BINTI SABIH",                 nickname: "Princess", type: "office", sched: "WBF",       floorMonFri: false },
+      { id: "NURAIN",            name: "NURAIN BINTI SABIH",                 type: "office", sched: "WBF",       floorMonFri: false },
       { id: "JUSTINE",           name: "JUSTINE DYONINSIUS",                 type: "office", sched: "7:30-4:30", floorMonFri: false },
       { id: "MOHD NAZREN",       name: "MOHD NAZREN SAAH BIN OSMAN",         type: "office", sched: "8-5",       floorMonFri: true  },
       { id: "MOHD. ZAIDY",       name: "MOHD. ZAIDY BIN AZIZ",               type: "office", sched: "WBF",       floorMonFri: true  },
@@ -2036,37 +2036,32 @@
     const WORK_SHIFTS_OFFICE = [
       { code: "WBF",       sub: "Flex • 9h" },
       { code: "8-5",       sub: "Office • 9h" },
-      { code: "7:30-4:30", sub: "Office • 9h" },
-      { code: "7-2",       sub: "AM • 7h" }
+      { code: "7:30-4:30", sub: "Early • 9h" }
     ];
 
-    const OFF_LEAVE_CODES = [
+    const OFF_SHIFTS = [
       { code: "HKM",  sub: "Rest • 0h" },
-      { code: "HRM",  sub: "Off • 0h" },
-      { code: "CR",   sub: "Leave • 7h" },
-      { code: "HKA",  sub: "PH • 7h" },
-      { code: "CS",   sub: "MC • 7h" },
-      { code: "CK",   sub: "EL • 7h" },
-      { code: "8-5K", sub: "Course • 7h" }
+      { code: "HRM",  sub: "Wk Off • 0h" },
+      { code: "CR",   sub: "Cuti Rehat" },
+      { code: "HKA",  sub: "Public Hol" },
+      { code: "CS",   sub: "Cuti Sakit" },
+      { code: "CK",   sub: "Emergency" },
+      { code: "8-5K", sub: "Course" }
     ];
 
-    const OFF_SET = new Set(["HKM", "HRM", "CR", "HKA", "CS", "CK", "8-5K", "CTRK", "CG", "CL", "CB", "EL", "MC"]);
+    const OFF_CODES_SET = new Set(["HKM", "HRM", "CR", "CS", "CK", "HKA", "8-5K", "CTRK", "CG", "CL", "CB", "EL", "MC"]);
     const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const DAY_FULL  = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const MON_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const PM_2026_MEAN = [23.9, 16.6, 18.7, 20.2, 19.6, 9.3, 5.1];
 
-    const BASELINE_2026_PM = [23.9, 16.6, 18.7, 20.2, 19.6, 9.3, 5.1];
-
-    // =========================================================================
-    // 3. BILINGUAL DICTIONARY (EN / BM)
-    // =========================================================================
     const I18N = {
       en: {
         appTitle: "Unit Porter HQE II — Digital Request Book",
         installBtn: "Install App",
-        laterBtn: "Later",
         installBannerTitle: "Install Request Book App",
         installBannerDesc: "Add to Home Screen for quick 1-tap access.",
+        laterBtn: "Later",
         tabRequest: "Request",
         tabLiveBook: "Live Book",
         tabRoster: "2027 Roster",
@@ -2087,176 +2082,123 @@
       bm: {
         appTitle: "Unit Porter HQE II — Buku Request Digital",
         installBtn: "Pasang Aplikasi",
-        laterBtn: "Nanti",
         installBannerTitle: "Pasang Aplikasi Buku Request",
         installBannerDesc: "Tambah ke Skrin Utama untuk akses pantas 1-sentuhan.",
+        laterBtn: "Nanti",
         tabRequest: "Mohon",
         tabLiveBook: "Buku Live",
-        tabRoster: "Jadual 2027",
+        tabRoster: "Roster 2027",
         tabRatio: "Nisbah & Data",
         tabGuide: "Panduan",
         selectStaffTag: "PILIH STAF (PEJABAT → PORTER SYIF)",
         scanBookBtn: "Imbas Buku",
         step1Title: "Pilih Hari",
-        clearWeekBtn: "Kosongkan",
+        clearWeekBtn: "Kosongkan Minggu",
         step2For: "Syif / Cuti untuk",
-        autoNextDay: "Auto hari esok",
+        autoNextDay: "Auto hari seterusnya",
         workShiftsHdr: "SYIF KERJA (SSPA)",
         offLeaveHdr: "HARI REHAT / CUTI / KURSUS",
         remarksLabel: "Catatan / Remarks (Pilihan)",
-        markPendingLbl: "Tanda sebagai Menunggu Semakan PIC (Permohonan Khas / Tukar)",
-        guideHeading: "Cara Penggunaan Buku Request Digital"
+        markPendingLbl: "Tanda Menunggu Semakan PIC (Khas / Tukar / Lewat)",
+        guideHeading: "Cara Guna Buku Request Digital"
       }
     };
 
     // =========================================================================
-    // 4. GENERATE ALL 53 WEEKS (28 DEC 2026 – 02 JAN 2028)
+    // 3. GENERATE FULL 53-WEEK CALENDAR (28 DEC 2026 – 02 JAN 2028)
     // =========================================================================
-    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
 
     function build53Weeks() {
-      const list = [];
-      const baseMon = new Date(2026, 11, 28, 12, 0, 0);
+      const weeks = [];
+      const start = new Date(2026, 11, 28, 12, 0, 0); // Mon 28 Dec 2026
       for (let w = 0; w < 53; w++) {
-        const mon = new Date(2026, 11, 28 + w * 7, 12, 0, 0);
-        const sun = new Date(2026, 11, 28 + w * 7 + 6, 12, 0, 0);
-        const label = `${pad2(mon.getDate())} ${MON_SHORT[mon.getMonth()]} - ${pad2(sun.getDate())} ${MON_SHORT[sun.getMonth()]} ${sun.getFullYear()}`;
-        const monIso = `${mon.getFullYear()}-${pad2(mon.getMonth() + 1)}-${pad2(mon.getDate())}`;
-
-        const dates = [];
-        const shortDates = [];
+        const mon = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7, 12, 0, 0);
+        const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6, 12, 0, 0);
+        const isoDates = [];
+        const dispDates = [];
         const phMap = {};
-        let hkaCount = 0;
         for (let d = 0; d < 7; d++) {
           const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + d, 12, 0, 0);
           const iso = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
-          dates.push(iso);
-          shortDates.push(`${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}`);
-          if (SABAH_PH[iso]) {
-            phMap[d] = SABAH_PH[iso];
-            if (d < 5) hkaCount++;
-          }
+          isoDates.push(iso);
+          dispDates.push(`${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}`);
+          if (SABAH_PH[iso]) phMap[d] = SABAH_PH[iso];
         }
-
+        const label = `${pad2(mon.getDate())} ${MON_SHORT[mon.getMonth()]} - ${pad2(sun.getDate())} ${MON_SHORT[sun.getMonth()]} ${sun.getFullYear()}`;
         const thuCut = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 4, 12, 0, 0);
-        const cutIso = `${thuCut.getFullYear()}-${pad2(thuCut.getMonth() + 1)}-${pad2(thuCut.getDate())}T23:59:59+08:00`;
-        const cutoffMs = Date.parse(cutIso);
+        const cutoffIso = `${thuCut.getFullYear()}-${pad2(thuCut.getMonth() + 1)}-${pad2(thuCut.getDate())}T23:59:59+08:00`;
         const monthKey = `${sun.getFullYear()}-${pad2(sun.getMonth() + 1)}`;
-        const monthLabel = `${MON_SHORT[sun.getMonth()]} ${sun.getFullYear()}`;
-
-        list.push({ idx: w, label, monIso, dates, shortDates, phMap, hkaCount, cutoffMs, monthKey, monthLabel });
+        weeks.push({
+          idx: w,
+          label,
+          monIso: isoDates[0],
+          isoDates,
+          dispDates,
+          phMap,
+          cutoffMs: Date.parse(cutoffIso),
+          monthKey
+        });
       }
-      return list;
+      return weeks;
     }
 
     const WEEKS = build53Weeks();
 
     // =========================================================================
-    // 5. APP STATE
+    // 4. APPLICATION STATE
     // =========================================================================
     const state = {
       lang: localStorage.getItem(LS_LANG_KEY) || "en",
       themeMode: localStorage.getItem(LS_THEME_KEY) || "auto",
+      role: "staff", // "staff" | "helper" | "pic"
+      pin: "",
       activeTab: "request",
+      weekIdx: 0,
       monthFilter: "ALL",
-      weekIdx: 1,
-      staffId: "MUHD SANI",
+      selectedStaffId: "HAZMIL",
       selectedDayIdx: 0,
       draftDays: ["", "", "", "", "", "", ""],
       draftRemarks: "",
       draftPending: false,
       draftReqDate: "",
-      editDateStaffId: "",
-      lbFilter: "all",
-      lbSort: "fcfs",
-      role: "staff", // "staff" | "helper" | "pic"
-      pin: "",
       weeks: {},
       rosterSnapshots: {},
       jjbkMap: {},
       ytd2027: { tasks: 0, ot: 0, linenOt: 0, am: [0,0,0,0,0,0,0], pm: [0,0,0,0,0,0,0], km: [0,0,0,0,0,0,0] },
-      serverNowOffsetMs: 0,
-      syncState: "syncing",
-      clientErrors: [],
-      serverErrors: [],
+      serverNowMs: Date.now(),
+      lbFilter: "all",
+      lbSort: "fcfs",
+      clientLogs: [],
+      serverLogs: [],
       serverErrorCount: 0,
-      picReviewTarget: null,
+      picReviewCtx: null,
+      editDateCtx: null,
+      scanPhotos: [],
+      scanEntries: [],
       deferredInstallPrompt: null,
-      scanQueue: [],
-      scanResults: []
+      isOnlineSync: false
     };
 
-    // Restore instant local cache before network response arrives
-    try {
-      const rawCache = localStorage.getItem(LS_CACHE_KEY);
-      if (rawCache) {
-        const parsed = JSON.parse(rawCache);
-        if (parsed && typeof parsed === "object") {
-          if (parsed.weeks) state.weeks = parsed.weeks;
-          if (parsed.rosterSnapshots) state.rosterSnapshots = parsed.rosterSnapshots;
-          if (parsed.jjbkMap) state.jjbkMap = parsed.jjbkMap;
-          if (parsed.ytd2027) state.ytd2027 = parsed.ytd2027;
-        }
-      }
-    } catch (e) {}
-
-    // Pick first currently-open week by default
-    (function pickInitialOpenWeek() {
-      const now = Date.now();
-      const openWk = WEEKS.find((w) => now <= w.cutoffMs);
-      state.weekIdx = openWk ? openWk.idx : WEEKS.length - 1;
-    })();
-
     // =========================================================================
-    // 6. HELPERS, DATE CONVERTERS, SHIFT HOURS & TWO-TIER QUOTA ENGINE
+    // 5. CORE HELPERS (SSPA, QUOTA, FCFS EVALUATION, LOGGING & TOAST)
     // =========================================================================
-    function getCurWeek() { return WEEKS[state.weekIdx] || WEEKS[0]; }
-    function getStaffMeta(id) { return STAFF.find((s) => s.id === id) || STAFF[0]; }
-    function nowServerMs() { return Date.now() + (state.serverNowOffsetMs || 0); }
-    function canEditReqDate() { return state.role === "helper" || state.role === "pic"; }
-
-    function todayMytIso() {
-      const dt = new Date(nowServerMs() + 8 * 3600000);
-      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    function getStaffMeta(id) {
+      return STAFF.find((s) => s.id === id) || null;
     }
 
-    function dispDateToIso(dispDate, loggedAt) {
-      const d = String(dispDate || "").trim();
-      let m = d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-      const l = String(loggedAt || "").trim();
-      m = l.match(/^(\d{4}-\d{2}-\d{2})/);
-      if (m) return m[1];
-      return todayMytIso();
+    function getCurrentWeek() {
+      return WEEKS[state.weekIdx] || WEEKS[0];
     }
 
-    function isoToDispDate(iso) {
-      const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+    function getWeekData(weekLabel) {
+      if (!state.weeks[weekLabel]) state.weeks[weekLabel] = { entries: [], overrides: {} };
+      return state.weeks[weekLabel];
     }
 
-    function unlockScreenOrientation() {
-      try {
-        if (window.screen && window.screen.orientation && typeof window.screen.orientation.unlock === "function") {
-          window.screen.orientation.unlock();
-        }
-      } catch (e) {}
-    }
-
-    function syncViewportOrientation() {
-      let isLand = false;
-      if (window.screen && window.screen.orientation && typeof window.screen.orientation.type === "string") {
-        isLand = window.screen.orientation.type.indexOf("landscape") === 0;
-      } else if (typeof window.orientation === "number") {
-        isLand = Math.abs(window.orientation) === 90;
-      } else {
-        isLand = window.matchMedia("(orientation: landscape)").matches;
-      }
-      document.documentElement.setAttribute("data-orientation", isLand ? "landscape" : "portrait");
-      if (state.activeTab === "ratio") renderRatioCharts();
-    }
-
-    function normCode(raw) {
+    function normalizeShiftCode(raw) {
       let s = String(raw || "").trim().toUpperCase().replace(/[®©*]/g, "").replace(/\s+/g, "");
       if (!s) return "";
       if (s === "AM") return "7-2";
@@ -2267,18 +2209,20 @@
       return s;
     }
 
-    function shiftHours(code) {
-      const c = normCode(code).replace(/#/g, "");
-      if (!c || c === "HKM" || c === "HRM") return 0;
-      if (c === "9-7") return 10;
-      if (c === "9-8") return 11;
-      if (c === "WBF" || c === "8-5" || c === "7:30-4:30") return 9;
-      return 7;
+    function isOffOrLeave(code) {
+      const c = normalizeShiftCode(code).replace(/#/g, "");
+      return !!c && OFF_CODES_SET.has(c);
     }
 
-    function isOffCode(code) {
-      const c = normCode(code).replace(/#/g, "");
-      return OFF_SET.has(c);
+    function shiftHours(code) {
+      const c = normalizeShiftCode(code).replace(/#/g, "");
+      if (!c) return 0;
+      if (c === "9-7") return 10;
+      if (c === "9-8") return 11;
+      if (c === "HKM" || c === "HRM") return 0;
+      if (["7-2", "2-9", "CR", "CS", "CK", "HKA", "8-5K", "CTRK", "CG", "CL", "CB", "MC", "EL"].includes(c)) return 7;
+      if (["WBF", "8-5", "7:30-4:30"].includes(c)) return 9;
+      return 0;
     }
 
     function getDayQuota(dayIdx, isPh, officeOffCount) {
@@ -2292,56 +2236,46 @@
       if (dayIdx === 4) {
         return { idealOff: 1, flexOff: 1, am: 3, pm: 3, pmFlex: 3, km: 1 };
       }
-      const flexOk = officeOffCount === 0;
-      return { idealOff: 1, flexOff: flexOk ? 2 : 1, am: 2, pm: 4, pmFlex: flexOk ? 3 : 4, km: 1 };
+      const flexAllowed = officeOffCount === 0;
+      return { idealOff: 1, flexOff: flexAllowed ? 2 : 1, am: 2, pm: 4, pmFlex: flexAllowed ? 3 : 4, km: 1 };
     }
 
-    function evaluateWeek(wk) {
-      const wkObj = state.weeks[wk.label] || { entries: [], overrides: {} };
-      const entries = Array.isArray(wkObj.entries) ? wkObj.entries : [];
-      const overrides = wkObj.overrides || {};
-      const officeOff = [0, 0, 0, 0, 0, 0, 0];
+    function evaluateWeek(weekObj, phMap) {
+      const entries = (weekObj && Array.isArray(weekObj.entries)) ? weekObj.entries : [];
+      const overrides = (weekObj && weekObj.overrides) ? weekObj.overrides : {};
+      const ph = phMap || {};
+      const cellStatus = {};
+      const officeOffPerDay = [0, 0, 0, 0, 0, 0, 0];
+      const dayStats = [];
 
       entries.forEach((ent) => {
-        if (ent.staffId === "MOHD NAZREN" || ent.staffId === "MOHD. ZAIDY") {
-          for (let d = 0; d < 5; d++) {
-            if (isOffCode(ent.days[d])) officeOff[d]++;
-          }
+        if (ent.staffId !== "MOHD NAZREN" && ent.staffId !== "MOHD. ZAIDY") return;
+        for (let d = 0; d < 5; d++) {
+          if (isOffOrLeave(ent.days[d])) officeOffPerDay[d]++;
         }
       });
 
-      const cellStatus = {};
-      const quotas = [];
-      const offCounts = [0, 0, 0, 0, 0, 0, 0];
-
       for (let d = 0; d < 7; d++) {
-        const q = getDayQuota(d, !!wk.phMap[d], officeOff[d]);
-        quotas.push(q);
+        const quota = getDayQuota(d, !!ph[d], officeOffPerDay[d]);
         const offQueue = [];
 
         entries.forEach((ent) => {
-          const code = normCode(ent.days[d]);
+          const code = normalizeShiftCode(ent.days[d]);
           if (!code) return;
           const meta = getStaffMeta(ent.staffId);
           const key = `${ent.staffId}_${d}`;
           const ov = overrides[key];
 
-          if (ov === "approved") {
-            cellStatus[key] = { status: "approved", code };
-            if (meta.type === "shift" && isOffCode(code) && code !== "8-5K") offCounts[d]++;
-            return;
-          }
-          if (ov === "declined") {
-            cellStatus[key] = { status: "declined", code };
-            return;
-          }
-          if (meta.type === "office") {
+          if (ov === "approved") { cellStatus[key] = { status: "approved", code }; return; }
+          if (ov === "declined") { cellStatus[key] = { status: "declined", code }; return; }
+
+          if (!meta || meta.type === "office") {
             cellStatus[key] = { status: ent.pending ? "pending" : "confirmed", code };
             return;
           }
           if (code === "8-5K") {
             cellStatus[key] = { status: "confirmed", code };
-          } else if (isOffCode(code)) {
+          } else if (isOffOrLeave(code)) {
             offQueue.push({ staffId: ent.staffId, loggedAt: ent.loggedAt || "9999", pending: !!ent.pending, code });
           } else {
             cellStatus[key] = { status: ent.pending ? "pending" : "confirmed", code };
@@ -2349,65 +2283,111 @@
         });
 
         offQueue.sort((a, b) => String(a.loggedAt).localeCompare(String(b.loggedAt)));
-        let used = 0;
-        let wl = 0;
+        let usedSlots = 0;
+        let wlNum = 0;
         offQueue.forEach((item) => {
           const key = `${item.staffId}_${d}`;
           if (item.pending) {
             cellStatus[key] = { status: "pending", code: item.code };
             return;
           }
-          if (used < q.idealOff) {
-            used++;
-            offCounts[d]++;
+          if (usedSlots < quota.idealOff) {
+            usedSlots++;
             cellStatus[key] = { status: "confirmed", code: item.code };
-          } else if (used < q.flexOff) {
-            used++;
-            offCounts[d]++;
+          } else if (usedSlots < quota.flexOff) {
+            usedSlots++;
             cellStatus[key] = { status: "flex", code: item.code };
           } else {
-            wl++;
-            cellStatus[key] = { status: "waitlist", wlNum: wl, code: item.code };
+            wlNum++;
+            cellStatus[key] = { status: "waitlist", wlNum, code: item.code };
           }
         });
+
+        dayStats.push({ quota, usedOff: usedSlots, totalOffReq: offQueue.length });
       }
 
-      let unifiedPendingCount = 0;
-      entries.forEach((ent) => {
-        let rowHasPending = !!ent.pending;
-        for (let d = 0; d < 7; d++) {
-          const st = cellStatus[`${ent.staffId}_${d}`];
-          if (st && (st.status === "pending" || st.status === "waitlist")) rowHasPending = true;
-        }
-        if (rowHasPending) unifiedPendingCount++;
-      });
-
-      return { entries, overrides, cellStatus, quotas, offCounts, unifiedPendingCount };
+      return { cellStatus, dayStats };
     }
 
-    function saveLocalCache() {
-      try {
-        localStorage.setItem(LS_CACHE_KEY, JSON.stringify({
-          weeks: state.weeks,
-          rosterSnapshots: state.rosterSnapshots,
-          jjbkMap: state.jjbkMap,
-          ytd2027: state.ytd2027
-        }));
-      } catch (e) {}
+    function dispDateToIso(disp) {
+      const m = String(disp || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+    }
+
+    function isoToDispDate(iso) {
+      const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+    }
+
+    function todayMytIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms = 3200) {
+      const el = document.getElementById("toastEl");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), ms);
+    }
+
+    function logClientError(action, message, detail = "") {
+      const now = new Date();
+      const ts = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      state.clientLogs.unshift({
+        ts,
+        source: "Client",
+        action: String(action || "app"),
+        message: String(message || "Unknown error"),
+        detail: String(detail || "")
+      });
+      if (state.clientLogs.length > 35) state.clientLogs.length = 35;
+      updatePicErrorPill();
+    }
+
+    function updatePicErrorPill() {
+      const pill = document.getElementById("picErrorPill");
+      const cntEl = document.getElementById("picErrorCount");
+      if (!pill || !cntEl) return;
+      const total = state.clientLogs.length + (state.serverLogs.length || state.serverErrorCount || 0);
+      cntEl.textContent = String(total);
+      pill.classList.toggle("hidden", state.role !== "pic");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
     }
 
     // =========================================================================
-    // 7. THEME, LANGUAGE, PWA ICON GENERATOR & NON-INSTALLED BANNER
+    // 6. THEME, LANGUAGE, PWA INSTALL & AUTO-ROTATION HANDLERS
     // =========================================================================
     function applyTheme() {
-      let resolved = state.themeMode;
-      if (resolved === "auto") {
-        resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      document.documentElement.setAttribute("data-theme", resolved);
-      document.getElementById("themeLightBtn").classList.toggle("active", state.themeMode === "light");
-      document.getElementById("themeDarkBtn").classList.toggle("active", state.themeMode === "dark");
-      document.getElementById("themeAutoBtn").classList.toggle("active", state.themeMode === "auto");
+      const mode = state.themeMode || "auto";
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const effective = mode === "auto" ? (prefersDark ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", effective);
+
+      ["light", "dark", "auto"].forEach((m) => {
+        const btn = document.getElementById(`theme${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
+        if (btn) btn.classList.toggle("active", mode === m);
+      });
     }
 
     function setThemeMode(mode) {
@@ -2422,281 +2402,242 @@
       document.getElementById("langEnBtn").classList.toggle("active", state.lang === "en");
       document.getElementById("langBmBtn").classList.toggle("active", state.lang === "bm");
 
-      const dict = I18N[state.lang];
+      const dict = I18N[state.lang] || I18N.en;
       document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (dict[k]) el.textContent = dict[k];
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
       });
       renderGuide();
       renderAll();
     }
 
-    function generateAppIconDataUrl(size) {
-      const c = document.createElement("canvas");
-      c.width = size;
-      c.height = size;
-      const ctx = c.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, "#0b192c");
-      grad.addColorStop(0.55, "#0f2952");
-      grad.addColorStop(1, "#0284c7");
-
-      const r = size * 0.22;
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.arcTo(size, 0, size, size, r);
-      ctx.arcTo(size, size, 0, size, r);
-      ctx.arcTo(0, size, 0, 0, r);
-      ctx.arcTo(0, 0, size, 0, r);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      const bx = size * 0.2, by = size * 0.17, bw = size * 0.56, bh = size * 0.66, br = size * 0.08;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(bx + br, by);
-      ctx.arcTo(bx + bw, by, bx + bw, by + bh, br);
-      ctx.arcTo(bx + bw, by + bh, bx, by + bh, br);
-      ctx.arcTo(bx, by + bh, bx, by, br);
-      ctx.arcTo(bx, by, bx + bw, by, br);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#0f2952";
-      ctx.fillRect(bx + bw * 0.12, by + bh * 0.1, bw * 0.76, bh * 0.18);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `800 ${Math.round(size * 0.085)}px Inter, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("HQE II", bx + bw * 0.5, by + bh * 0.19);
-
-      ctx.fillStyle = "#cbd5e1";
-      [0.42, 0.56, 0.7].forEach((ry) => {
-        ctx.fillRect(bx + bw * 0.16, by + bh * ry, bw * 0.66, bh * 0.06);
-      });
-
-      const cx = size * 0.73, cy = size * 0.74, cr = size * 0.15;
-      ctx.beginPath();
-      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-      ctx.fillStyle = "#16a34a";
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = size * 0.032;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx - cr * 0.42, cy);
-      ctx.lineTo(cx - cr * 0.1, cy + cr * 0.34);
-      ctx.lineTo(cx + cr * 0.46, cy - cr * 0.32);
-      ctx.stroke();
-
-      return c.toDataURL("image/png");
+    function isStandalonePwa() {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+             window.navigator.standalone === true;
     }
 
-    function isStandaloneInstalled() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    }
+    function updateInstallUi() {
+      const hdrBtn = document.getElementById("headerInstallBtn");
+      const banner = document.getElementById("installPromptBanner");
+      const installed = isStandalonePwa();
+      const dismissed = localStorage.getItem(LS_INST_DISM) === "1";
 
-    function setupPwaAssets() {
-      try {
-        const fallbackIcon = generateAppIconDataUrl(192);
-        const isHttp = /^https?:$/.test(window.location.protocol);
-        const bannerIcon = document.getElementById("installBannerIcon");
-        const modalIcon = document.getElementById("installModalIcon");
-
-        if (isHttp) {
-          bannerIcon.onerror = () => { bannerIcon.src = fallbackIcon; };
-          modalIcon.onerror = () => { modalIcon.src = fallbackIcon; };
-          bannerIcon.src = "./icon-192.png";
-          modalIcon.src = "./icon-192.png";
-        } else {
-          document.getElementById("pwaFavicon").href = fallbackIcon;
-          document.getElementById("pwaAppleIcon").href = fallbackIcon;
-          bannerIcon.src = fallbackIcon;
-          modalIcon.src = fallbackIcon;
-        }
-        unlockScreenOrientation();
-      } catch (e) {}
-
-      refreshInstallUi();
-    }
-
-    function refreshInstallUi() {
-      const installed = isStandaloneInstalled();
-      const dismissed = sessionStorage.getItem(LS_INST_DISM) === "1";
-      document.getElementById("headerInstallBtn").classList.toggle("hidden", installed);
-      document.getElementById("installPromptBanner").classList.toggle("hidden", installed || dismissed);
+      if (hdrBtn) hdrBtn.classList.toggle("hidden", installed);
+      if (banner) banner.classList.toggle("hidden", installed || dismissed);
     }
 
     function dismissInstallBanner() {
-      sessionStorage.setItem(LS_INST_DISM, "1");
-      refreshInstallUi();
+      localStorage.setItem(LS_INST_DISM, "1");
+      updateInstallUi();
     }
 
     async function triggerInstallPrompt() {
       if (state.deferredInstallPrompt) {
-        state.deferredInstallPrompt.prompt();
-        try { await state.deferredInstallPrompt.userChoice; } catch (e) {}
-        state.deferredInstallPrompt = null;
-        refreshInstallUi();
-        return;
+        try {
+          state.deferredInstallPrompt.prompt();
+          const res = await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          if (res && res.outcome === "accepted") {
+            showToast("Installing Request Book app...");
+            updateInstallUi();
+            return;
+          }
+        } catch (e) {}
       }
       openModal("installModal");
     }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      state.deferredInstallPrompt = e;
-      refreshInstallUi();
-    });
+    function unlockScreenOrientationSafe() {
+      try {
+        if (window.screen && screen.orientation && typeof screen.orientation.unlock === "function") {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
 
-    window.addEventListener("appinstalled", () => {
-      state.deferredInstallPrompt = null;
-      refreshInstallUi();
-      showToast("App installed to Home Screen!");
-    });
-
-    // =========================================================================
-    // 8. NETWORK & PIC DIAGNOSTIC ERROR LOGGING
-    // =========================================================================
-    function logClientError(action, message, detail) {
-      const ts = new Date().toTimeString().slice(0, 8);
-      state.clientErrors.unshift({
-        source: "Client",
-        ts,
-        action,
-        message: String(message || "Error"),
-        detail: String(detail || "")
+    function initAppIcons() {
+      const iconPath = "./icon-192.png";
+      ["installBannerIcon", "installModalIcon"].forEach((id) => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.src = iconPath;
+          img.onerror = function() {
+            this.onerror = null;
+            this.src = "https://placehold.co/96x96/0f2952/ffffff?text=HQE2";
+          };
+        }
       });
-      if (state.clientErrors.length > 35) state.clientErrors.length = 35;
-      updateErrorPillUi();
     }
 
-    function updateErrorPillUi() {
-      const pill = document.getElementById("picErrorPill");
-      const total = state.clientErrors.length + (state.serverErrorCount || 0);
-      document.getElementById("picErrorCount").textContent = String(total);
-      pill.classList.toggle("hidden", state.role !== "pic");
+    // =========================================================================
+    // 7. BACKEND API COMMUNICATION (CACHED INSTANT BOOT + LIVE SYNC)
+    // =========================================================================
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LS_CACHE_KEY, JSON.stringify({
+          weeks: state.weeks,
+          rosterSnapshots: state.rosterSnapshots,
+          jjbkMap: state.jjbkMap,
+          ytd2027: state.ytd2027,
+          savedAt: Date.now()
+        }));
+      } catch (e) {}
     }
 
-    async function apiGet(paramsStr) {
-      const url = API_URL + (paramsStr ? "?" + paramsStr : "");
-      const res = await fetch(url, { method: "GET", redirect: "follow" });
-      return await res.json();
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LS_CACHE_KEY);
+        if (!raw) return false;
+        const p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          if (p.weeks) state.weeks = p.weeks;
+          if (p.rosterSnapshots) state.rosterSnapshots = p.rosterSnapshots;
+          if (p.jjbkMap) state.jjbkMap = p.jjbkMap;
+          if (p.ytd2027) state.ytd2027 = p.ytd2027;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function apiGet(params = {}) {
+      const qs = new URLSearchParams(params).toString();
+      const url = API_URL + (qs ? `?${qs}` : "");
+      const resp = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
     }
 
     async function apiPost(payload) {
-      const res = await fetch(API_URL, {
+      const resp = await fetch(API_URL, {
         method: "POST",
-        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
     }
 
-    async function bootstrapRemote(forceYtd) {
-      state.syncState = "syncing";
-      renderHeaderStatus();
-      try {
-        const data = await apiGet(forceYtd ? "forceYtd=1" : "");
-        if (!data || !data.ok) {
-          throw new Error((data && data.error) || "Failed to load Request Book");
+    function setSyncPill(text, cls) {
+      const pill = document.getElementById("syncStatusPill");
+      if (!pill) return;
+      pill.textContent = text;
+      pill.className = `pill ${cls}`;
+    }
+
+    function applyRemoteWeekResponse(res) {
+      if (!res) return;
+      if (res.weeksUpdated && typeof res.weeksUpdated === "object") {
+        Object.keys(res.weeksUpdated).forEach((wkLbl) => {
+          const pack = res.weeksUpdated[wkLbl];
+          if (pack.weekData) state.weeks[wkLbl] = pack.weekData;
+          if (pack.rosterSnapshot && pack.rosterSnapshot.monIso) {
+            state.rosterSnapshots[pack.rosterSnapshot.monIso] = pack.rosterSnapshot;
+          }
+        });
+      } else {
+        if (res.weekLabel && res.weekData) state.weeks[res.weekLabel] = res.weekData;
+        if (res.rosterSnapshot && res.rosterSnapshot.monIso) {
+          state.rosterSnapshots[res.rosterSnapshot.monIso] = res.rosterSnapshot;
         }
-        if (data.serverNowMs) state.serverNowOffsetMs = data.serverNowMs - Date.now();
-        state.weeks = data.weeks || {};
-        state.rosterSnapshots = data.rosterSnapshots || {};
-        state.jjbkMap = data.jjbkMap || {};
-        if (data.ytd2027) state.ytd2027 = data.ytd2027;
-        state.serverErrorCount = data.serverErrorCount || 0;
-        state.syncState = "live";
-        saveLocalCache();
-        loadStaffDraft();
-        renderAll();
-
-        if (data.ytdPending) {
-          apiGet("action=ytd").then((yRes) => {
-            if (yRes && yRes.ok && yRes.ytd2027) {
-              state.ytd2027 = yRes.ytd2027;
-              saveLocalCache();
-              if (state.activeTab === "ratio") renderRatioCharts();
-            }
-          }).catch(() => {});
-        }
-      } catch (err) {
-        state.syncState = "offline";
-        logClientError("bootstrap", err.message || String(err), "");
-        renderHeaderStatus();
-      }
-    }
-
-    function manualRefresh() {
-      bootstrapRemote(false);
-    }
-
-    function applyRemoteWeekData(weekLabel, weekData, rosterSnapshot) {
-      if (weekLabel && weekData) state.weeks[weekLabel] = weekData;
-      if (rosterSnapshot && rosterSnapshot.monIso) {
-        state.rosterSnapshots[rosterSnapshot.monIso] = rosterSnapshot;
       }
       saveLocalCache();
     }
 
-    // =========================================================================
-    // 9. WEEK NAVIGATOR, STAFF DRAFT & TAB 1 (REQUEST)
-    // =========================================================================
-    function populateWeekSelectors() {
-      const mSel = document.getElementById("monthFilterSelect");
-      const seenMonths = new Map();
-      WEEKS.forEach((w) => {
-        if (!seenMonths.has(w.monthKey)) seenMonths.set(w.monthKey, w.monthLabel);
-      });
+    async function bootstrapFromServer(forceYtd = false, selectOpenWeekOnBoot = false) {
+      setSyncPill("Syncing...", "pill-info");
+      try {
+        const res = await apiGet({ action: "bootstrap", forceYtd: forceYtd ? "1" : "0" });
+        if (!res || !res.ok) throw new Error((res && res.error) || "Bootstrap failed");
 
-      let mHtml = `<option value="ALL">All 53 Weeks (2027–28)</option>`;
-      seenMonths.forEach((lbl, key) => {
-        mHtml += `<option value="${key}">${lbl}</option>`;
-      });
-      mSel.innerHTML = mHtml;
-      mSel.value = state.monthFilter;
+        state.weeks = res.weeks || {};
+        state.rosterSnapshots = res.rosterSnapshots || {};
+        state.jjbkMap = res.jjbkMap || {};
+        if (res.ytd2027) state.ytd2027 = res.ytd2027;
+        state.serverNowMs = res.serverNowMs || Date.now();
+        state.serverErrorCount = res.serverErrorCount || 0;
+        state.isOnlineSync = true;
 
-      refreshWeekDropdown();
+        saveLocalCache();
+        if (selectOpenWeekOnBoot) {
+          const openIdx = WEEKS.findIndex((w) => state.serverNowMs <= w.cutoffMs);
+          if (openIdx >= 0) state.weekIdx = openIdx;
+        }
 
-      const sSel = document.getElementById("staffSelect");
-      const officeOpts = STAFF.filter((s) => s.type === "office")
-        .map((s) => `<option value="${s.id}">${s.name}${s.nickname ? ` "${s.nickname}"` : ""} (${s.sched})</option>`).join("");
-      const shiftOpts = STAFF.filter((s) => s.type === "shift")
-        .map((s) => {
-          const jjbk = state.jjbkMap[s.id];
-          const jTag = (jjbk !== undefined && jjbk !== null) ? ` • JJBK: ${jjbk > 0 ? "+" + jjbk : jjbk}h` : "";
-          return `<option value="${s.id}">${s.name}${jTag}</option>`;
-        }).join("");
+        setSyncPill("● Live 2027 Sync", "pill-ok");
+        updatePicErrorPill();
+        loadDraftForCurrentSelection();
+        renderAll();
 
-      sSel.innerHTML = `
-        <optgroup label="Office Porters (4)">${officeOpts}</optgroup>
-        <optgroup label="Shift Porters (8)">${shiftOpts}</optgroup>
-      `;
-      sSel.value = state.staffId;
+        if (res.ytdPending) {
+          refreshLiveYtd(false);
+        }
+      } catch (err) {
+        setSyncPill("Offline / Retry", "pill-warn");
+        logClientError("bootstrap", err.message || String(err));
+      }
     }
 
-    function refreshWeekDropdown() {
-      const wSel = document.getElementById("weekSelect");
-      const filtered = state.monthFilter === "ALL"
+    async function manualRefresh() {
+      showToast("Refreshing live 2027 data...");
+      await bootstrapFromServer(true, false);
+      showToast("Synced with 2027 Roster Sheet ✓");
+    }
+
+    async function refreshLiveYtd(showMsg = true) {
+      try {
+        const res = await apiGet({ action: "ytd", force: showMsg ? "1" : "0" });
+        if (res && res.ok && res.ytd2027) {
+          state.ytd2027 = res.ytd2027;
+          saveLocalCache();
+          renderRatioTab();
+          if (showMsg) showToast("2027 YTD refreshed ✓");
+        }
+      } catch (err) {
+        logClientError("ytd", err.message || String(err));
+        if (showMsg) showToast("Could not refresh 2027 YTD");
+      }
+    }
+
+    // =========================================================================
+    // 8. WEEK NAVIGATOR, TABS & STAFF DRAFTING
+    // =========================================================================
+    function populateMonthFilter() {
+      const sel = document.getElementById("monthFilterSelect");
+      const seen = new Set();
+      let html = `<option value="ALL">All 53 Weeks (2027–28)</option>`;
+      WEEKS.forEach((w) => {
+        if (seen.has(w.monthKey)) return;
+        seen.add(w.monthKey);
+        const [y, mo] = w.monthKey.split("-");
+        html += `<option value="${w.monthKey}">${MON_SHORT[parseInt(mo, 10) - 1]} ${y}</option>`;
+      });
+      sel.innerHTML = html;
+      sel.value = state.monthFilter;
+    }
+
+    function populateWeekSelect() {
+      const sel = document.getElementById("weekSelect");
+      const list = state.monthFilter === "ALL"
         ? WEEKS
         : WEEKS.filter((w) => w.monthKey === state.monthFilter);
 
-      wSel.innerHTML = filtered.map((w) => `<option value="${w.idx}">${w.label}</option>`).join("");
-      if (!filtered.some((w) => w.idx === state.weekIdx) && filtered.length) {
-        state.weekIdx = filtered[0].idx;
+      sel.innerHTML = list.map((w) => {
+        const hkaCount = Object.keys(w.phMap).length;
+        const phTag = hkaCount > 0 ? ` ★${hkaCount}` : "";
+        return `<option value="${w.idx}">${w.label}${phTag}</option>`;
+      }).join("");
+
+      if (!list.some((w) => w.idx === state.weekIdx) && list.length > 0) {
+        state.weekIdx = list[0].idx;
       }
-      wSel.value = String(state.weekIdx);
+      sel.value = String(state.weekIdx);
     }
 
     function onMonthFilterChange(val) {
       state.monthFilter = val;
-      refreshWeekDropdown();
-      loadStaffDraft();
+      populateWeekSelect();
+      loadDraftForCurrentSelection();
       renderAll();
     }
 
@@ -2706,55 +2647,301 @@
       if (state.monthFilter !== "ALL" && WEEKS[idx].monthKey !== state.monthFilter) {
         state.monthFilter = "ALL";
         document.getElementById("monthFilterSelect").value = "ALL";
-        refreshWeekDropdown();
+        populateWeekSelect();
       }
       document.getElementById("weekSelect").value = String(idx);
-      loadStaffDraft();
+      loadDraftForCurrentSelection();
       renderAll();
     }
 
     function stepWeek(delta) {
-      const next = state.weekIdx + delta;
-      if (next >= 0 && next < WEEKS.length) selectWeek(next);
+      const next = Math.max(0, Math.min(WEEKS.length - 1, state.weekIdx + delta));
+      selectWeek(next);
+    }
+
+    function populateStaffSelect() {
+      const sSel = document.getElementById("staffSelect");
+      const officeOpts = STAFF.filter((s) => s.type === "office")
+        .map((s) => `<option value="${s.id}">${s.name} (${s.sched})</option>`).join("");
+      const shiftOpts = STAFF.filter((s) => s.type === "shift")
+        .map((s) => {
+          const jjbk = state.jjbkMap[s.id];
+          const jTag = typeof jjbk === "number" ? ` (JJBK: ${jjbk >= 0 ? "+" : ""}${jjbk})` : "";
+          return `<option value="${s.id}">${s.name}${jTag}</option>`;
+        }).join("");
+
+      sSel.innerHTML = `
+        <optgroup label="Office Porters">${officeOpts}</optgroup>
+        <optgroup label="Shift Porters (8 Floor Staff)">${shiftOpts}</optgroup>
+      `;
+      sSel.value = state.selectedStaffId;
     }
 
     function onStaffChange(staffId) {
-      state.staffId = staffId;
-      loadStaffDraft();
-      renderAll();
+      state.selectedStaffId = staffId;
+      state.selectedDayIdx = 0;
+      loadDraftForCurrentSelection();
+      renderRequestTab();
     }
 
-    function loadStaffDraft() {
-      const wk = getCurWeek();
-      const wkObj = state.weeks[wk.label] || { entries: [] };
-      const existing = (wkObj.entries || []).find((e) => e.staffId === state.staffId);
-      const meta = getStaffMeta(state.staffId);
+    function loadDraftForCurrentSelection() {
+      const wk = getCurrentWeek();
+      const wkData = getWeekData(wk.label);
+      const existing = wkData.entries.find((e) => e.staffId === state.selectedStaffId);
+      const meta = getStaffMeta(state.selectedStaffId);
 
       if (existing) {
-        state.draftDays = (existing.days || ["","","","","","",""]).slice(0, 7);
+        state.draftDays = existing.days.slice();
         state.draftRemarks = existing.remarks || "";
         state.draftPending = !!existing.pending;
-        state.draftReqDate = dispDateToIso(existing.dispDate, existing.loggedAt);
-      } else if (meta.type === "office") {
-        state.draftDays = [0,1,2,3,4,5,6].map((d) => {
-          if (d === 5) return "HRM";
-          if (d === 6) return "HKM";
-          return wk.phMap[d] ? "HKA" : meta.sched;
-        });
-        state.draftRemarks = "";
-        state.draftPending = false;
-        state.draftReqDate = todayMytIso();
+        state.draftReqDate = dispDateToIso(existing.dispDate) || todayMytIso();
       } else {
         state.draftDays = ["", "", "", "", "", "", ""];
+        if (meta && meta.type === "office") {
+          for (let d = 0; d < 7; d++) {
+            if (d === 5) state.draftDays[d] = "HRM";
+            else if (d === 6) state.draftDays[d] = "HKM";
+            else if (wk.phMap[d]) state.draftDays[d] = "HKA";
+            else state.draftDays[d] = meta.sched;
+          }
+        }
         state.draftRemarks = "";
         state.draftPending = false;
         state.draftReqDate = todayMytIso();
       }
 
-      document.getElementById("remarksInput").value = state.draftRemarks;
-      document.getElementById("pendingChk").checked = state.draftPending;
-      const rdi = document.getElementById("reqDateInput");
-      if (rdi) rdi.value = state.draftReqDate;
+      const rmkEl = document.getElementById("remarksInput");
+      const pndEl = document.getElementById("pendingChk");
+      const dtEl  = document.getElementById("reqDateInput");
+      if (rmkEl) rmkEl.value = state.draftRemarks;
+      if (pndEl) pndEl.checked = state.draftPending;
+      if (dtEl)  dtEl.value = state.draftReqDate;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ["request", "livebook", "roster", "ratio", "guide"].forEach((t) => {
+        document.getElementById(`tab_${t}`).classList.toggle("hidden", t !== tabName);
+        document.getElementById(`tabBtn_${t}`).classList.toggle("active", t === tabName);
+      });
+      renderAll();
+    }
+
+    // =========================================================================
+    // 9. RENDER TAB 1: REQUEST FORM, SSPA KPI, KM2 UPGRADE & FATIGUE GUARD
+    // =========================================================================
+    function renderHeaderPills() {
+      const wk = getCurrentWeek();
+      const locked = state.serverNowMs > wk.cutoffMs;
+      const cutEl = document.getElementById("cutoffPill");
+      if (locked) {
+        cutEl.textContent = state.role === "pic" ? "Past Cutoff • PIC Override Active" : "Locked • Cutoff Thu 11:59 PM";
+        cutEl.className = state.role === "pic" ? "pill pill-warn" : "pill pill-err";
+      } else {
+        cutEl.textContent = "Open • Locks Thu 11:59 PM";
+        cutEl.className = "pill pill-ok";
+      }
+
+      const hkaNames = Object.keys(wk.phMap).map((d) => `${DAY_SHORT[d]}: ${wk.phMap[d]}`);
+      const hkaEl = document.getElementById("hkaCountPill");
+      hkaEl.textContent = hkaNames.length ? `HKA: ${hkaNames.length} (${hkaNames[0]})` : "HKA: 0";
+      hkaEl.className = hkaNames.length ? "pill pill-warn" : "pill pill-neutral";
+
+      // Update Pending badge on Live Book tab
+      const wkData = getWeekData(wk.label);
+      const { cellStatus } = evaluateWeek(wkData, wk.phMap);
+      let pendingEntries = 0;
+      wkData.entries.forEach((ent) => {
+        const hasPending = ent.pending || ent.days.some((c, d) => {
+          const st = cellStatus[`${ent.staffId}_${d}`];
+          return st && (st.status === "pending" || st.status === "waitlist");
+        });
+        if (hasPending) pendingEntries++;
+      });
+      const bdg = document.getElementById("liveBookBadge");
+      if (bdg) {
+        bdg.textContent = String(pendingEntries);
+        bdg.classList.toggle("hidden", pendingEntries === 0);
+      }
+    }
+
+    function renderRequestTab() {
+      const wk = getCurrentWeek();
+      const wkData = getWeekData(wk.label);
+      const { dayStats } = evaluateWeek(wkData, wk.phMap);
+      const meta = getStaffMeta(state.selectedStaffId) || STAFF[0];
+      const existing = wkData.entries.find((e) => e.staffId === meta.id);
+
+      const roleTag = document.getElementById("staffRoleTag");
+      roleTag.textContent = meta.type === "office" ? `Office Porter (${meta.sched})` : "Shift Porter";
+      roleTag.className = meta.type === "office" ? "pill pill-neutral" : "pill pill-info";
+
+      // Original Booking Date Preserved banner vs Helper/PIC Editable Date Row
+      const presEl = document.getElementById("bookingPreservedBanner");
+      const editDateRow = document.getElementById("helperDateEditRow");
+      const isHelperOrPic = (state.role === "helper" || state.role === "pic");
+
+      if (isHelperOrPic) {
+        presEl.classList.add("hidden");
+        editDateRow.classList.remove("hidden");
+        const dtEl = document.getElementById("reqDateInput");
+        if (dtEl && dtEl.value !== state.draftReqDate) dtEl.value = state.draftReqDate;
+      } else {
+        editDateRow.classList.add("hidden");
+        if (existing && existing.dispDate) {
+          presEl.innerHTML = `<span>Original booking date preserved:</span><strong>${escapeHtml(existing.dispDate)}</strong>`;
+          presEl.classList.remove("hidden");
+        } else {
+          presEl.classList.add("hidden");
+        }
+      }
+
+      // Compute SSPA Hours (JJBK, JJB, BK)
+      const jjbk = typeof state.jjbkMap[meta.id] === "number" ? state.jjbkMap[meta.id] : 0;
+      let jjb = 0;
+      state.draftDays.forEach((c) => { jjb += shiftHours(c); });
+      const targetStd = meta.type === "office" ? 45 : 42;
+      const bk = jjbk + (jjb - targetStd);
+
+      document.getElementById("kpiJjbk").textContent = `${jjbk >= 0 ? "+" : ""}${jjbk}h`;
+      document.getElementById("kpiJjb").textContent = `${jjb}h`;
+      document.getElementById("kpiBk").textContent = `${bk >= 0 ? "+" : ""}${bk}h`;
+      const sspaEl = document.getElementById("kpiSspa");
+      if (meta.type === "office") {
+        sspaEl.textContent = jjb >= 45 ? "✓ 45h Office" : `${jjb}h / 45h`;
+        sspaEl.style.color = jjb >= 45 ? "var(--ok-text)" : "var(--warn-text)";
+      } else if (jjb === 0) {
+        sspaEl.textContent = "—";
+        sspaEl.style.color = "var(--text-muted)";
+      } else if (jjb >= 42) {
+        sspaEl.textContent = "✓ ≥ 42h SSPA";
+        sspaEl.style.color = "var(--ok-text)";
+      } else {
+        sspaEl.textContent = "< 42h SSPA";
+        sspaEl.style.color = "var(--warn-text)";
+      }
+
+      // KM1 -> KM2 (+1h) Upgrade Suggestion when Shift Porter hits 41h with a 9-7
+      const km1Idx = state.draftDays.lastIndexOf("9-7");
+      const km2Strip = document.getElementById("km2UpgradeStrip");
+      if (meta.type === "shift" && jjb === 41 && km1Idx >= 0) {
+        document.getElementById("km2UpgradeText").textContent =
+          `⚡ JJB: 41h (< 42h SSPA) • BK: ${bk >= 0 ? "+" : ""}${bk}h — Upgrade ${DAY_SHORT[km1Idx]} 9-7 (KM1) to 9-8 (KM2, 11h)`;
+        km2Strip.classList.remove("hidden");
+      } else {
+        km2Strip.classList.add("hidden");
+      }
+
+      // Fatigue & Shift-Sequence Guardrails
+      const warns = [];
+      if (meta.type === "shift") {
+        for (let d = 0; d < 6; d++) {
+          const cur = state.draftDays[d];
+          const nxt = state.draftDays[d + 1];
+          if ((cur === "9-7" || cur === "9-8") && (nxt === "7-2" || nxt === "2-9")) {
+            warns.push(`⚠ Zero-rest turnaround: ${DAY_SHORT[d]} ${cur} (KM) → ${DAY_SHORT[d + 1]} ${nxt}. Needs HKM/HRM recovery.`);
+          }
+        }
+        for (let d = 0; d < 5; d++) {
+          if (state.draftDays[d] === "7-2" && state.draftDays[d + 1] === "2-9" &&
+              (state.draftDays[d + 2] === "9-7" || state.draftDays[d + 2] === "9-8")) {
+            warns.push(`⚠ Triple-shift direct warning: ${DAY_SHORT[d]} AM → ${DAY_SHORT[d + 1]} PM → ${DAY_SHORT[d + 2]} KM.`);
+          }
+        }
+      }
+      document.getElementById("fatigueWarnBox").innerHTML = warns
+        .map((w) => `<div class="alert-strip alert-err">${escapeHtml(w)}</div>`)
+        .join("");
+
+      // STEP 1: All 7 Days in 1 Row
+      const daysRow = document.getElementById("days7Row");
+      daysRow.innerHTML = DAY_SHORT.map((dn, d) => {
+        const code = state.draftDays[d] || "";
+        const isSel = d === state.selectedDayIdx;
+        const isPh = !!wk.phMap[d];
+        const ds = dayStats[d];
+        const q = ds.quota;
+
+        let qCls = "q-ok";
+        let qText = `${ds.usedOff}/${q.idealOff}`;
+        if (ds.usedOff >= q.flexOff) {
+          qCls = "q-full";
+          qText = `${ds.usedOff}/${q.flexOff} Full`;
+        } else if (ds.usedOff >= q.idealOff && q.flexOff > q.idealOff) {
+          qCls = "q-flex";
+          qText = `${ds.usedOff}/${q.flexOff} Flex`;
+        }
+
+        const pillCls = !code ? "" : (isOffOrLeave(code) ? "has-off" : "has-shift");
+        return `
+          <button type="button" class="day-tile ${isSel ? "selected" : ""} ${isPh ? "is-ph" : ""}" onclick="selectDraftDay(${d})">
+            <span class="day-name">${dn}${isPh ? "★" : ""}</span>
+            <span class="day-date">${wk.dispDates[d]}</span>
+            <span class="day-code-pill ${pillCls}">${escapeHtml(code || "—")}</span>
+            <span class="day-quota-tag ${qCls}">${qText}</span>
+          </button>
+        `;
+      }).join("");
+
+      // STEP 2: Shift & Off/Leave Grid for Selected Day
+      const sd = state.selectedDayIdx;
+      const curCode = state.draftDays[sd] || "";
+      document.getElementById("selectedDayLabel").textContent =
+        `${DAY_FULL[sd]} (${wk.dispDates[sd]})${wk.phMap[sd] ? " • HKA: " + wk.phMap[sd] : ""}`;
+
+      const workList = meta.type === "office" ? WORK_SHIFTS_OFFICE : WORK_SHIFTS_SHIFT;
+      document.getElementById("workShiftGrid").innerHTML = workList.map((s) => `
+        <button type="button" class="shift-btn ${curCode === s.code ? "active" : ""}" onclick="pickShiftCode('${s.code}')">
+          <strong>${s.code}</strong>
+          <span>${s.sub}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("offShiftGrid").innerHTML = OFF_SHIFTS.map((s) => `
+        <button type="button" class="shift-btn off-btn ${curCode === s.code ? "active" : ""}" onclick="pickShiftCode('${s.code}')">
+          <strong>${s.code}</strong>
+          <span>${s.sub}</span>
+        </button>
+      `).join("") + `
+        <button type="button" class="shift-btn" style="border-style:dashed;" onclick="pickShiftCode('')">
+          <strong>✕ Clear</strong>
+          <span>${DAY_SHORT[sd]}</span>
+        </button>
+      `;
+
+      const dq = dayStats[sd].quota;
+      document.getElementById("dayTargetHint").textContent =
+        `Target ${DAY_SHORT[sd]}: ${dq.am} AM / ${dq.pm} PM${dq.pmFlex < dq.pm ? " (Flex " + dq.pmFlex + ")" : ""} / ${dq.km} KM • Off Quota: ${dq.idealOff}${dq.flexOff > dq.idealOff ? " (Flex " + dq.flexOff + ")" : ""}`;
+
+      const locked = state.serverNowMs > wk.cutoffMs && state.role !== "pic";
+      const submitBtn = document.getElementById("submitReqBtn");
+      submitBtn.disabled = locked;
+      submitBtn.textContent = locked
+        ? "Week Locked (Cutoff Thu 11:59 PM — PIC Only)"
+        : (existing ? "Update Weekly Request" : "Save Weekly Request");
+    }
+
+    function selectDraftDay(d) {
+      state.selectedDayIdx = d;
+      renderRequestTab();
+    }
+
+    function pickShiftCode(code) {
+      state.draftDays[state.selectedDayIdx] = code;
+      const autoNext = document.getElementById("autoNextDayChk");
+      if (code && autoNext && autoNext.checked && state.selectedDayIdx < 6) {
+        state.selectedDayIdx++;
+      }
+      renderRequestTab();
+    }
+
+    function upgradeKm1ToKm2() {
+      const idx = state.draftDays.lastIndexOf("9-7");
+      if (idx >= 0) {
+        state.draftDays[idx] = "9-8";
+        renderRequestTab();
+        showToast(`Upgraded ${DAY_SHORT[idx]} 9-7 → 9-8 (42h SSPA) ✓`);
+      }
     }
 
     function clearDraftWeek() {
@@ -2766,273 +2953,57 @@
       renderRequestTab();
     }
 
-    function selectDay(dayIdx) {
-      state.selectedDayIdx = dayIdx;
-      renderRequestTab();
-    }
-
-    function pickShiftCode(code) {
-      const d = state.selectedDayIdx;
-      state.draftDays[d] = code;
-      if (code && document.getElementById("autoNextDayChk").checked && d < 6) {
-        state.selectedDayIdx = d + 1;
-      }
-      renderRequestTab();
-    }
-
-    function upgradeKm1ToKm2() {
-      for (let d = 6; d >= 0; d--) {
-        if (normCode(state.draftDays[d]) === "9-7") {
-          state.draftDays[d] = "9-8";
-          showToast(`Upgraded ${DAY_SHORT[d]} 9-7 (KM1) → 9-8 (KM2, +1h)`);
-          renderRequestTab();
-          return;
-        }
-      }
-    }
-
-    function renderHeaderStatus() {
-      const wk = getCurWeek();
-      const locked = nowServerMs() > wk.cutoffMs;
-      const cutPill = document.getElementById("cutoffPill");
-      if (locked) {
-        cutPill.className = "pill pill-warn";
-        cutPill.textContent = state.role === "pic" ? "Cutoff Passed • PIC Override Active" : "Locked • Cutoff Passed (Thu 11:59 PM)";
-      } else {
-        cutPill.className = "pill pill-ok";
-        cutPill.textContent = "Open • Locks Thu 11:59 PM";
-      }
-
-      const syncPill = document.getElementById("syncStatusPill");
-      if (state.syncState === "live") {
-        syncPill.className = "pill pill-ok";
-        syncPill.textContent = "● Live Connected";
-      } else if (state.syncState === "syncing") {
-        syncPill.className = "pill pill-info";
-        syncPill.textContent = "↻ Syncing...";
-      } else {
-        syncPill.className = "pill pill-warn";
-        syncPill.textContent = "Offline Cache";
-      }
-
-      document.getElementById("hkaCountPill").textContent = `HKA: ${wk.hkaCount}`;
-
-      const roleBtn = document.getElementById("roleUnlockBtn");
-      const roleLbl = document.getElementById("roleUnlockLabel");
-      roleBtn.classList.remove("role-pic", "role-helper");
-      if (state.role === "pic") {
-        roleBtn.classList.add("role-pic");
-        roleLbl.textContent = "PIC Roster • Active";
-      } else if (state.role === "helper") {
-        roleBtn.classList.add("role-helper");
-        roleLbl.textContent = "Book Helper • Active";
-      } else {
-        roleLbl.textContent = "Staff Mode • Unlock";
-      }
-
-      updateErrorPillUi();
-    }
-
-    function renderRequestTab() {
-      const wk = getCurWeek();
-      const meta = getStaffMeta(state.staffId);
-      const evalData = evaluateWeek(wk);
-
-      document.getElementById("staffRoleTag").textContent = meta.type === "office" ? `Office (${meta.sched})` : "Shift Porter";
-
-      const existing = evalData.entries.find((e) => e.staffId === state.staffId);
-      const presBanner = document.getElementById("bookingPreservedBanner");
-      const helperDateRow = document.getElementById("helperDateEditRow");
-      const rdi = document.getElementById("reqDateInput");
-
-      if (canEditReqDate()) {
-        presBanner.classList.add("hidden");
-        helperDateRow.classList.remove("hidden");
-        if (!state.draftReqDate) {
-          state.draftReqDate = existing ? dispDateToIso(existing.dispDate, existing.loggedAt) : todayMytIso();
-        }
-        if (rdi && rdi.value !== state.draftReqDate) rdi.value = state.draftReqDate;
-      } else {
-        helperDateRow.classList.add("hidden");
-        if (existing) {
-          presBanner.classList.remove("hidden");
-          presBanner.innerHTML = `<span>Original FCFS booking date preserved:</span><strong>${escapeHtml(existing.dispDate || existing.loggedAt)}</strong>`;
-        } else {
-          presBanner.classList.add("hidden");
-        }
-      }
-
-      // SSPA 42h Calculation
-      const snap = state.rosterSnapshots[wk.monIso];
-      const snapRow = snap && snap.rows ? snap.rows[state.staffId] : null;
-      const jjbk = (snapRow && snapRow.jjbk !== null) ? snapRow.jjbk : (state.jjbkMap[state.staffId] || 0);
-      let jjb = 0;
-      state.draftDays.forEach((c) => { jjb += shiftHours(c); });
-      const targetStd = meta.type === "office" ? 45 : 42;
-      const bk = jjbk + (jjb - targetStd);
-
-      document.getElementById("kpiJjbk").textContent = `${jjbk > 0 ? "+" + jjbk : jjbk}h`;
-      document.getElementById("kpiJjb").textContent = `${jjb}h`;
-      document.getElementById("kpiBk").textContent = `${bk > 0 ? "+" + bk : bk}h`;
-
-      const sspaEl = document.getElementById("kpiSspa");
-      if (jjb === 0) {
-        sspaEl.textContent = "Draft";
-        sspaEl.style.color = "var(--text-muted)";
-      } else if (jjb < targetStd) {
-        sspaEl.textContent = `< ${targetStd}h`;
-        sspaEl.style.color = "#d97706";
-      } else if (jjb === targetStd) {
-        sspaEl.textContent = `${targetStd}h OK`;
-        sspaEl.style.color = "#16a34a";
-      } else {
-        sspaEl.textContent = `+${jjb - targetStd}h`;
-        sspaEl.style.color = "#0284c7";
-      }
-
-      // KM1 -> KM2 Upgrade Strip
-      const hasKm1 = state.draftDays.some((c) => normCode(c) === "9-7");
-      const showKm2 = meta.type === "shift" && jjb === 41 && bk < 0 && hasKm1;
-      document.getElementById("km2UpgradeStrip").classList.toggle("hidden", !showKm2);
-
-      // Fatigue & Sequence Checks
-      const warns = [];
-      for (let d = 0; d < 6; d++) {
-        const cur = normCode(state.draftDays[d]);
-        const nxt = normCode(state.draftDays[d + 1]);
-        if ((cur === "9-7" || cur === "9-8") && nxt === "7-2") {
-          warns.push(`⛔ Zero-rest turnaround: ${DAY_SHORT[d]} ${cur} → ${DAY_SHORT[d + 1]} 7-2 AM.`);
-        } else if ((cur === "9-7" || cur === "9-8") && nxt === "2-9") {
-          warns.push(`⚠️ Post-night recovery needed: ${DAY_SHORT[d]} ${cur} → ${DAY_SHORT[d + 1]} 2-9 PM.`);
-        }
-        if (d < 5) {
-          const n2 = normCode(state.draftDays[d + 2]);
-          if ((cur === "9-7" || cur === "9-8") && (nxt === "9-7" || nxt === "9-8") && (n2 === "9-7" || n2 === "9-8")) {
-            warns.push(`⛔ 3 consecutive KM nights (${DAY_SHORT[d]}–${DAY_SHORT[d + 2]}) exceeds max 2 nights.`);
-          }
-          if (cur === "7-2" && nxt === "2-9" && (n2 === "9-7" || n2 === "9-8")) {
-            warns.push(`⚠️ Triple-shift direct: ${DAY_SHORT[d]} AM → ${DAY_SHORT[d + 1]} PM → ${DAY_SHORT[d + 2]} KM.`);
-          }
-        }
-      }
-      document.getElementById("fatigueWarnBox").innerHTML = warns
-        .map((w) => `<div class="alert-strip alert-err">${w}</div>`).join("");
-
-      // STEP 1: All 7 Days in 1 Row
-      const daysHtml = [0,1,2,3,4,5,6].map((d) => {
-        const code = normCode(state.draftDays[d]);
-        const q = evalData.quotas[d];
-        const used = evalData.offCounts[d];
-        const phName = wk.phMap[d];
-        const isSel = d === state.selectedDayIdx;
-
-        let pillCls = "day-code-pill";
-        if (code) pillCls += isOffCode(code) ? " has-off" : " has-shift";
-
-        let qCls = "q-ok";
-        if (used >= q.flexOff) qCls = "q-full";
-        else if (used >= q.idealOff) qCls = "q-flex";
-
-        return `
-          <div class="day-tile ${isSel ? "selected" : ""} ${phName ? "is-ph" : ""}" onclick="selectDay(${d})">
-            <div class="day-name">${DAY_SHORT[d]}</div>
-            <div class="day-date">${wk.shortDates[d]}</div>
-            <div class="${pillCls}">${code || "—"}</div>
-            <div class="day-quota-tag ${qCls}">${phName ? "HKA" : `${used}/${q.flexOff} off`}</div>
-          </div>
-        `;
-      }).join("");
-      document.getElementById("days7Row").innerHTML = daysHtml;
-
-      // STEP 2: 4-Column Shift & Leave Grid
-      const selD = state.selectedDayIdx;
-      const phLbl = wk.phMap[selD] ? ` • 🚩 ${wk.phMap[selD]}` : "";
-      document.getElementById("selectedDayLabel").textContent = `${DAY_FULL[selD]} (${wk.shortDates[selD]})${phLbl}`;
-
-      const curCode = normCode(state.draftDays[selD]);
-      const workList = meta.type === "office" ? WORK_SHIFTS_OFFICE : WORK_SHIFTS_SHIFT;
-
-      document.getElementById("workShiftGrid").innerHTML = workList.map((s) => `
-        <button type="button" class="shift-btn ${curCode === s.code ? "active" : ""}" onclick="pickShiftCode('${s.code}')">
-          <strong>${s.code}</strong>
-          <span>${s.sub}</span>
-        </button>
-      `).join("");
-
-      const offButtons = OFF_LEAVE_CODES.map((s) => `
-        <button type="button" class="shift-btn off-btn ${curCode === s.code ? "active" : ""}" onclick="pickShiftCode('${s.code}')">
-          <strong>${s.code}</strong>
-          <span>${s.sub}</span>
-        </button>
-      `).join("");
-
-      const clearBtn = `
-        <button type="button" class="shift-btn" onclick="pickShiftCode('')">
-          <strong>✕ Clear</strong>
-          <span>${DAY_SHORT[selD]}</span>
-        </button>
-      `;
-      document.getElementById("offShiftGrid").innerHTML = offButtons + clearBtn;
-
-      const dq = evalData.quotas[selD];
-      document.getElementById("dayTargetHint").textContent =
-        `Target ${DAY_SHORT[selD]}: ${dq.am} AM / ${dq.pm}${dq.pmFlex !== dq.pm ? " (Flex " + dq.pmFlex + ")" : ""} PM / ${dq.km} KM • Off Quota: ${dq.idealOff} Ideal${dq.flexOff > dq.idealOff ? " (Max " + dq.flexOff + " Flex)" : ""}`;
-
-      // Save Button State
-      const locked = nowServerMs() > wk.cutoffMs && state.role !== "pic";
-      const submitBtn = document.getElementById("submitReqBtn");
-      submitBtn.disabled = locked;
-      submitBtn.textContent = locked
-        ? "Locked (Cutoff Passed • Unlock PIC to Edit)"
-        : (existing ? "Update Request" : "Submit Request");
-    }
-
     async function submitCurrentRequest() {
-      const wk = getCurWeek();
+      const wk = getCurrentWeek();
       const btn = document.getElementById("submitReqBtn");
+      if (!state.draftDays.some((c) => c !== "")) {
+        showToast("Select at least 1 day shift or off/leave first.");
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Saving...";
-
       try {
-        const payload = {
+        const isHelperOrPic = (state.role === "helper" || state.role === "pic");
+        const res = await apiPost({
           action: "submitRequest",
           weekLabel: wk.label,
-          staffId: state.staffId,
+          staffId: state.selectedStaffId,
           days: state.draftDays,
           remarks: state.draftRemarks,
           pending: state.draftPending,
+          reqDateIso: isHelperOrPic ? state.draftReqDate : "",
           pin: state.pin
-        };
-        if (canEditReqDate() && state.draftReqDate) {
-          payload.reqDateIso = state.draftReqDate;
-        }
-        const res = await apiPost(payload);
+        });
+
         if (!res || !res.ok) throw new Error((res && res.error) || "Save failed");
 
-        applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
-        loadStaffDraft();
+        applyRemoteWeekResponse(res);
         renderAll();
 
-        const sr = res.syncResult;
-        const syncMsg = sr && sr.tabName
-          ? ` • Synced ${sr.written || 0} ® to ${sr.tabName}`
-          : (sr && sr.skipped ? ` • (${sr.skipped})` : "");
-        showToast(`Saved ${state.staffId}${syncMsg}`);
+        const sr = res.syncResult || {};
+        if (sr.tabName && (sr.written > 0 || sr.cleared > 0)) {
+          showToast(`Saved & synced to "${sr.tabName}" (${sr.written}® written) ✓`);
+        } else if (sr.skipped) {
+          showToast(`Saved to Request Book (${sr.skipped})`);
+        } else {
+          showToast("Weekly request saved ✓");
+        }
       } catch (err) {
-        logClientError("submitRequest", err.message || String(err), state.staffId);
-        showToast("Error: " + (err.message || err));
+        logClientError("submitRequest", err.message || String(err));
+        showToast(`Save failed: ${err.message || err}`);
       } finally {
         renderRequestTab();
       }
     }
 
     // =========================================================================
-    // 10. TAB 2: LIVE REQUEST BOOK + EDIT DATE OF REQUEST (HELPER & PIC)
+    // 10. RENDER TAB 2: LIVE REQUEST BOOK (FCFS, FILTERS, EDIT DATE, PIC REVIEW)
     // =========================================================================
     function setLbFilter(f) {
       state.lbFilter = f;
       ["all", "pending", "notInBook"].forEach((k) => {
-        document.getElementById("flt_" + k).classList.toggle("active", k === f);
+        document.getElementById(`flt_${k}`).classList.toggle("active", k === f);
       });
       renderLiveBookTab();
     }
@@ -3040,195 +3011,138 @@
     function setLbSort(s) {
       state.lbSort = s;
       ["fcfs", "roster"].forEach((k) => {
-        document.getElementById("srt_" + k).classList.toggle("active", k === s);
+        document.getElementById(`srt_${k}`).classList.toggle("active", k === s);
       });
       renderLiveBookTab();
     }
 
-    function formatCellBadgeHtml(st) {
-      if (!st || !st.code) return `<span style="color:var(--text-muted);">—</span>`;
-      if (st.status === "pending") return `<span class="cell-badge cb-pending">${st.code} ⏳</span>`;
-      if (st.status === "waitlist") return `<span class="cell-badge cb-pending">${st.code} WL#${st.wlNum}</span>`;
-      if (st.status === "flex") return `<span class="cell-badge cb-flex">${st.code} Flex</span>`;
-      if (st.status === "declined") return `<span class="cell-badge cb-declined">${st.code}</span>`;
-      if (isOffCode(st.code) || st.status === "approved") return `<span class="cell-badge cb-confirmed">${st.code} ✓</span>`;
-      return `<span class="cell-badge cb-work">${st.code}</span>`;
-    }
-
     function renderLiveBookTab() {
-      const wk = getCurWeek();
-      const evalData = evaluateWeek(wk);
-      document.getElementById("lbWeekHeading").textContent = `Requests • ${wk.label}`;
+      const wk = getCurrentWeek();
+      const wkData = getWeekData(wk.label);
+      const { cellStatus } = evaluateWeek(wkData, wk.phMap);
+      document.getElementById("lbWeekHeading").textContent = `${wk.label} — Live Requests`;
 
-      const badge = document.getElementById("liveBookBadge");
-      badge.textContent = String(evalData.unifiedPendingCount);
-      badge.classList.toggle("hidden", evalData.unifiedPendingCount === 0);
+      const isPic = state.role === "pic";
+      const isHelperOrPic = (state.role === "helper" || state.role === "pic");
 
-      document.getElementById("picApproveAllBtn").classList.toggle(
-        "hidden",
-        !(state.role === "pic" && evalData.unifiedPendingCount > 0)
-      );
+      const entries = wkData.entries.slice();
+      const entryHasPending = (ent) => ent.pending || ent.days.some((c, d) => {
+        const st = cellStatus[`${ent.staffId}_${d}`];
+        return st && (st.status === "pending" || st.status === "waitlist");
+      });
 
-      const allEntries = evalData.entries.slice();
-      const notInBookCnt = allEntries.filter((e) => !e.inBook).length;
-      document.getElementById("cnt_all").textContent = String(allEntries.length);
-      document.getElementById("cnt_pending").textContent = String(evalData.unifiedPendingCount);
-      document.getElementById("cnt_notInBook").textContent = String(notInBookCnt);
+      const pendingCount = entries.filter(entryHasPending).length;
+      const notInBookCount = entries.filter((e) => !e.inBook).length;
 
-      let rows = allEntries.filter((ent) => {
-        if (state.lbFilter === "notInBook") return !ent.inBook;
-        if (state.lbFilter === "pending") {
-          if (ent.pending) return true;
-          for (let d = 0; d < 7; d++) {
-            const st = evalData.cellStatus[`${ent.staffId}_${d}`];
-            if (st && (st.status === "pending" || st.status === "waitlist")) return true;
-          }
-          return false;
-        }
+      document.getElementById("cnt_all").textContent = String(entries.length);
+      document.getElementById("cnt_pending").textContent = String(pendingCount);
+      document.getElementById("cnt_notInBook").textContent = String(notInBookCount);
+
+      const appAllBtn = document.getElementById("picApproveAllBtn");
+      appAllBtn.classList.toggle("hidden", !isPic || pendingCount === 0);
+
+      let filtered = entries.filter((e) => {
+        if (state.lbFilter === "pending") return entryHasPending(e);
+        if (state.lbFilter === "notInBook") return !e.inBook;
         return true;
       });
 
-      if (state.lbSort === "fcfs") {
-        rows.sort((a, b) => String(a.loggedAt || "").localeCompare(String(b.loggedAt || "")));
+      if (state.lbSort === "roster") {
+        const orderMap = {};
+        STAFF.forEach((s, idx) => { orderMap[s.id] = idx; });
+        filtered.sort((a, b) => (orderMap[a.staffId] ?? 99) - (orderMap[b.staffId] ?? 99));
       } else {
-        const order = new Map(STAFF.map((s, i) => [s.id, i]));
-        rows.sort((a, b) => (order.get(a.staffId) ?? 99) - (order.get(b.staffId) ?? 99));
+        filtered.sort((a, b) => String(a.loggedAt || "").localeCompare(String(b.loggedAt || "")));
       }
 
-      const empty = rows.length === 0;
-      document.getElementById("lbEmptyState").classList.toggle("hidden", !empty);
-      document.getElementById("lbDesktopWrap").style.display = empty ? "none" : "";
-      document.getElementById("lbMobileList").style.display = empty ? "none" : "";
+      document.getElementById("lbEmptyState").classList.toggle("hidden", filtered.length > 0);
+      document.getElementById("lbDesktopWrap").classList.toggle("hidden", filtered.length === 0);
 
-      const canTickBook = state.role === "helper" || state.role === "pic";
-      const canEditDate = canEditReqDate();
-      const isPic = state.role === "pic";
+      const renderCellBadge = (ent, d) => {
+        const code = ent.days[d];
+        if (!code) return `<span style="color:var(--text-muted);">—</span>`;
+        const st = cellStatus[`${ent.staffId}_${d}`] || { status: "confirmed" };
+        let cls = isOffOrLeave(code) ? "cb-confirmed" : "cb-work";
+        let tag = "";
+        if (st.status === "flex") { cls = "cb-flex"; tag = " Flex"; }
+        else if (st.status === "waitlist") { cls = "cb-pending"; tag = ` WL#${st.wlNum}`; }
+        else if (st.status === "pending") { cls = "cb-pending"; tag = " ?"; }
+        else if (st.status === "declined") { cls = "cb-declined"; }
+        else if (st.status === "approved") { cls = "cb-confirmed"; tag = " ✓"; }
 
-      document.getElementById("lbTableBody").innerHTML = rows.map((ent) => {
-        const m = getStaffMeta(ent.staffId);
-        const dayCells = [0,1,2,3,4,5,6].map((d) => {
-          const st = evalData.cellStatus[`${ent.staffId}_${d}`];
-          const clickAttr = (isPic && st && st.code) ? `style="cursor:pointer;" onclick="openPicReview('${ent.staffId}', ${d})"` : "";
-          return `<td ${clickAttr}>${formatCellBadgeHtml(st)}</td>`;
-        }).join("");
+        if (isPic) {
+          return `<button type="button" class="cell-badge ${cls}" style="border:none;cursor:pointer;" onclick="openPicReviewModal('${ent.staffId}', ${d}, '${escapeHtml(code)}', '${st.status}')">${escapeHtml(code)}${tag}</button>`;
+        }
+        return `<span class="cell-badge ${cls}">${escapeHtml(code)}${tag}</span>`;
+      };
 
-        const bookedHtml = canEditDate
-          ? `<button type="button" class="date-edit-chip" title="Edit Date of Request" onclick="openEditDateModal('${ent.staffId}')">📅 ${escapeHtml(ent.dispDate || "Set")} ✎</button>`
-          : `<span style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(ent.dispDate || "—")}</span>`;
+      // Desktop / Landscape Table
+      document.getElementById("lbTableBody").innerHTML = filtered.map((ent) => {
+        const bookedCell = isHelperOrPic
+          ? `<button type="button" class="date-edit-chip" onclick="openEditDateModal('${ent.staffId}', '${escapeHtml(ent.dispDate || "")}')">📅 ${escapeHtml(ent.dispDate || "Set")} ✎</button>`
+          : `<span style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(ent.dispDate || "—")}</span>`;
+
+        const inBookCell = isHelperOrPic
+          ? `<button type="button" class="btn btn-sm ${ent.inBook ? "btn-ok" : ""}" onclick="toggleInBook('${ent.staffId}', ${!ent.inBook})">${ent.inBook ? "Book ✓" : "Mark Book"}</button>`
+          : `<span class="pill ${ent.inBook ? "pill-ok" : "pill-neutral"}">${ent.inBook ? "Book ✓" : "Online"}</span>`;
 
         return `
           <tr>
-            <td class="left sticky-col"><strong>${escapeHtml(m.id)}</strong></td>
-            <td>${bookedHtml}</td>
-            ${dayCells}
-            <td class="left" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(ent.remarks || "")}">${escapeHtml(ent.remarks || "—")}</td>
-            <td>
-              <button type="button" class="btn btn-sm ${ent.inBook ? "btn-ok" : ""}" ${canTickBook ? "" : "disabled"} onclick="toggleInBook('${ent.staffId}', ${!ent.inBook})">
-                ${ent.inBook ? "✓ Book" : "○ Book"}
-              </button>
-            </td>
-            <td><button type="button" class="btn btn-sm" onclick="jumpEditStaff('${ent.staffId}')">Edit</button></td>
+            <td class="left sticky-col"><strong>${escapeHtml(ent.staffId)}</strong></td>
+            <td>${bookedCell}</td>
+            ${[0,1,2,3,4,5,6].map((d) => `<td>${renderCellBadge(ent, d)}</td>`).join("")}
+            <td class="left" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ent.remarks || "—")}</td>
+            <td>${inBookCell}</td>
+            <td><button type="button" class="btn btn-sm" onclick="editEntryInTab1('${ent.staffId}')">✎ Edit</button></td>
           </tr>
         `;
       }).join("");
 
-      document.getElementById("lbMobileList").innerHTML = rows.map((ent) => {
-        const m = getStaffMeta(ent.staffId);
-        const daysGrid = [0,1,2,3,4,5,6].map((d) => {
-          const st = evalData.cellStatus[`${ent.staffId}_${d}`];
-          const clickAttr = (isPic && st && st.code) ? `onclick="openPicReview('${ent.staffId}', ${d})"` : "";
-          return `
-            <div class="lb-mday" ${clickAttr}>
-              <div class="lb-mday-lbl">${DAY_SHORT[d]}</div>
-              <div style="margin-top:2px;">${formatCellBadgeHtml(st)}</div>
-            </div>
-          `;
-        }).join("");
+      // Mobile Portrait Zero-Scroll Cards
+      document.getElementById("lbMobileList").innerHTML = filtered.map((ent) => {
+        const dateBtn = isHelperOrPic
+          ? `<button type="button" class="date-edit-chip" onclick="openEditDateModal('${ent.staffId}', '${escapeHtml(ent.dispDate || "")}')">📅 ${escapeHtml(ent.dispDate || "Set")} ✎</button>`
+          : `<span style="font-size:0.71rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate || "—")}</span>`;
 
-        const mDateHtml = canEditDate
-          ? `<button type="button" class="date-edit-chip" style="margin-left:5px;" onclick="openEditDateModal('${ent.staffId}')">📅 ${escapeHtml(ent.dispDate || "Set")} ✎</button>`
-          : `<span style="font-size:0.7rem;color:var(--text-muted);margin-left:5px;">${escapeHtml(ent.dispDate || "")}</span>`;
+        const bookBtn = isHelperOrPic
+          ? `<button type="button" class="btn btn-sm ${ent.inBook ? "btn-ok" : ""}" onclick="toggleInBook('${ent.staffId}', ${!ent.inBook})">${ent.inBook ? "Book ✓" : "In Book?"}</button>`
+          : `<span class="pill ${ent.inBook ? "pill-ok" : "pill-neutral"}">${ent.inBook ? "Book ✓" : "Online"}</span>`;
 
         return `
           <div class="lb-mcard">
             <div class="lb-mcard-top">
-              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
-                <strong style="font-size:0.86rem;">${escapeHtml(m.id)}</strong>
-                ${mDateHtml}
+              <div>
+                <div style="font-weight:800;font-size:0.86rem;">${escapeHtml(ent.staffId)}</div>
+                <div style="margin-top:2px;">${dateBtn}</div>
               </div>
-              <div style="display:flex;gap:5px;">
-                <button type="button" class="btn btn-sm ${ent.inBook ? "btn-ok" : ""}" ${canTickBook ? "" : "disabled"} onclick="toggleInBook('${ent.staffId}', ${!ent.inBook})">
-                  ${ent.inBook ? "✓ Book" : "○ Book"}
-                </button>
-                <button type="button" class="btn btn-sm" onclick="jumpEditStaff('${ent.staffId}')">Edit</button>
+              <div style="display:flex;gap:5px;align-items:center;">
+                ${bookBtn}
+                <button type="button" class="btn btn-sm" onclick="editEntryInTab1('${ent.staffId}')">✎</button>
               </div>
             </div>
-            <div class="lb-mcard-days">${daysGrid}</div>
-            ${ent.remarks ? `<div style="font-size:0.74rem;color:var(--text-sec);margin-top:6px;">📝 ${escapeHtml(ent.remarks)}</div>` : ""}
+            <div class="lb-mcard-days">
+              ${DAY_SHORT.map((dn, d) => `
+                <div class="lb-mday">
+                  <div class="lb-mday-lbl">${dn}</div>
+                  <div style="margin-top:2px;">${renderCellBadge(ent, d)}</div>
+                </div>
+              `).join("")}
+            </div>
+            ${ent.remarks ? `<div style="margin-top:6px;font-size:0.73rem;color:var(--text-sec);">📝 ${escapeHtml(ent.remarks)}</div>` : ""}
           </div>
         `;
       }).join("");
     }
 
-    function openEditDateModal(staffId) {
-      if (!canEditReqDate()) return;
-      const wk = getCurWeek();
-      const wkObj = state.weeks[wk.label] || { entries: [] };
-      const ent = (wkObj.entries || []).find((e) => e.staffId === staffId);
-      if (!ent) return;
-
-      state.editDateStaffId = staffId;
-      document.getElementById("editDateModalSub").textContent = `${staffId} • ${wk.label}`;
-      document.getElementById("editDateModalInput").value = dispDateToIso(ent.dispDate, ent.loggedAt);
-      openModal("editDateModal");
-    }
-
-    async function saveEditedRequestDate() {
-      if (!canEditReqDate() || !state.editDateStaffId) return;
-      const reqDateIso = document.getElementById("editDateModalInput").value;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(reqDateIso)) {
-        showToast("Please select a valid date.");
-        return;
-      }
-
-      const wk = getCurWeek();
-      const btn = document.getElementById("saveReqDateBtn");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      try {
-        const res = await apiPost({
-          action: "updateRequestDate",
-          weekLabel: wk.label,
-          staffId: state.editDateStaffId,
-          reqDateIso,
-          pin: state.pin
-        });
-        if (!res || !res.ok) throw new Error((res && res.error) || "Could not update date");
-        applyRemoteWeekData(wk.label, res.weekData, res.rosterSnapshot);
-        closeModal("editDateModal");
-        loadStaffDraft();
-        renderAll();
-        showToast(`Updated ${state.editDateStaffId} request date to ${isoToDispDate(reqDateIso)}.`);
-      } catch (err) {
-        logClientError("updateRequestDate", err.message || String(err), state.editDateStaffId);
-        showToast("Date update error: " + (err.message || err));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Date";
-      }
-    }
-
-    function jumpEditStaff(staffId) {
-      state.staffId = staffId;
+    function editEntryInTab1(staffId) {
+      state.selectedStaffId = staffId;
       document.getElementById("staffSelect").value = staffId;
-      loadStaffDraft();
+      loadDraftForCurrentSelection();
       switchTab("request");
     }
 
     async function toggleInBook(staffId, nextVal) {
-      if (state.role !== "helper" && state.role !== "pic") return;
-      const wk = getCurWeek();
+      const wk = getCurrentWeek();
       try {
         const res = await apiPost({
           action: "toggleInBook",
@@ -3237,93 +3151,130 @@
           inBook: nextVal,
           pin: state.pin
         });
-        if (!res || !res.ok) throw new Error((res && res.error) || "Could not update In Book");
-        applyRemoteWeekData(wk.label, res.weekData, null);
-        renderLiveBookTab();
+        if (!res || !res.ok) throw new Error((res && res.error) || "Update failed");
+        applyRemoteWeekResponse(res);
+        renderAll();
+        showToast(nextVal ? `${staffId} marked In Book ✓` : `${staffId} unmarked`);
       } catch (err) {
-        logClientError("toggleInBook", err.message || String(err), staffId);
-        showToast("Error: " + (err.message || err));
+        logClientError("toggleInBook", err.message || String(err));
+        showToast(err.message || "Could not update Book status");
       }
     }
 
-    function openPicReview(staffId, dayIdx) {
-      if (state.role !== "pic") return;
-      const wk = getCurWeek();
-      const evalData = evaluateWeek(wk);
-      const st = evalData.cellStatus[`${staffId}_${dayIdx}`];
-      if (!st) return;
-      state.picReviewTarget = { staffId, dayIdx };
-      document.getElementById("picReviewTitle").textContent = `${staffId} • ${DAY_FULL[dayIdx]} (${wk.shortDates[dayIdx]})`;
-      document.getElementById("picReviewDesc").textContent = `Requested code: ${st.code} (Current status: ${st.status.toUpperCase()})`;
+    function openEditDateModal(staffId, currentDisp) {
+      state.editDateCtx = { staffId, weekLabel: getCurrentWeek().label };
+      document.getElementById("editDateModalSub").textContent = `${staffId} • ${state.editDateCtx.weekLabel}`;
+      document.getElementById("editDateModalInput").value = dispDateToIso(currentDisp) || todayMytIso();
+      openModal("editDateModal");
+    }
+
+    async function saveEditedRequestDate() {
+      if (!state.editDateCtx) return;
+      const reqDateIso = document.getElementById("editDateModalInput").value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(reqDateIso)) {
+        showToast("Please pick a valid date.");
+        return;
+      }
+      const btn = document.getElementById("saveReqDateBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await apiPost({
+          action: "updateRequestDate",
+          weekLabel: state.editDateCtx.weekLabel,
+          staffId: state.editDateCtx.staffId,
+          reqDateIso,
+          pin: state.pin
+        });
+        if (!res || !res.ok) throw new Error((res && res.error) || "Could not update date");
+        applyRemoteWeekResponse(res);
+        closeModal("editDateModal");
+        loadDraftForCurrentSelection();
+        renderAll();
+        showToast(`Request date updated to ${isoToDispDate(reqDateIso)} ✓`);
+      } catch (err) {
+        logClientError("updateRequestDate", err.message || String(err));
+        showToast(err.message || "Date update failed");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Date";
+      }
+    }
+
+    function openPicReviewModal(staffId, dayIdx, code, curStatus) {
+      state.picReviewCtx = { staffId, dayIdx, code, weekLabel: getCurrentWeek().label };
+      document.getElementById("picReviewTitle").textContent = `PIC Review — ${staffId}`;
+      document.getElementById("picReviewDesc").textContent =
+        `${DAY_FULL[dayIdx]} (${getCurrentWeek().dispDates[dayIdx]}) • Requested: ${code} (Current: ${curStatus.toUpperCase()})`;
       openModal("picReviewModal");
     }
 
     async function applyPicDecision(decision) {
-      if (!state.picReviewTarget) return;
-      const { staffId, dayIdx } = state.picReviewTarget;
-      const wk = getCurWeek();
+      if (!state.picReviewCtx) return;
+      const { staffId, dayIdx, weekLabel } = state.picReviewCtx;
       closeModal("picReviewModal");
       try {
         const res = await apiPost({
-          action: "reviewCell",
-          weekLabel: wk.label,
+          action: "setOverride",
+          weekLabel,
           staffId,
           dayIdx,
           decision,
           pin: state.pin
         });
         if (!res || !res.ok) throw new Error((res && res.error) || "Review failed");
-        applyRemoteWeekData(wk.label, res.weekData, res.rosterSnapshot);
+        applyRemoteWeekResponse(res);
         renderAll();
-        showToast(`Updated ${staffId} (${DAY_SHORT[dayIdx]}): ${decision}`);
+        showToast(`PIC decision saved (${decision}) ✓`);
       } catch (err) {
-        logClientError("reviewCell", err.message || String(err), staffId);
-        showToast("Error: " + (err.message || err));
+        logClientError("setOverride", err.message || String(err));
+        showToast(err.message || "Could not save decision");
       }
     }
 
     async function approveAllPendingInWeek() {
-      if (state.role !== "pic") return;
-      const wk = getCurWeek();
+      const wk = getCurrentWeek();
       try {
+        showToast("Approving all pending requests...");
         const res = await apiPost({
           action: "approveAllPending",
           weekLabel: wk.label,
           pin: state.pin
         });
         if (!res || !res.ok) throw new Error((res && res.error) || "Approve all failed");
-        applyRemoteWeekData(wk.label, res.weekData, res.rosterSnapshot);
+        applyRemoteWeekResponse(res);
         renderAll();
-        showToast("Approved all pending & synced ® to 2027 Roster.");
+        showToast("All pending & waitlisted requests approved & synced ✓");
       } catch (err) {
-        logClientError("approveAllPending", err.message || String(err), wk.label);
-        showToast("Error: " + (err.message || err));
+        logClientError("approveAllPending", err.message || String(err));
+        showToast(err.message || "Approve all failed");
       }
     }
 
     // =========================================================================
-    // 11. TAB 3: 2027 ROSTER (LIVE SHEET SNAPSHOT + ® OVERLAY)
+    // 11. RENDER TAB 3: LIVE 2027 ROSTER SNAPSHOT + ® PREVIEW
     // =========================================================================
     function renderRosterTab() {
-      const wk = getCurWeek();
-      const evalData = evaluateWeek(wk);
+      const wk = getCurrentWeek();
+      const wkData = getWeekData(wk.label);
+      const { cellStatus } = evaluateWeek(wkData, wk.phMap);
       const snap = state.rosterSnapshots[wk.monIso] || null;
 
-      document.getElementById("rosterWeekTitle").textContent = `2027 Roster • ${wk.label}`;
-      document.getElementById("picSyncRosterBtn").classList.toggle("hidden", state.role !== "pic");
-
+      document.getElementById("rosterWeekTitle").textContent = `${wk.label} — 2027 Roster`;
       const matchPill = document.getElementById("rosterTabMatchPill");
       if (snap) {
-        matchPill.className = "pill pill-ok";
         matchPill.textContent = `● Sheet Tab: ${snap.tabName}`;
+        matchPill.className = "pill pill-ok";
       } else {
-        matchPill.className = "pill pill-warn";
-        matchPill.textContent = "Preview Mode (Tab not created in Sheet yet)";
+        matchPill.textContent = "Preview Only (Sheet Tab Not Created Yet)";
+        matchPill.className = "pill pill-neutral";
       }
+
+      document.getElementById("picSyncRosterBtn").classList.toggle("hidden", state.role !== "pic");
 
       document.getElementById("rosterHeadRow").innerHTML = `
         <th class="left sticky-col">Staff</th>
-        ${[0,1,2,3,4,5,6].map((d) => `<th>${DAY_SHORT[d]}<br/><span style="font-weight:600;font-size:0.63rem;">${wk.shortDates[d]}</span></th>`).join("")}
+        ${DAY_SHORT.map((dn, d) => `<th>${dn}<br><span style="font-weight:500;font-size:0.65rem;">${wk.dispDates[d]}${wk.phMap[d] ? "★" : ""}</span></th>`).join("")}
         <th>JJBK</th>
         <th>JJB</th>
         <th>BK</th>
@@ -3333,179 +3284,154 @@
       const pmCnt = [0,0,0,0,0,0,0];
       const kmCnt = [0,0,0,0,0,0,0];
 
-      const bodyHtml = STAFF.map((s) => {
+      document.getElementById("rosterTableBody").innerHTML = STAFF.map((s) => {
         const sRow = snap && snap.rows ? snap.rows[s.id] : null;
-        const reqEnt = evalData.entries.find((e) => e.staffId === s.id);
+        const reqEnt = wkData.entries.find((e) => e.staffId === s.id);
         let calcJjb = 0;
 
-        const dayTds = [0,1,2,3,4,5,6].map((d) => {
-          let disp = sRow && sRow.days ? String(sRow.days[d] || "").trim() : "";
-
-          if (!disp && reqEnt) {
-            const st = evalData.cellStatus[`${s.id}_${d}`];
+        const dayCells = [0,1,2,3,4,5,6].map((d) => {
+          let val = sRow ? (sRow.days[d] || "") : "";
+          if (!val && reqEnt && reqEnt.days[d]) {
+            const st = cellStatus[`${s.id}_${d}`];
             if (st && (st.status === "confirmed" || st.status === "flex" || st.status === "approved")) {
-              disp = st.code === "HKA" ? "HKA" : `${st.code}®`;
+              val = `${reqEnt.days[d]}®`;
             }
           }
-          if (!disp && !snap && s.type === "office") {
-            disp = d === 5 ? "HRM" : (d === 6 ? "HKM" : (wk.phMap[d] ? "HKA" : s.sched));
+          if (!val && s.type === "office") {
+            val = d === 5 ? "HRM" : (d === 6 ? "HKM" : (wk.phMap[d] ? "HKA" : s.sched));
           }
 
-          calcJjb += shiftHours(disp);
-          const clean = normCode(disp).replace(/#/g, "");
+          const clean = normalizeShiftCode(val).replace(/#/g, "");
+          calcJjb += shiftHours(clean);
           if (s.type === "shift") {
             if (clean === "7-2") amCnt[d]++;
             else if (clean === "2-9") pmCnt[d]++;
             else if (clean === "9-7" || clean === "9-8") kmCnt[d]++;
           }
 
-          const hasReq = disp.includes("®");
-          const style = hasReq ? "font-weight:800;color:var(--primary);" : "";
-          return `<td style="${style}">${escapeHtml(disp || "—")}</td>`;
+          let cls = "";
+          if (val.includes("®")) cls = "cb-confirmed";
+          else if (val.includes("#")) cls = "cb-flex";
+          else if (isOffOrLeave(clean)) cls = "cb-pending";
+          else if (clean) cls = "cb-work";
+
+          return `<td>${val ? `<span class="cell-badge ${cls}">${escapeHtml(val)}</span>` : "—"}</td>`;
         }).join("");
 
-        const jjbk = (sRow && sRow.jjbk !== null) ? sRow.jjbk : (state.jjbkMap[s.id] ?? 0);
-        const jjb  = (sRow && sRow.jjb  !== null) ? sRow.jjb  : calcJjb;
-        const std  = s.type === "office" ? 45 : 42;
-        const bk   = (sRow && sRow.bk   !== null) ? sRow.bk   : (s.type === "office" ? 0 : jjbk + (jjb - std));
+        const jjbk = (sRow && sRow.jjbk !== null) ? sRow.jjbk : (typeof state.jjbkMap[s.id] === "number" ? state.jjbkMap[s.id] : 0);
+        const jjb  = (sRow && sRow.jjb !== null) ? sRow.jjb : calcJjb;
+        const bk   = (sRow && sRow.bk !== null) ? sRow.bk : (jjbk + (jjb - (s.type === "office" ? 45 : 42)));
 
         return `
           <tr>
             <td class="left sticky-col"><strong>${escapeHtml(s.id)}</strong></td>
-            ${dayTds}
-            <td>${s.type === "office" ? "—" : jjbk}</td>
-            <td><strong>${jjb}</strong></td>
-            <td>${s.type === "office" ? "—" : (bk > 0 ? "+" + bk : bk)}</td>
+            ${dayCells}
+            <td>${s.type === "shift" ? (jjbk >= 0 ? "+" : "") + jjbk : "—"}</td>
+            <td><strong>${jjb}h</strong></td>
+            <td>${s.type === "shift" ? (bk >= 0 ? "+" : "") + bk : "—"}</td>
           </tr>
         `;
       }).join("");
 
-      document.getElementById("rosterTableBody").innerHTML = bodyHtml;
-
       document.getElementById("rosterFootBody").innerHTML = `
         <tr style="background:var(--bg-subtle);font-weight:800;">
-          <td class="left sticky-col">AM / PM / KM</td>
-          ${[0,1,2,3,4,5,6].map((d) => {
-            const q = evalData.quotas[d];
-            const ok = amCnt[d] >= q.am && pmCnt[d] >= q.pmFlex && kmCnt[d] >= q.km;
-            const col = ok ? "var(--ok-text)" : "var(--warn-text)";
-            return `<td style="color:${col};font-size:0.7rem;">${amCnt[d]} / ${pmCnt[d]} / ${kmCnt[d]}</td>`;
-          }).join("")}
-          <td colspan="3">Shift Headcount</td>
+          <td class="left sticky-col">Shift Coverage (AM/PM/KM)</td>
+          ${[0,1,2,3,4,5,6].map((d) => `<td>${amCnt[d]}/${pmCnt[d]}/${kmCnt[d]}</td>`).join("")}
+          <td colspan="3">8 Shift Porters</td>
         </tr>
       `;
     }
 
     async function syncCurrentWeekToRoster() {
-      if (state.role !== "pic") return;
-      const wk = getCurWeek();
+      const wk = getCurrentWeek();
       try {
-        const res = await apiPost({
-          action: "syncWeekToRoster",
-          weekLabel: wk.label,
-          pin: state.pin
-        });
+        showToast(`Syncing ${wk.label} to 2027 Roster...`);
+        const res = await apiPost({ action: "syncWeekToRoster", weekLabel: wk.label, pin: state.pin });
         if (!res || !res.ok) throw new Error((res && res.error) || "Sync failed");
-        applyRemoteWeekData(wk.label, res.weekData, res.rosterSnapshot);
-        renderRosterTab();
+        applyRemoteWeekResponse(res);
+        renderAll();
         const sr = res.syncResult || {};
-        showToast(sr.tabName ? `Synced ${sr.written || 0} ® cell(s) to ${sr.tabName}` : (sr.skipped || "Sync complete"));
+        if (sr.skipped) showToast(`Sync note: ${sr.skipped}`);
+        else showToast(`Synced "${sr.tabName}": ${sr.written || 0} written, ${sr.cleared || 0} cleared ✓`);
       } catch (err) {
-        logClientError("syncWeekToRoster", err.message || String(err), wk.label);
-        showToast("Sync error: " + (err.message || err));
+        logClientError("syncWeekToRoster", err.message || String(err));
+        showToast(err.message || "Sync failed");
       }
     }
 
     // =========================================================================
-    // 12. TAB 4 & TAB 5: RATIO CHARTS & BILINGUAL GUIDE
+    // 12. RENDER TAB 4 (RATIO & DATA) & TAB 5 (GUIDE)
     // =========================================================================
-    function renderRatioCharts() {
-      const y = state.ytd2027 || { tasks: 0, ot: 0, linenOt: 0, pm: [0,0,0,0,0,0,0] };
-      document.getElementById("ytdTasksVal").textContent = Number(y.tasks || 0).toLocaleString();
-      document.getElementById("ytdOtVal").textContent = `${y.ot || 0} (${y.linenOt || 0}#)`;
+    function renderRatioTab() {
+      const ytd = state.ytd2027 || { tasks: 0, ot: 0, linenOt: 0, pm: [0,0,0,0,0,0,0] };
+      document.getElementById("ytdTasksVal").textContent = String(ytd.tasks || 0);
+      document.getElementById("ytdOtVal").textContent = `${ytd.ot || 0} (${ytd.linenOt || 0}#)`;
 
-      const maxPm = 26;
-      document.getElementById("chart2026Pm").innerHTML = DAY_SHORT.map((d, i) => {
-        const v = BASELINE_2026_PM[i];
-        const pct = Math.min(100, Math.round((v / maxPm) * 100));
-        return `<div class="bar-row"><strong>${d}</strong><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${v}</span></div>`;
-      }).join("");
-
-      const yPm = Array.isArray(y.pm) ? y.pm : [0,0,0,0,0,0,0];
-      document.getElementById("chart2027Pm").innerHTML = DAY_SHORT.map((d, i) => {
-        const v = yPm[i] || 0;
-        const pct = Math.min(100, Math.round((v / maxPm) * 100));
-        return `<div class="bar-row"><strong>${d}</strong><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${v}</span></div>`;
-      }).join("");
-    }
-
-    async function refreshLiveYtd() {
-      try {
-        const res = await apiGet("action=ytd&force=1");
-        if (res && res.ok && res.ytd2027) {
-          state.ytd2027 = res.ytd2027;
-          saveLocalCache();
-          renderRatioCharts();
-          showToast("2027 YTD stats refreshed.");
-        }
-      } catch (err) {
-        logClientError("refreshYtd", err.message || String(err), "");
-      }
+      const renderBars = (elId, arr) => {
+        const maxVal = Math.max(25, ...arr);
+        document.getElementById(elId).innerHTML = DAY_SHORT.map((dn, d) => {
+          const val = Number(arr[d] || 0);
+          const pct = Math.min(100, Math.round((val / maxVal) * 100));
+          return `
+            <div class="bar-row">
+              <strong>${dn}</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+              <span style="text-align:right;font-weight:700;">${val.toFixed(1)}</span>
+            </div>
+          `;
+        }).join("");
+      };
+      renderBars("chart2026Pm", PM_2026_MEAN);
+      renderBars("chart2027Pm", Array.isArray(ytd.pm) ? ytd.pm : [0,0,0,0,0,0,0]);
     }
 
     function renderGuide() {
-      const box = document.getElementById("guideContent");
+      const el = document.getElementById("guideContent");
+      if (!el) return;
       if (state.lang === "bm") {
-        box.innerHTML = `
-          <div><strong>1. Tarikh Tutup Permohonan (Khamis 11:59 PM):</strong> Setiap minggu ditutup pada hari Khamis 11:59 malam sebelum minggu jadual bermula. Selepas waktu tutup, hanya PIC Roster boleh membuat pindaan.</div>
-          <div><strong>2. Sistem Giliran FCFS &amp; Kuota 2-Tahap:</strong> Hari rehat/cuti disusun mengikut masa tempahan asal (FCFS). Mengemaskini syif lain tidak akan menghilangkan tarikh tempahan asal anda (Book Helper &amp; PIC boleh menyunting tarikh permohonan jika disalin dari buku fizikal).</div>
-          <div><strong>3. Standard SSPA 42 Jam:</strong> Syif 7-2 (7j), 2-9 (7j), 9-7 KM1 (10j), 9-8 KM2 (11j), CR/CS/CK/HKA/8-5K (7j), HKM/HRM (0j). Jika jumlah mingguan 41j dengan BK negatif, gunakan butang naik taraf pantas <strong>9-7 → 9-8 (+1j)</strong>.</div>
-          <div><strong>4. Imbas Buku Fizikal (📷 Imbas Buku):</strong> Terbuka kepada semua staf. Ambil gambar atau pilih beberapa muka surat dari galeri (tekan ↻ jika gambar melintang) — tarikh, catatan buku &amp; minggu dikesan automatik, gunakan menu pilihan (drop-down) untuk semakan, dan rekod sedia ada tidak akan berganda.</div>
+        el.innerHTML = `
+          <div><strong>1. Prinsip Pertama Datang, Pertama Dapat (FCFS):</strong> Semua permohonan cuti/rehat (HKM, HRM, CR, CS, CK) disusun mengikut tarikh tempahan asal. Mengemas kini hari lain tidak mengubah tarikh asal anda.</div>
+          <div><strong>2. Tarikh Tutup Mingguan:</strong> Setiap minggu dikunci pada <strong>Khamis, 11:59 malam</strong>. Selepas itu, hanya <strong>PIC Roster</strong> boleh membuat pelarasan.</div>
+          <div><strong>3. Kuota Dua-Peringkat:</strong> Isn/Rab/Kha (1 ideal → 2 flex jika Nazren &amp; Zaidy bekerja), Selasa (2), Jumaat (1 ketat kerana Linen + Solat Jumaat), Sab/Aha/HKA (3).</div>
+          <div><strong>4. Imbas Buku Request (📷 Scan Book):</strong> Terbuka kepada semua staf untuk mengambil gambar muka surat Buku Request fizikal (1 atau banyak gambar serentak) — tarikh, catatan dan minggu dikesan automatik tanpa pendua.</div>
+          <div><strong>5. Peraturan SSPA 42 Jam:</strong> Jika jumlah mingguan mencapai 41 jam dengan <code>9-7</code> (KM1), aplikasi mencadangkan naik taraf 1-klik ke <code>9-8</code> (KM2, 11 jam) supaya genap 42 jam.</div>
         `;
       } else {
-        box.innerHTML = `
-          <div><strong>1. Weekly Cutoff (Thursday 11:59 PM MYT):</strong> Requests lock every Thursday at 11:59 PM prior to the roster week. After cutoff, only PIC Roster can override.</div>
-          <div><strong>2. Preserved FCFS Priority &amp; Editable Booked Date:</strong> Off-day slots are allocated First-Come, First-Served. Editing another day preserves your original booking date, and Book Helper / PIC can edit the Date of Request to match physical book dates.</div>
-          <div><strong>3. SSPA 42h Weekly Standard:</strong> 7-2 (7h), 2-9 (7h), 9-7 KM1 (10h), 9-8 KM2 (11h), CR/CS/CK/HKA/8-5K (7h), HKM/HRM (0h). When landing on 41h with negative BK, tap the 1-click <strong>KM1 → KM2 (+1h)</strong> upgrade.</div>
-          <div><strong>4. Bulk Camera / Gallery Book Scanner (📷 Scan Book):</strong> Open to everyone. Snap or pick multiple book pages (tap ↻ if a photo is sideways) — handwritten dates, remarks ("Scanned from Book") &amp; target weeks auto-detect with easy drop-downs and anti-duplication.</div>
+        el.innerHTML = `
+          <div><strong>1. Fair First-Come, First-Served (FCFS):</strong> Off-day and leave requests (HKM, HRM, CR, CS, CK) are ranked by original booking date. Editing your entry later preserves your original FCFS timestamp.</div>
+          <div><strong>2. Weekly Cutoff:</strong> Requests lock every <strong>Thursday at 11:59 PM MYT</strong> for the following week. Only <strong>PIC Roster</strong> can override past cutoff.</div>
+          <div><strong>3. Two-Tier Daily Off Quotas:</strong> Mon/Wed/Thu (1 ideal → 2 flex when both Nazren &amp; Zaidy are working), Tue (2), Fri (1 strict for Linen + Solat Jumaat), Sat/Sun/HKA (3).</div>
+          <div><strong>4. Physical Book Scanner (📷 Scan Book):</strong> Open to everyone — snap or pick bulk photos of the handwritten Request Book to auto-detect dates, remarks, and weeks while skipping duplicates.</div>
+          <div><strong>5. SSPA 42-Hour Standard:</strong> Shift Porters landing on 41h with a <code>9-7</code> (KM1) get a 1-tap upgrade prompt to <code>9-8</code> (KM2, 11h) to hit 42h cleanly.</div>
         `;
       }
     }
 
     // =========================================================================
-    // 13. NAVIGATION, MODALS & ROLE PIN HANDLERS
+    // 13. ROLE UNLOCK, PIN MANAGEMENT & PIC DIAGNOSTIC ERROR LOG
     // =========================================================================
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ["request", "livebook", "roster", "ratio", "guide"].forEach((t) => {
-        document.getElementById("tab_" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("tabBtn_" + t).classList.toggle("active", t === tab);
-      });
-      renderAll();
+    function updateRoleUi() {
+      const btn = document.getElementById("roleUnlockBtn");
+      const lbl = document.getElementById("roleUnlockLabel");
+      btn.classList.remove("role-pic", "role-helper");
+
+      if (state.role === "pic") {
+        btn.classList.add("role-pic");
+        lbl.textContent = "PIC Roster • Unlocked";
+      } else if (state.role === "helper") {
+        btn.classList.add("role-helper");
+        lbl.textContent = "Book Helper • Unlocked";
+      } else {
+        lbl.textContent = "Staff Mode • Unlock";
+      }
+
+      document.getElementById("lockStaffBtn").classList.toggle("hidden", state.role === "staff");
+      document.getElementById("picResetHelperBox").classList.toggle("hidden", state.role !== "pic");
+      updatePicErrorPill();
     }
-
-    function renderAll() {
-      renderHeaderStatus();
-      if (state.activeTab === "request") renderRequestTab();
-      else if (state.activeTab === "livebook") renderLiveBookTab();
-      else if (state.activeTab === "roster") renderRosterTab();
-      else if (state.activeTab === "ratio") renderRatioCharts();
-      else if (state.activeTab === "guide") renderGuide();
-
-      const wk = getCurWeek();
-      const ev = evaluateWeek(wk);
-      const badge = document.getElementById("liveBookBadge");
-      badge.textContent = String(ev.unifiedPendingCount);
-      badge.classList.toggle("hidden", ev.unifiedPendingCount === 0);
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     function openPinModal() {
       document.getElementById("pinInput").value = "";
-      document.getElementById("lockStaffBtn").classList.toggle("hidden", state.role === "staff");
-      document.getElementById("picResetHelperBox").classList.toggle("hidden", state.role !== "pic");
       openModal("pinModal");
     }
 
@@ -3525,11 +3451,14 @@
         state.role = role;
         state.pin = pin;
         closeModal("pinModal");
+        updateRoleUi();
+        loadDraftForCurrentSelection();
         renderAll();
-        showToast(role === "pic" ? "PIC Roster unlocked." : "Book Helper unlocked.");
+        showToast(role === "pic" ? "PIC Roster Unlocked ✓" : "Book Helper Unlocked ✓");
+        if (role === "pic") refreshServerLogs(true);
       } catch (err) {
-        logClientError("verifyPin", err.message || String(err), role);
-        showToast("PIN check failed: " + (err.message || err));
+        logClientError("verifyPin", err.message || String(err));
+        showToast("Could not verify PIN.");
       }
     }
 
@@ -3537,8 +3466,10 @@
       state.role = "staff";
       state.pin = "";
       closeModal("pinModal");
+      updateRoleUi();
+      loadDraftForCurrentSelection();
       renderAll();
-      showToast("Returned to Staff Mode.");
+      showToast("Switched back to Staff Mode");
     }
 
     async function submitChangeOwnPin() {
@@ -3547,192 +3478,159 @@
       const newPin = document.getElementById("chgNewPin").value.trim();
       try {
         const res = await apiPost({ action: "changePin", role, oldPin, newPin });
-        if (!res || !res.ok) throw new Error((res && res.error) || "Could not change PIN");
+        if (!res || !res.ok) throw new Error((res && res.error) || "PIN update failed");
         if (state.role === role) state.pin = newPin;
         document.getElementById("chgOldPin").value = "";
         document.getElementById("chgNewPin").value = "";
-        showToast("PIN updated.");
+        showToast("4-digit PIN updated ✓");
       } catch (err) {
-        showToast(err.message || String(err));
+        showToast(err.message || "Could not change PIN");
       }
     }
 
     async function submitResetHelperPin() {
-      if (state.role !== "pic") return;
       const newHelperPin = document.getElementById("resetHelperPinInput").value.trim();
       try {
         const res = await apiPost({ action: "resetHelperPin", picPin: state.pin, newHelperPin });
         if (!res || !res.ok) throw new Error((res && res.error) || "Reset failed");
         document.getElementById("resetHelperPinInput").value = "";
-        showToast("Book Helper PIN reset.");
+        showToast("Book Helper PIN reset ✓");
       } catch (err) {
-        showToast(err.message || String(err));
+        showToast(err.message || "Could not reset Helper PIN");
       }
     }
 
-    // =========================================================================
-    // 14. PIC ERROR LOG VIEWER
-    // =========================================================================
     async function openErrorLogModal() {
       openModal("errorLogModal");
-      await refreshServerLogs();
+      renderErrorLogList();
+      await refreshServerLogs(true);
     }
 
-    async function refreshServerLogs() {
-      if (state.role === "pic" && state.pin) {
-        try {
-          const res = await apiPost({ action: "getErrorLog", pin: state.pin });
-          if (res && res.ok && Array.isArray(res.logs)) {
-            state.serverErrors = res.logs;
-            state.serverErrorCount = res.logs.length;
-            updateErrorPillUi();
-          }
-        } catch (e) {}
+    async function refreshServerLogs(silent = false) {
+      if (state.role !== "pic") return;
+      try {
+        const res = await apiPost({ action: "getErrorLog", pin: state.pin });
+        if (res && res.ok) {
+          state.serverLogs = Array.isArray(res.logs) ? res.logs : [];
+          state.serverErrorCount = state.serverLogs.length;
+          updatePicErrorPill();
+          renderErrorLogList();
+          if (!silent) showToast("Logs refreshed");
+        }
+      } catch (err) {
+        logClientError("getErrorLog", err.message || String(err));
       }
-      renderErrorLogList();
     }
 
     function renderErrorLogList() {
+      const combined = [...state.clientLogs, ...state.serverLogs];
       const box = document.getElementById("errorLogList");
-      const combined = [...state.clientErrors, ...state.serverErrors];
       if (!combined.length) {
-        box.innerHTML = `<div class="pill pill-ok" style="justify-content:center;padding:12px;">✓ No client or server errors logged.</div>`;
+        box.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);text-align:center;padding:16px;">No errors logged — everything is healthy! ✓</div>`;
         return;
       }
-      box.innerHTML = combined.map((it) => `
-        <div style="border:1px solid var(--border-soft);background:var(--bg-subtle);border-radius:9px;padding:8px;font-size:0.74rem;">
-          <div><strong>[${escapeHtml(it.source || "Log")}][${escapeHtml(it.ts || "")}][${escapeHtml(it.action || "")}]</strong></div>
-          <div style="color:var(--err-text);margin-top:2px;">${escapeHtml(it.message || "")}</div>
-          ${it.detail ? `<div style="color:var(--text-muted);margin-top:2px;">${escapeHtml(it.detail)}</div>` : ""}
+      box.innerHTML = combined.map((l) => `
+        <div style="border:1px solid var(--border-soft);background:var(--bg-subtle);border-radius:10px;padding:8px;font-size:0.74rem;">
+          <div style="font-weight:800;color:${l.source === "Server" ? "var(--err-text)" : "var(--warn-text)"};">
+            [${escapeHtml(l.source)}][${escapeHtml(l.ts)}][${escapeHtml(l.action)}]
+          </div>
+          <div style="margin-top:2px;">${escapeHtml(l.message)}</div>
+          ${l.detail ? `<div style="margin-top:2px;color:var(--text-muted);font-size:0.69rem;">${escapeHtml(l.detail)}</div>` : ""}
         </div>
       `).join("");
     }
 
     function copyAllErrorLogs() {
-      const combined = [...state.clientErrors, ...state.serverErrors];
-      const text = combined.map((it) => `[${it.source}][${it.ts}][${it.action}] ${it.message} ${it.detail || ""}`).join("\n") || "No errors.";
+      const combined = [...state.clientLogs, ...state.serverLogs];
+      const txt = combined.map((l) => `[${l.source}][${l.ts}][${l.action}] ${l.message}${l.detail ? " | " + l.detail : ""}`).join("\n");
       const ta = document.createElement("textarea");
-      ta.value = text;
+      ta.value = txt || "No errors logged.";
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand("copy"); showToast("Copied diagnostic log."); } catch (e) {}
+      try {
+        document.execCommand("copy");
+        showToast("Diagnostic log copied ✓");
+      } catch (e) {
+        showToast("Could not copy log");
+      }
       document.body.removeChild(ta);
     }
 
     async function clearAllErrorLogs() {
-      state.clientErrors = [];
-      state.serverErrors = [];
+      state.clientLogs = [];
+      state.serverLogs = [];
       state.serverErrorCount = 0;
-      if (state.role === "pic" && state.pin) {
+      if (state.role === "pic") {
         try { await apiPost({ action: "clearErrorLog", pin: state.pin }); } catch (e) {}
       }
-      updateErrorPillUi();
+      updatePicErrorPill();
       renderErrorLogList();
-      showToast("Cleared diagnostic log.");
+      showToast("All diagnostic logs cleared ✓");
     }
 
     // =========================================================================
-    // 15. BULK REQUEST BOOK PHOTO SCANNER (DROP-DOWNS, BOOK REMARK & ROTATION)
+    // 14. BULK PHYSICAL REQUEST BOOK SCANNER (DROP-DOWNS, ROTATE & ANTI-DUP)
     // =========================================================================
-    const SCAN_WORK_OPTIONS = ["7-2", "2-9", "9-7", "9-8", "WBF", "8-5", "7:30-4:30"];
-    const SCAN_OFF_OPTIONS  = ["HKM", "HRM", "CR", "HKA", "CS", "CK", "8-5K"];
-
-    function buildScannedRemark(rawRemark) {
-      const clean = String(rawRemark || "").trim();
-      if (!clean) return "Scanned from Book";
-      if (/scanned from book/i.test(clean)) return clean;
-      return `Scanned from Book: ${clean}`;
-    }
-
-    function stripAutoScanTag(r) {
-      return String(r || "")
-        .replace(/^Scanned from Book\s*[:•-]?\s*/i, "")
-        .replace(/\s*\(Scanned from Book\)\s*$/i, "")
-        .trim();
-    }
-
     function openScanModal() {
+      openModal("scanModal");
       renderPhotoQueue();
       renderScanReview();
-      openModal("scanModal");
     }
 
-    async function compressImageToBase64(file) {
-      const maxDim = 1200;
+    async function compressImageFile(file) {
+      let srcObj = null;
+      let width = 0;
+      let height = 0;
 
-      if (window.createImageBitmap) {
+      if (typeof createImageBitmap === "function") {
         try {
-          const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-          let w = bmp.width, h = bmp.height;
-          if (w > maxDim || h > maxDim) {
-            const scale = maxDim / Math.max(w, h);
-            w = Math.round(w * scale);
-            h = Math.round(h * scale);
-          }
-          const c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          c.getContext("2d").drawImage(bmp, 0, 0, w, h);
-          if (typeof bmp.close === "function") bmp.close();
-          const dataUrl = c.toDataURL("image/jpeg", 0.78);
-          return {
-            name: file.name || "Book Photo",
-            thumbUrl: dataUrl,
-            base64: dataUrl.split(",")[1],
-            mimeType: "image/jpeg"
-          };
-        } catch (eBmp) {}
+          srcObj = await createImageBitmap(file, { imageOrientation: "from-image" });
+          width = srcObj.width;
+          height = srcObj.height;
+        } catch (eBmp) {
+          srcObj = null;
+        }
       }
 
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Could not read image file."));
-        reader.onload = () => {
+      if (!srcObj) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result);
+          fr.onerror = reject;
+          fr.readAsDataURL(file);
+        });
+        srcObj = await new Promise((resolve, reject) => {
           const img = new Image();
-          img.onerror = () => reject(new Error("Invalid image format."));
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              const scale = maxDim / Math.max(w, h);
-              w = Math.round(w * scale);
-              h = Math.round(h * scale);
-            }
-            const c = document.createElement("canvas");
-            c.width = w;
-            c.height = h;
-            c.getContext("2d").drawImage(img, 0, 0, w, h);
-            const dataUrl = c.toDataURL("image/jpeg", 0.78);
-            resolve({
-              name: file.name || "Book Photo",
-              thumbUrl: dataUrl,
-              base64: dataUrl.split(",")[1],
-              mimeType: "image/jpeg"
-            });
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+        width = srcObj.naturalWidth || srcObj.width;
+        height = srcObj.naturalHeight || srcObj.height;
+      }
 
-    function rotateQueuedPhoto(idx) {
-      const item = state.scanQueue[idx];
-      if (!item || !item.thumbUrl) return;
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        c.width = img.height;
-        c.height = img.width;
-        const ctx = c.getContext("2d");
-        ctx.translate(c.width / 2, c.height / 2);
-        ctx.rotate(Math.PI / 2);
-        ctx.drawImage(img, -img.width / 2, -img.height / 2);
-        const rotatedUrl = c.toDataURL("image/jpeg", 0.82);
-        item.thumbUrl = rotatedUrl;
-        item.base64 = rotatedUrl.split(",")[1];
-        renderPhotoQueue();
+      const maxDim = 1200;
+      const scale = Math.min(1, maxDim / Math.max(width, height));
+      const tw = Math.max(1, Math.round(width * scale));
+      const th = Math.max(1, Math.round(height * scale));
+
+      const cvs = document.createElement("canvas");
+      cvs.width = tw;
+      cvs.height = th;
+      const ctx = cvs.getContext("2d");
+      ctx.drawImage(srcObj, 0, 0, tw, th);
+      if (srcObj && typeof srcObj.close === "function") srcObj.close();
+
+      const outUrl = cvs.toDataURL("image/jpeg", 0.78);
+      return {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: file.name || "Page",
+        dataUrl: outUrl,
+        base64: outUrl.split(",")[1],
+        mimeType: "image/jpeg"
       };
-      img.src = item.thumbUrl;
     }
 
     async function onScanFilesAdded(fileList) {
@@ -3743,438 +3641,426 @@
 
       for (let i = 0; i < files.length; i++) {
         try {
-          const item = await compressImageToBase64(files[i]);
-          state.scanQueue.push(item);
+          const pack = await compressImageFile(files[i]);
+          state.scanPhotos.push(pack);
         } catch (err) {
-          logClientError("compressImage", err.message || String(err), files[i].name);
+          logClientError("scanPhotoLoad", err.message || String(err));
         }
       }
       renderPhotoQueue();
     }
 
+    async function rotateQueuedPhoto(idx) {
+      const item = state.scanPhotos[idx];
+      if (!item) return;
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = item.dataUrl;
+        });
+        const cvs = document.createElement("canvas");
+        cvs.width = img.height;
+        cvs.height = img.width;
+        const ctx = cvs.getContext("2d");
+        ctx.translate(cvs.width / 2, cvs.height / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        const nextUrl = cvs.toDataURL("image/jpeg", 0.8);
+        item.dataUrl = nextUrl;
+        item.base64 = nextUrl.split(",")[1];
+        renderPhotoQueue();
+      } catch (err) {
+        logClientError("rotatePhoto", err.message || String(err));
+      }
+    }
+
     function removeQueuedPhoto(idx) {
-      state.scanQueue.splice(idx, 1);
+      state.scanPhotos.splice(idx, 1);
       renderPhotoQueue();
     }
 
     function clearPhotoQueue() {
-      state.scanQueue = [];
-      state.scanResults = [];
-      document.getElementById("scanProgressWrap").classList.add("hidden");
+      state.scanPhotos = [];
+      state.scanEntries = [];
       renderPhotoQueue();
       renderScanReview();
     }
 
     function renderPhotoQueue() {
       const sec = document.getElementById("photoQueueSection");
+      const cnt = document.getElementById("photoQueueCount");
       const strip = document.getElementById("photoQueueStrip");
-      document.getElementById("photoQueueCount").textContent = String(state.scanQueue.length);
-      sec.classList.toggle("hidden", state.scanQueue.length === 0);
-      strip.innerHTML = state.scanQueue.map((p, idx) => `
+      cnt.textContent = String(state.scanPhotos.length);
+      sec.classList.toggle("hidden", state.scanPhotos.length === 0);
+
+      strip.innerHTML = state.scanPhotos.map((p, i) => `
         <div class="photo-thumb-card">
-          <img src="${p.thumbUrl}" alt="Page ${idx + 1}" />
-          <div class="photo-thumb-lbl">Page ${idx + 1}</div>
-          <button type="button" class="photo-thumb-rot" title="Rotate 90°" onclick="rotateQueuedPhoto(${idx})">↻</button>
-          <button type="button" class="photo-thumb-rm" title="Remove" onclick="removeQueuedPhoto(${idx})">✕</button>
+          <img src="${p.dataUrl}" alt="Page ${i + 1}" />
+          <button type="button" class="photo-thumb-rot" title="Rotate 90°" onclick="rotateQueuedPhoto(${i})">↻</button>
+          <button type="button" class="photo-thumb-rm" title="Remove" onclick="removeQueuedPhoto(${i})">✕</button>
+          <div class="photo-thumb-lbl">Page ${i + 1}</div>
         </div>
       `).join("");
     }
 
+    function formatScannedRemarkClient(raw) {
+      const clean = String(raw || "").trim();
+      if (!clean) return "Scanned from Book";
+      if (/scanned from book/i.test(clean)) return clean;
+      return `Scanned from Book: ${clean}`;
+    }
+
     async function runBulkScan() {
-      if (!state.scanQueue.length) {
-        showToast("Add at least 1 photo first.");
-        return;
-      }
-
+      if (!state.scanPhotos.length) return;
       const btn = document.getElementById("runBulkScanBtn");
-      const pWrap = document.getElementById("scanProgressWrap");
-      const pLbl = document.getElementById("scanProgressLabel");
-      const pFill = document.getElementById("scanProgressFill");
-      if (btn) btn.disabled = true;
-      pWrap.classList.remove("hidden");
+      const progWrap = document.getElementById("scanProgressWrap");
+      const progLbl = document.getElementById("scanProgressLabel");
+      const progFill = document.getElementById("scanProgressFill");
+      const wk = getCurrentWeek();
 
-      const wk = getCurWeek();
-      const total = state.scanQueue.length;
-      const pageResponses = new Array(total);
-      let completed = 0;
+      btn.disabled = true;
+      progWrap.classList.remove("hidden");
+      progFill.style.width = "10%";
+      progLbl.textContent = `Scanning ${state.scanPhotos.length} page(s) — auto-detecting dates & remarks...`;
 
-      pLbl.textContent = `Scanning ${total} photo(s)...`;
-      pFill.style.width = "14%";
+      const merged = {};
+      let done = 0;
+      let errCount = 0;
+      const total = state.scanPhotos.length;
 
-      try {
-        let cursor = 0;
-        const worker = async () => {
-          while (cursor < total) {
-            const idx = cursor++;
-            const photo = state.scanQueue[idx];
-            try {
-              pageResponses[idx] = await apiPost({
-                action: "scanBookImage",
-                imageBase64: photo.base64,
-                mimeType: photo.mimeType,
-                weekLabel: wk.label,
-                weekDates: wk.dates
+      // Parallel queue (2 photos at once)
+      const queue = state.scanPhotos.map((p, idx) => ({ p, idx }));
+      const worker = async () => {
+        while (queue.length > 0) {
+          const job = queue.shift();
+          try {
+            const res = await apiPost({
+              action: "scanBookImage",
+              imageBase64: job.p.base64,
+              mimeType: job.p.mimeType,
+              weekLabel: wk.label,
+              weekDates: wk.isoDates
+            });
+            if (!res || !res.ok) {
+              errCount++;
+              logClientError("scanBookImage", (res && res.error) || "Scan failed", `Page ${job.idx + 1}`);
+            } else if (Array.isArray(res.entries)) {
+              res.entries.forEach((ent) => {
+                const targetWk = ent.weekLabel || wk.label;
+                const key = `${targetWk}||${ent.staffId}`;
+                if (!merged[key]) {
+                  merged[key] = {
+                    selected: true,
+                    weekLabel: targetWk,
+                    dateAutoDetected: !!ent.dateAutoDetected,
+                    staffId: ent.staffId,
+                    dispDate: ent.dispDate || "",
+                    reqDateIso: dispDateToIso(ent.dispDate) || todayMytIso(),
+                    days: Array.isArray(ent.days) ? ent.days.slice(0, 7) : ["","","","","","",""],
+                    remarks: formatScannedRemarkClient(ent.remarks || "")
+                  };
+                } else {
+                  const ex = merged[key];
+                  for (let d = 0; d < 7; d++) {
+                    if (ent.days && ent.days[d]) ex.days[d] = ent.days[d];
+                  }
+                  const note = String(ent.remarks || "").trim();
+                  if (note && ex.remarks.toLowerCase().indexOf(note.toLowerCase()) === -1) {
+                    ex.remarks = `${ex.remarks}; ${note}`;
+                  }
+                }
               });
-            } catch (err) {
-              pageResponses[idx] = { ok: false, error: err.message || String(err) };
             }
-            completed++;
-            pLbl.textContent = `Scanned ${completed} of ${total} photo(s)...`;
-            pFill.style.width = Math.round((completed / total) * 100) + "%";
+          } catch (err) {
+            errCount++;
+            logClientError("scanBookImage", err.message || String(err), `Page ${job.idx + 1}`);
+          } finally {
+            done++;
+            progFill.style.width = `${Math.round((done / total) * 100)}%`;
+            progLbl.textContent = `Scanned ${done} / ${total} page(s)...`;
           }
-        };
-
-        await Promise.all([worker(), total > 1 ? worker() : Promise.resolve()]);
-
-        const mergedMap = {};
-        for (let i = 0; i < total; i++) {
-          const res = pageResponses[i];
-          if (!res || !res.ok) {
-            const errMsg = (res && res.error) || `Photo ${i + 1} scan failed`;
-            logClientError("scanBookImage", errMsg, `Photo #${i + 1}`);
-            showToast(`Photo #${i + 1}: ${errMsg}`);
-            continue;
-          }
-
-          (res.entries || []).forEach((ent) => {
-            const targetWk = String(ent.weekLabel || wk.label).toUpperCase();
-            const key = targetWk + "||" + ent.staffId;
-            const rawRmk = stripAutoScanTag(ent.remarks || "");
-
-            if (!mergedMap[key]) {
-              const exEntry = ((state.weeks[targetWk] || {}).entries || []).find((e) => e.staffId === ent.staffId);
-              const initIso = ent.dispDate
-                ? dispDateToIso(ent.dispDate, "")
-                : (exEntry ? dispDateToIso(exEntry.dispDate, exEntry.loggedAt) : todayMytIso());
-
-              mergedMap[key] = {
-                key,
-                weekLabel: targetWk,
-                dateAutoDetected: !!ent.dateAutoDetected,
-                staffId: ent.staffId,
-                reqDateIso: initIso,
-                dispDate: isoToDispDate(initIso),
-                days: (ent.days || ["","","","","","",""]).slice(0, 7),
-                remarks: buildScannedRemark(rawRmk),
-                selected: true
-              };
-            } else {
-              const ex = mergedMap[key];
-              for (let d = 0; d < 7; d++) {
-                if (ent.days && ent.days[d]) ex.days[d] = ent.days[d];
-              }
-              if (rawRmk && !ex.remarks.toLowerCase().includes(rawRmk.toLowerCase())) {
-                const curNote = stripAutoScanTag(ex.remarks);
-                ex.remarks = buildScannedRemark(curNote ? `${curNote}; ${rawRmk}` : rawRmk);
-              }
-            }
-          });
         }
+      };
 
-        const mergeMode = document.getElementById("scanMergeMode").value;
-        state.scanResults = Object.values(mergedMap).map((it) => {
-          const st = classifyScannedEntry(it, mergeMode);
-          it.selected = (st !== "duplicate");
-          return it;
-        });
+      await Promise.all([worker(), worker()]);
 
-        pLbl.textContent = `Complete — detected ${state.scanResults.length} porter entry(s).`;
-        renderScanReview();
-      } catch (err) {
-        logClientError("runBulkScan", err.message || String(err), "");
-        showToast("Scan error: " + (err.message || err));
-      } finally {
-        if (btn) btn.disabled = false;
+      state.scanEntries = Object.values(merged);
+      btn.disabled = false;
+      progWrap.classList.add("hidden");
+      renderScanReview();
+
+      if (!state.scanEntries.length) {
+        showToast(errCount ? "Scan encountered an error — check photo clarity or retry." : "No porter requests detected in photos.");
+      } else {
+        showToast(`Detected ${state.scanEntries.length} porter entry(s) ✓`);
       }
     }
 
-    function classifyScannedEntry(item, mergeMode) {
-      const wkObj = state.weeks[item.weekLabel] || { entries: [] };
-      const ex = (wkObj.entries || []).find((e) => e.staffId === item.staffId);
-      if (!ex) return "new";
+    function getScanEntryDiffStatus(item) {
+      const wkData = getWeekData(item.weekLabel);
+      const ex = wkData.entries.find((e) => e.staffId === item.staffId);
+      if (!ex) return { status: "new", label: "New Entry", cls: "pill-ok" };
 
-      let anyDiff = false;
+      const mode = document.getElementById("scanMergeMode") ? document.getElementById("scanMergeMode").value : "fillBlanks";
+      let anyChange = false;
       for (let d = 0; d < 7; d++) {
-        const sc = normCode(item.days[d]);
-        const ec = normCode(ex.days[d]);
-        if (!sc) continue;
-        if (mergeMode === "fillBlanks") {
-          if (!ec) anyDiff = true;
+        if (!item.days[d]) continue;
+        if (mode === "fillBlanks") {
+          if (!ex.days[d]) anyChange = true;
         } else {
-          if (sc !== ec) anyDiff = true;
+          if (ex.days[d] !== item.days[d]) anyChange = true;
         }
       }
-
-      const cleanNote = stripAutoScanTag(item.remarks);
-      if (cleanNote && !(ex.remarks || "").toLowerCase().includes(cleanNote.toLowerCase())) {
-        anyDiff = true;
+      if (!anyChange && ex.inBook) {
+        return { status: "dup", label: "Duplicate • Skipped", cls: "pill-neutral" };
       }
+      return { status: "merge", label: anyChange ? "Merge Update" : "Mark Book ✓", cls: "pill-warn" };
+    }
 
-      if (canEditReqDate() && item.reqDateIso) {
-        const exIso = dispDateToIso(ex.dispDate, ex.loggedAt);
-        if (item.reqDateIso !== exIso) anyDiff = true;
+    function buildScanShiftOptionsHtml(selectedVal) {
+      const sel = String(selectedVal || "").trim().toUpperCase();
+      const workOpts = ["7-2", "2-9", "9-7", "9-8", "WBF", "8-5", "7:30-4:30"];
+      const offOpts  = ["HKM", "HRM", "CR", "HKA", "CS", "CK", "8-5K"];
+      let extra = "";
+      if (sel && !workOpts.includes(sel) && !offOpts.includes(sel)) {
+        extra = `<option value="${escapeHtml(sel)}" selected>${escapeHtml(sel)}</option>`;
       }
-
-      return (!anyDiff && ex.inBook) ? "duplicate" : "merge";
-    }
-
-    function onScanDaySelect(resIdx, dayIdx, val) {
-      const item = state.scanResults[resIdx];
-      if (!item) return;
-      item.days[dayIdx] = normCode(val);
-      const st = classifyScannedEntry(item, document.getElementById("scanMergeMode").value);
-      if (st !== "duplicate") item.selected = true;
-      renderScanReview();
-    }
-
-    function onScanStaffSelect(resIdx, newStaffId) {
-      const item = state.scanResults[resIdx];
-      if (!item) return;
-      item.staffId = newStaffId;
-      const st = classifyScannedEntry(item, document.getElementById("scanMergeMode").value);
-      item.selected = (st !== "duplicate");
-      renderScanReview();
-    }
-
-    function onScanWeekSelect(resIdx, newWeekLabel) {
-      const item = state.scanResults[resIdx];
-      if (!item) return;
-      item.weekLabel = newWeekLabel;
-      const st = classifyScannedEntry(item, document.getElementById("scanMergeMode").value);
-      item.selected = (st !== "duplicate");
-      renderScanReview();
-    }
-
-    function onScanDateInput(resIdx, newIso) {
-      const item = state.scanResults[resIdx];
-      if (!item || !newIso) return;
-      item.reqDateIso = newIso;
-      item.dispDate = isoToDispDate(newIso);
-      const st = classifyScannedEntry(item, document.getElementById("scanMergeMode").value);
-      if (st !== "duplicate") item.selected = true;
-      renderScanReview();
-    }
-
-    function onScanRemarkInput(resIdx, val) {
-      const item = state.scanResults[resIdx];
-      if (!item) return;
-      item.remarks = val;
-    }
-
-    function toggleScanSelect(resIdx, checked) {
-      if (state.scanResults[resIdx]) {
-        state.scanResults[resIdx].selected = checked;
-        renderScanReview();
-      }
-    }
-
-    function buildDayDropdownOptionsHtml(curVal) {
-      const c = normCode(curVal);
-      const allKnown = ["", ...SCAN_WORK_OPTIONS, ...SCAN_OFF_OPTIONS];
-      const extraOpt = (c && !allKnown.includes(c)) ? `<option value="${escapeHtml(c)}" selected>${escapeHtml(c)}</option>` : "";
-
-      const workOpts = SCAN_WORK_OPTIONS.map((code) =>
-        `<option value="${code}" ${c === code ? "selected" : ""}>${code}</option>`
-      ).join("");
-      const offOpts = SCAN_OFF_OPTIONS.map((code) =>
-        `<option value="${code}" ${c === code ? "selected" : ""}>${code}</option>`
-      ).join("");
-
       return `
-        <option value="" ${c === "" ? "selected" : ""}>—</option>
-        ${extraOpt}
-        <optgroup label="Work Shifts">${workOpts}</optgroup>
-        <optgroup label="Off / Leave / Course">${offOpts}</optgroup>
+        <option value="" ${!sel ? "selected" : ""}>—</option>
+        ${extra}
+        <optgroup label="Shifts">${workOpts.map((c) => `<option value="${c}" ${sel === c ? "selected" : ""}>${c}</option>`).join("")}</optgroup>
+        <optgroup label="Off / Leave">${offOpts.map((c) => `<option value="${c}" ${sel === c ? "selected" : ""}>${c}</option>`).join("")}</optgroup>
       `;
     }
 
     function renderScanReview() {
       const box = document.getElementById("scanReviewSection");
-      if (!state.scanResults.length) {
+      if (!state.scanEntries.length) {
         box.innerHTML = "";
         return;
       }
+      const isHelperOrPic = (state.role === "helper" || state.role === "pic");
 
-      const mergeMode = document.getElementById("scanMergeMode").value;
-      const allowDateEdit = canEditReqDate();
-      let selCount = 0;
+      let selectedCount = 0;
+      const cardsHtml = state.scanEntries.map((it, idx) => {
+        const diff = getScanEntryDiffStatus(it);
+        if (diff.status === "dup" && it.selected === true && !it._userToggled) {
+          it.selected = false;
+        }
+        if (it.selected) selectedCount++;
 
-      const cardsHtml = state.scanResults.map((it, idx) => {
-        const st = classifyScannedEntry(it, mergeMode);
-        if (it.selected) selCount++;
-        const stPill = st === "duplicate"
-          ? `<span class="pill pill-neutral">Duplicate • Skipped</span>`
-          : (st === "merge" ? `<span class="pill pill-info">Merge Update</span>` : `<span class="pill pill-ok">New Entry</span>`);
-
-        const matchedWk = WEEKS.find((w) => w.label === it.weekLabel);
-
+        const wkObj = WEEKS.find((w) => w.label === it.weekLabel) || getCurrentWeek();
         const staffSelectHtml = `
           <select class="month-select" style="padding:4px 7px;font-size:0.78rem;font-weight:800;" onchange="onScanStaffSelect(${idx}, this.value)">
-            ${STAFF.map((s) => `<option value="${s.id}" ${s.id === it.staffId ? "selected" : ""}>${s.id}${s.nickname ? ` (${s.nickname})` : ""}</option>`).join("")}
+            ${STAFF.map((s) => `<option value="${s.id}" ${s.id === it.staffId ? "selected" : ""}>${s.id}</option>`).join("")}
           </select>
         `;
-
         const weekSelectHtml = `
-          <select class="month-select" style="padding:4px 7px;font-size:0.72rem;font-weight:700;max-width:190px;" onchange="onScanWeekSelect(${idx}, this.value)">
+          <select class="month-select" style="padding:4px 6px;font-size:0.74rem;max-width:175px;" onchange="onScanWeekSelect(${idx}, this.value)">
             ${WEEKS.map((w) => `<option value="${w.label}" ${w.label === it.weekLabel ? "selected" : ""}>${w.label}</option>`).join("")}
           </select>
         `;
 
-        const dayDropdowns = [0,1,2,3,4,5,6].map((d) => {
-          const val = normCode(it.days[d]);
-          const subDt = matchedWk ? ` ${matchedWk.shortDates[d]}` : "";
-          return `
-            <div class="scan-day-box">
-              <div class="scan-day-lbl">${DAY_SHORT[d]}${subDt}</div>
-              <select class="scan-day-select ${val ? "has-val" : ""}" onchange="onScanDaySelect(${idx}, ${d}, this.value)" aria-label="${DAY_SHORT[d]} shift">
-                ${buildDayDropdownOptionsHtml(val)}
-              </select>
-            </div>
-          `;
-        }).join("");
-
-        const dateCtrlHtml = allowDateEdit
-          ? `<div style="display:flex;align-items:center;gap:5px;">
-               <span style="font-size:0.72rem;font-weight:700;color:var(--text-sec);white-space:nowrap;">📅 Booked:</span>
-               <input type="date" value="${escapeHtml(it.reqDateIso || todayMytIso())}" class="month-select" style="height:32px;padding:0 7px;font-size:0.74rem;font-weight:700;" onchange="onScanDateInput(${idx}, this.value)" />
-             </div>`
-          : `<span class="pill pill-neutral" title="Unlock Helper or PIC to edit request date">📅 Booked: ${escapeHtml(it.dispDate || isoToDispDate(todayMytIso()))}</span>`;
-
         return `
           <div class="scan-entry-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <input type="checkbox" ${it.selected ? "checked" : ""} onchange="toggleScanSelect(${idx}, this.checked)" />
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <input type="checkbox" ${it.selected ? "checked" : ""} onchange="onScanToggleSelect(${idx}, this.checked)" />
                 ${staffSelectHtml}
-              </div>
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 ${weekSelectHtml}
-                ${stPill}
               </div>
+              <span class="pill ${diff.cls}">${diff.label}</span>
             </div>
-            <div class="scan-days-grid">${dayDropdowns}</div>
+
+            <div class="scan-days-grid">
+              ${DAY_SHORT.map((dn, d) => {
+                const v = it.days[d] || "";
+                return `
+                  <div class="scan-day-box">
+                    <span class="scan-day-lbl">${dn} ${wkObj.dispDates[d]}</span>
+                    <select class="scan-day-select ${v ? "has-val" : ""}" onchange="onScanDaySelect(${idx}, ${d}, this.value)">
+                      ${buildScanShiftOptionsHtml(v)}
+                    </select>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
             <div class="scan-meta-row">
-              ${dateCtrlHtml}
-              <input type="text" class="remarks-input" style="height:32px;margin-top:0;font-size:0.76rem;" value="${escapeHtml(it.remarks || "Scanned from Book")}" placeholder="Remark scanned from book" oninput="onScanRemarkInput(${idx}, this.value)" />
+              ${isHelperOrPic
+                ? `<label style="font-size:0.72rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;">📅 <input type="date" class="month-select" style="height:30px;padding:0 6px;font-size:0.74rem;" value="${escapeHtml(it.reqDateIso || todayMytIso())}" onchange="onScanDateChange(${idx}, this.value)" /></label>`
+                : `<span style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">📅 ${escapeHtml(it.dispDate || "Today")}</span>`
+              }
+              <input type="text" class="remarks-input" style="height:32px;margin-top:0;font-size:0.76rem;" value="${escapeHtml(it.remarks || "Scanned from Book")}" placeholder="Remark from Request Book..." oninput="onScanRemarkInput(${idx}, this.value)" />
             </div>
           </div>
         `;
       }).join("");
 
       box.innerHTML = `
-        <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">Use the drop-downs below to adjust any shift, week, or book remark before importing:</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong style="font-size:0.83rem;">Detected Requests (${state.scanEntries.length})</strong>
+          <button type="button" id="importScannedBtn" class="btn btn-ok btn-sm" ${selectedCount === 0 ? "disabled" : ""} onclick="importScannedEntries()">
+            ✓ Import Selected (${selectedCount})
+          </button>
+        </div>
         ${cardsHtml}
-        <button type="button" id="importScannedBtn" class="btn btn-ok" style="width:100%;margin-top:11px;min-height:42px;" ${selCount === 0 ? "disabled" : ""} onclick="importSelectedScans()">
-          ✓ Import ${selCount} Selected Request(s)
-        </button>
       `;
     }
 
-    async function importSelectedScans() {
-      const mergeMode = document.getElementById("scanMergeMode").value;
-      const chosen = state.scanResults.filter((it) => it.selected).map((it) => ({
+    function onScanToggleSelect(idx, checked) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].selected = checked;
+      state.scanEntries[idx]._userToggled = true;
+      renderScanReview();
+    }
+
+    function onScanStaffSelect(idx, staffId) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].staffId = staffId;
+      renderScanReview();
+    }
+
+    function onScanWeekSelect(idx, weekLabel) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].weekLabel = weekLabel;
+      renderScanReview();
+    }
+
+    function onScanDaySelect(idx, dayIdx, code) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].days[dayIdx] = code;
+      renderScanReview();
+    }
+
+    function onScanDateChange(idx, isoVal) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].reqDateIso = isoVal;
+      state.scanEntries[idx].dispDate = isoToDispDate(isoVal);
+    }
+
+    function onScanRemarkInput(idx, val) {
+      if (!state.scanEntries[idx]) return;
+      state.scanEntries[idx].remarks = val;
+    }
+
+    async function importScannedEntries() {
+      const mergeMode = document.getElementById("scanMergeMode").value || "fillBlanks";
+      const isHelperOrPic = (state.role === "helper" || state.role === "pic");
+      const chosen = state.scanEntries.filter((it) => it.selected).map((it) => ({
         weekLabel: it.weekLabel,
         staffId: it.staffId,
-        reqDateIso: canEditReqDate() ? (it.reqDateIso || "") : "",
-        dispDate: it.dispDate,
         days: it.days,
-        remarks: (it.remarks || "").trim() || "Scanned from Book",
+        dispDate: it.dispDate || "",
+        reqDateIso: isHelperOrPic ? (it.reqDateIso || "") : "",
+        remarks: formatScannedRemarkClient(it.remarks),
         mergeMode
       }));
-      if (!chosen.length) return;
 
+      if (!chosen.length) return;
       const btn = document.getElementById("importScannedBtn");
       if (btn) { btn.disabled = true; btn.textContent = "Importing..."; }
 
       try {
         const res = await apiPost({
           action: "batchImportScanned",
-          weekLabel: getCurWeek().label,
+          weekLabel: getCurrentWeek().label,
           items: chosen,
           pin: state.pin
         });
         if (!res || !res.ok) throw new Error((res && res.error) || "Import failed");
 
-        if (res.weeksUpdated) {
-          Object.keys(res.weeksUpdated).forEach((wkLbl) => {
-            const pack = res.weeksUpdated[wkLbl];
-            applyRemoteWeekData(wkLbl, pack.weekData, pack.rosterSnapshot);
-          });
-        } else {
-          applyRemoteWeekData(res.weekLabel, res.weekData, res.rosterSnapshot);
+        applyRemoteWeekResponse(res);
+        // Jump to first touched week if different
+        if (Array.isArray(res.weeksTouched) && res.weeksTouched.length > 0) {
+          const idx = WEEKS.findIndex((w) => w.label === res.weeksTouched[0]);
+          if (idx >= 0) {
+            state.weekIdx = idx;
+            populateWeekSelect();
+          }
         }
-
-        if (Array.isArray(res.weeksTouched) && res.weeksTouched.length) {
-          const targetIdx = WEEKS.findIndex((w) => w.label === res.weeksTouched[0]);
-          if (targetIdx >= 0) selectWeek(targetIdx);
-        }
-
         clearPhotoQueue();
         closeModal("scanModal");
-        loadStaffDraft();
+        loadDraftForCurrentSelection();
         renderAll();
-        showToast(`Imported: ${res.added || 0} added, ${res.updated || 0} merged, ${res.skippedDuplicates || 0} duplicates skipped.`);
+        showToast(`Imported: ${res.added || 0} new, ${res.updated || 0} updated, ${res.skippedDuplicates || 0} duplicate(s) skipped ✓`, 4200);
       } catch (err) {
-        logClientError("batchImportScanned", err.message || String(err), "");
-        showToast("Import error: " + (err.message || err));
-        if (btn) { btn.disabled = false; btn.textContent = "Retry Import"; }
+        logClientError("batchImportScanned", err.message || String(err));
+        showToast(`Import failed: ${err.message || err}`);
+        if (btn) { btn.disabled = false; btn.textContent = `✓ Import Selected (${chosen.length})`; }
       }
     }
 
     // =========================================================================
-    // 16. UTILITIES, TOAST & BOOT
+    // 15. MASTER RENDER & APP BOOTSTRAP
     // =========================================================================
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById("toastEl");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+    function renderAll() {
+      populateStaffSelect();
+      renderHeaderPills();
+      if (state.activeTab === "request") renderRequestTab();
+      else if (state.activeTab === "livebook") renderLiveBookTab();
+      else if (state.activeTab === "roster") renderRosterTab();
+      else if (state.activeTab === "ratio") renderRatioTab();
+      else if (state.activeTab === "guide") renderGuide();
     }
 
-    function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    window.addEventListener("resize", syncViewportOrientation);
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", syncViewportOrientation);
-    }
-
-    window.addEventListener("orientationchange", () => {
-      unlockScreenOrientation();
-      setTimeout(syncViewportOrientation, 80);
-      setTimeout(syncViewportOrientation, 260);
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      updateInstallUi();
     });
 
-    if (window.screen && window.screen.orientation && typeof window.screen.orientation.addEventListener === "function") {
-      window.screen.orientation.addEventListener("change", () => {
-        unlockScreenOrientation();
-        setTimeout(syncViewportOrientation, 80);
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      updateInstallUi();
+      showToast("Request Book app installed ✓");
+    });
+
+    window.addEventListener("orientationchange", () => {
+      unlockScreenOrientationSafe();
+      setTimeout(renderAll, 120);
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.activeTab === "livebook" || state.activeTab === "roster") {
+        renderAll();
+      }
+    });
+
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+        if (state.themeMode === "auto") applyTheme();
       });
     }
 
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if (state.themeMode === "auto") applyTheme();
+    window.addEventListener("error", (ev) => {
+      logClientError("runtime", ev.message || "Script error", ev.filename ? `${ev.filename}:${ev.lineno}` : "");
     });
 
-    window.addEventListener("DOMContentLoaded", () => {
-      setupPwaAssets();
-      syncViewportOrientation();
-      populateWeekSelectors();
+    window.onload = function initApp() {
+      unlockScreenOrientationSafe();
       applyTheme();
+      initAppIcons();
+      updateInstallUi();
+      populateMonthFilter();
+
+      // Default to the first open week right away before live sync completes
+      const initialOpen = WEEKS.findIndex((w) => Date.now() <= w.cutoffMs);
+      state.weekIdx = initialOpen >= 0 ? initialOpen : 0;
+      populateWeekSelect();
+
+      // Instant paint from local cache (< 50ms)
+      loadLocalCache();
       setLang(state.lang);
-      loadStaffDraft();
+      updateRoleUi();
+      loadDraftForCurrentSelection();
       renderAll();
-      bootstrapRemote(false);
-    });
+
+      // Live sync with Google Sheets 2027 Roster in background
+      bootstrapFromServer(false, true);
+    };
   </script>
 </body>
 </html>
