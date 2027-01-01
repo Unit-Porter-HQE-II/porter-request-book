@@ -1922,15 +1922,11 @@
           </div>
           <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
             <strong>3. SSPA 42-Hour Standard &amp; HRM Rule</strong><br />
-            Regular shifts are <code>7-2</code> (7h), <code>2-9</code> (7h), <code>9-7</code> (10h), and <code>9-8</code> (11h). Annual Leave <code>CR</code> (7h) automatically includes <code>7-2(CR)</code>. <strong>HRM is not eligible without HKM</strong> in the same week — requesting HRM alone automatically converts to <strong>HKM</strong>.
+            Regular shifts are <code>7-2</code> (7h), <code>2-9</code> (7h), <code>9-7</code> (10h), and <code>9-8</code> (11h). Annual Leave is recorded as <code>CR</code> (7h). <strong>HRM is not eligible without HKM</strong> in the same week — requesting HRM alone automatically converts to <strong>HKM</strong>.
           </div>
           <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
             <strong>4. Physical Book Scanner (📷 Scan Book)</strong><br />
             Open to all staff. Snap or upload photos of handwritten notebooks or printed sheets (even if curved near the spine or creased), zoom/crop/enhance if needed, review the auto-detected drop-downs, and import directly into the Live Book.
-          </div>
-          <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
-            <strong>4. Physical Book Scanner (📷 Scan Book)</strong><br />
-            Open to all staff. Snap or upload photos of the handwritten Buku Request, zoom/crop/rotate if needed, review the auto-detected drop-downs and <em>Scanned from Book</em> remarks, and import directly into the Live Book.
           </div>
           <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
             <strong>5. Role Access &amp; Biometric Security</strong><br />
@@ -2351,7 +2347,7 @@
     const OFF_LEAVE_BTNS = [
       { code: "HKM",  sub: "Rest • 0h" },
       { code: "HRM",  sub: "Off • 0h"  },
-      { code: "CR",   sub: "AL • 7-2(CR)" },
+      { code: "CR",   sub: "AL • 7h"   },
       { code: "CS",   sub: "MC • 7h"   },
       { code: "CK",   sub: "EL • 7h"   },
       { code: "HKA",  sub: "PH • 7h"   },
@@ -2555,13 +2551,23 @@
     function normalizeCode(raw) {
       let s = String(raw || "").trim().toUpperCase().replace(/[®©*]/g, "").replace(/\s+/g, "");
       if (!s) return "";
-      if (/^(?:7[-.:]?2|AM)[\/(\[-]*CR[\])\]]*$/.test(s) || /^CR[\/(\[-]*(?:7[-.:]?2|AM)[\])\]]*$/.test(s)) return "CR";
+      if (/^(?:7[-.:\/]?2|AM)[\/(\[-]*CR[\])\]]*#?$/.test(s) || /^CR[\/(\[-]*(?:7[-.:\/]?2|AM)[\])\]]*#?$/.test(s)) return "CR";
       if (s === "AM") return "7-2";
       if (s === "PM") return "2-9";
       if (s === "KM" || s === "KM1") return "9-7";
       if (s === "KM2") return "9-8";
       if (s === "HR") return "HKM";
       return s;
+    }
+
+    function formatRosterCellDisplay(raw) {
+      const txt = String(raw || "").trim();
+      if (!txt) return "";
+      const hasReq = txt.includes("®");
+      if (normalizeCode(txt) === "CR" && /7[-.:\/]?2|AM/i.test(txt)) {
+        return hasReq ? "CR®" : "CR";
+      }
+      return txt;
     }
 
     function isOffCode(code) {
@@ -4004,7 +4010,8 @@
         return `
           <tr>
             <td class="left"><strong>${escapeHtml(s.id)}</strong></td>
-            ${days.map((val) => {
+            ${days.map((rawVal) => {
+              const val = formatRosterCellDisplay(rawVal);
               const isReq = String(val || "").includes("®");
               return `<td>${val ? `<span class="badge-cell ${isReq ? "st-approved" : ""}">${escapeHtml(val)}</span>` : "—"}</td>`;
             }).join("")}
@@ -4751,10 +4758,7 @@
       ];
       return codes.map((g) => `
         <optgroup label="${g.grp}">
-          ${g.items.map((c) => {
-            const lbl = c === "CR" ? "CR / 7-2(CR)" : (c || "—");
-            return `<option value="${c}" ${c === selectedCode ? "selected" : ""}>${lbl}</option>`;
-          }).join("")}
+          ${g.items.map((c) => `<option value="${c}" ${c === selectedCode ? "selected" : ""}>${c || "—"}</option>`).join("")}
         </optgroup>
       `).join("");
     }
