@@ -1,120 +1,32 @@
-<!-- Dynamic PWA Icons & Orientation-Unlocked Manifest (Synchronous in <head> before Chrome parses manifest) -->
-  <link id="pwaFavicon" rel="icon" type="image/png" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
-  <link id="pwaAppleIcon" rel="apple-touch-icon" sizes="180x180" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
-  <link id="pwaManifestLink" rel="manifest" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2952" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Request Book" />
+  <title>Unit Porter HQE II — Digital Request Book</title>
+
+  <!-- Real HTTP PWA Manifest & Icons (required for Chrome WebAPK install + orientation:"any") -->
+  <link id="pwaFavicon" rel="icon" type="image/png" href="./icon-192.png" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <script>
-    (function initHeadPwaAndCleanOldSw() {
-      // 1. Purge any legacy Service Worker (sw.js) & stale caches that may lock old portrait manifest
+    (function registerPwaServiceWorker() {
       try {
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.getRegistrations().then(function(regs) {
-            if (regs && regs.length) {
-              Promise.all(regs.map(function(r) { return r.unregister(); })).then(function() {
-                if ("caches" in window) {
-                  caches.keys().then(function(keys) {
-                    keys.forEach(function(k) { caches.delete(k); });
-                  });
-                }
-                if (navigator.serviceWorker.controller && !sessionStorage.getItem("up_hqe2_sw_purged_v4")) {
-                  sessionStorage.setItem("up_hqe2_sw_purged_v4", "1");
-                  window.location.reload();
-                }
-              });
-            }
-          }).catch(function() {});
+        if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+          window.addEventListener("load", function() {
+            navigator.serviceWorker.register("./sw.js", { scope: "./" })
+              .then(function(reg) {
+                // Check for updated sw.js / manifest on launch
+                if (reg && typeof reg.update === "function") reg.update().catch(function() {});
+              })
+              .catch(function() {});
+          });
         }
       } catch (eSw) {}
-
-      // 2. Synchronously draw icons & attach valid orientation:"any" Web App Manifest during <head> parse
-      function drawIcon(size) {
-        var c = document.createElement("canvas");
-        c.width = size; c.height = size;
-        var ctx = c.getContext("2d");
-        var grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, "#0b192c");
-        grad.addColorStop(0.55, "#0f2952");
-        grad.addColorStop(1, "#0284c7");
-        var r = size * 0.22;
-        ctx.beginPath();
-        ctx.moveTo(r, 0);
-        ctx.arcTo(size, 0, size, size, r);
-        ctx.arcTo(size, size, 0, size, r);
-        ctx.arcTo(0, size, 0, 0, r);
-        ctx.arcTo(0, 0, size, 0, r);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        var bx = size * 0.2, by = size * 0.17, bw = size * 0.56, bh = size * 0.66, br = size * 0.08;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(bx + br, by);
-        ctx.arcTo(bx + bw, by, bx + bw, by + bh, br);
-        ctx.arcTo(bx + bw, by + bh, bx, by + bh, br);
-        ctx.arcTo(bx, by + bh, bx, by, br);
-        ctx.arcTo(bx, by, bx + bw, by, br);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#0f2952";
-        ctx.fillRect(bx + bw * 0.12, by + bh * 0.1, bw * 0.76, bh * 0.18);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 " + Math.round(size * 0.085) + "px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("HQE II", bx + bw * 0.5, by + bh * 0.19);
-
-        ctx.fillStyle = "#cbd5e1";
-        [0.42, 0.56, 0.7].forEach(function(ry) {
-          ctx.fillRect(bx + bw * 0.16, by + bh * ry, bw * 0.66, bh * 0.06);
-        });
-
-        var cx = size * 0.73, cy = size * 0.74, cr = size * 0.15;
-        ctx.beginPath();
-        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-        ctx.fillStyle = "#16a34a";
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = size * 0.032;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx - cr * 0.42, cy);
-        ctx.lineTo(cx - cr * 0.1, cy + cr * 0.34);
-        ctx.lineTo(cx + cr * 0.46, cy - cr * 0.32);
-        ctx.stroke();
-        return c.toDataURL("image/png");
-      }
-
-      try {
-        var icon192 = drawIcon(192);
-        var icon512 = drawIcon(512);
-        window.__RB_ICON_192 = icon192;
-        window.__RB_ICON_512 = icon512;
-        document.getElementById("pwaFavicon").href = icon192;
-        document.getElementById("pwaAppleIcon").href = icon192;
-
-        var cleanUrl = window.location.href.split("?")[0].split("#")[0];
-        var scopeUrl = cleanUrl.substring(0, cleanUrl.lastIndexOf("/") + 1) || cleanUrl;
-        var manifestObj = {
-          id: scopeUrl,
-          name: "Unit Porter HQE II — Digital Request Book",
-          short_name: "Request Book",
-          description: "Digital Request Book & 2027 Roster Sync for Unit Porter HQE II",
-          start_url: cleanUrl,
-          scope: scopeUrl,
-          display: "standalone",
-          orientation: "any",
-          background_color: "#0b192c",
-          theme_color: "#0f2952",
-          icons: [
-            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-          ]
-        };
-        document.getElementById("pwaManifestLink").href =
-          "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
-      } catch (eM) {}
     })();
   </script>
 
@@ -2589,11 +2501,22 @@
 
     function setupPwaAssets() {
       try {
-        const icon192 = window.__RB_ICON_192 || generateAppIconDataUrl(192);
-        document.getElementById("pwaFavicon").href = icon192;
-        document.getElementById("pwaAppleIcon").href = icon192;
-        document.getElementById("installBannerIcon").src = icon192;
-        document.getElementById("installModalIcon").src = icon192;
+        const fallbackIcon = generateAppIconDataUrl(192);
+        const isHttp = /^https?:$/.test(window.location.protocol);
+        const bannerIcon = document.getElementById("installBannerIcon");
+        const modalIcon = document.getElementById("installModalIcon");
+
+        if (isHttp) {
+          bannerIcon.onerror = () => { bannerIcon.src = fallbackIcon; };
+          modalIcon.onerror = () => { modalIcon.src = fallbackIcon; };
+          bannerIcon.src = "./icon-192.png";
+          modalIcon.src = "./icon-192.png";
+        } else {
+          document.getElementById("pwaFavicon").href = fallbackIcon;
+          document.getElementById("pwaAppleIcon").href = fallbackIcon;
+          bannerIcon.src = fallbackIcon;
+          modalIcon.src = fallbackIcon;
+        }
         unlockScreenOrientation();
       } catch (e) {}
 
