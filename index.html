@@ -126,12 +126,11 @@
        2. LOCKED COBALT & CERULEAN HERO HEADER + FLOATING 53-WEEK NAVIGATOR
        ========================================================================= */
     .hero {
-      background: linear-gradient(135deg, #0b192c 0%, #0f2952 52%, #0284c7 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
       color: #ffffff;
-      padding: 20px 18px 54px;
-      border-bottom-left-radius: 28px;
-      border-bottom-right-radius: 28px;
-      box-shadow: 0 8px 24px rgba(11, 25, 44, 0.24);
+      padding: 18px 18px 52px;
+      border-radius: 0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
     }
 
     .hero-inner {
@@ -154,9 +153,9 @@
     .hero-icon {
       width: 44px;
       height: 44px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -166,23 +165,23 @@
 
     .hero-title {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       line-height: 1.2;
     }
 
     .hero-sub {
       margin: 2px 0 0;
       font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.84);
       font-weight: 500;
     }
 
     .hero-controls {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -794,6 +793,26 @@
       margin-top: 4px;
     }
 
+    /* Masked 4-digit PIN input that never triggers Chrome/Samsung Password Manager autofill */
+    .pin-mask-input {
+      -webkit-text-security: disc;
+      text-security: disc;
+      letter-spacing: 0.28em;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .scan-auto-remark {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--info-text);
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      line-height: 1.3;
+    }
+
     /* =========================================================================
        5. LIVE BOOK, 2027 ROSTER TABLE & RATIO CHARTS
        ========================================================================= */
@@ -1196,8 +1215,7 @@
 
       .hero {
         padding: 14px 12px 44px;
-        border-bottom-left-radius: 20px;
-        border-bottom-right-radius: 20px;
+        border-radius: 0;
       }
 
       .hero-title {
@@ -1279,8 +1297,7 @@
 
       .hero {
         padding: 8px 14px 28px;
-        border-bottom-left-radius: 16px;
-        border-bottom-right-radius: 16px;
+        border-radius: 0;
       }
 
       .hero-icon {
@@ -1294,47 +1311,56 @@
       }
 
       .hero-sub {
-        font-size: 0.68rem;
+        display: none;
       }
 
       .app-shell {
-        margin-top: -20px;
+        margin-top: -18px;
         padding: 0 12px;
       }
 
       .week-card {
-        padding: 8px 12px;
+        padding: 8px 10px;
         margin-bottom: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .week-row-top {
-        flex: 1;
-        min-width: 280px;
       }
 
       .week-pills-row {
-        margin-top: 0;
+        margin-top: 6px;
       }
 
-      /* Side-by-side 2-column Request workspace when rotated to landscape */
-      #tab_request:not(.hidden) {
+      /* Side-by-side 2-column Request workspace when phone is rotated sideways */
+      #tab_request {
         display: grid;
-        grid-template-columns: minmax(250px, 38%) minmax(0, 1fr);
+        grid-template-columns: minmax(250px, 0.92fr) minmax(0, 1.35fr);
         gap: 10px;
         align-items: start;
       }
 
-      #tab_request > .card {
+      #tab_request .card {
         margin-bottom: 0;
-        padding: 10px;
       }
 
-      /* Show full 7-day Live Book table across wide landscape viewports */
+      /* Slim single-row bottom navigation bar in landscape */
+      .tab-bar {
+        position: fixed;
+        left: env(safe-area-inset-left, 0px);
+        right: env(safe-area-inset-right, 0px);
+        bottom: 0;
+        margin: 0;
+        border-radius: 14px 14px 0 0;
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+        z-index: 900;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.14);
+      }
+
+      .tab-btn {
+        flex-direction: row;
+        gap: 5px;
+        padding: 6px 4px;
+        font-size: 0.72rem;
+      }
+
+      /* Landscape has plenty of width for the full 7-day Live Book table */
       .lb-desktop-wrap {
         display: block;
       }
@@ -1342,52 +1368,20 @@
       .lb-mobile-list {
         display: none;
       }
-
-      .tab-bar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        margin: 0;
-        border-radius: 0;
-        padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px));
-        z-index: 900;
-        box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.14);
-      }
-
-      .tab-btn {
-        flex-direction: row;
-        padding: 5px 8px;
-        font-size: 0.74rem;
-      }
-
-      .modal-backdrop {
-        align-items: center;
-        padding: 8px;
-      }
-
-      .modal-box {
-        max-width: 680px;
-        max-height: 92vh;
-        border-radius: 14px;
-      }
     }
   </style>
 </head>
 <body>
   <!-- =========================================================================
-       LOCKED COBALT & CERULEAN HERO HEADER
+       COBALT & CERULEAN HERO HEADER
        ========================================================================= -->
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-brand">
         <div class="hero-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            <path d="M8 7h8"></path>
-            <path d="M8 11h8"></path>
-            <path d="M8 15h5"></path>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+            <path d="M8 8h8M8 12h8M8 16h5"></path>
           </svg>
         </div>
         <div>
@@ -1499,7 +1493,7 @@
         <!-- Editable Date of Request (Visible for Book Helper & PIC Roster) -->
         <div id="helperDateEditRow" class="alert-strip alert-ok hidden">
           <label for="reqDateInput" style="font-size:0.77rem;font-weight:700;">📅 Date of Request (FCFS):</label>
-          <input id="reqDateInput" type="date" class="month-select" style="height:32px;padding:0 8px;font-weight:700;" onchange="state.draftReqDate = this.value" />
+          <input id="reqDateInput" name="porter_req_date" type="date" autocomplete="off" class="month-select" style="height:32px;padding:0 8px;font-weight:700;" onchange="state.draftReqDate = this.value" />
         </div>
 
         <!-- Single-Row 4-Column SSPA Summary -->
@@ -1569,7 +1563,7 @@
         <!-- Remarks & Special Pending Checkbox -->
         <div style="margin-top:10px;">
           <label for="remarksInput" style="font-size:0.76rem;font-weight:700;color:var(--text-sec);" data-i18n="remarksLabel">Remarks / Catatan (Optional)</label>
-          <input id="remarksInput" type="text" class="remarks-input" placeholder="e.g. Clinic appointment, swap with Jonathan, family matter..." oninput="state.draftRemarks = this.value" />
+          <input id="remarksInput" name="porter_week_note" type="text" autocomplete="off" autocorrect="on" spellcheck="true" enterkeyhint="done" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input" placeholder="e.g. Clinic appointment, swap with Jonathan, family matter..." oninput="state.draftRemarks = this.value" />
         </div>
 
         <label style="display:flex;align-items:center;gap:7px;margin-top:9px;font-size:0.77rem;font-weight:600;cursor:pointer;">
@@ -1807,7 +1801,7 @@
         </select>
 
         <label style="font-size:0.76rem;font-weight:700;">4-Digit PIN</label>
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" class="remarks-input" placeholder="••••" onkeydown="if(event.key==='Enter') submitUnlockPin()" />
+        <input id="pinInput" name="porter_role_code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input pin-mask-input" placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" onkeydown="if(event.key==='Enter') submitUnlockPin()" />
 
         <div style="display:flex;gap:8px;margin-top:12px;">
           <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitUnlockPin()">Unlock Role</button>
@@ -1824,8 +1818,8 @@
             <option value="helper">Book Helper PIN</option>
             <option value="pic">PIC Roster PIN</option>
           </select>
-          <input id="chgOldPin" type="password" inputmode="numeric" maxlength="4" class="remarks-input" placeholder="Current 4-digit PIN" />
-          <input id="chgNewPin" type="password" inputmode="numeric" maxlength="4" class="remarks-input" placeholder="New 4-digit PIN" />
+          <input id="chgOldPin" name="porter_old_code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input pin-mask-input" placeholder="Current 4-digit PIN" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" />
+          <input id="chgNewPin" name="porter_new_code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input pin-mask-input" placeholder="New 4-digit PIN" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" />
           <button type="button" class="btn btn-sm btn-primary" onclick="submitChangeOwnPin()">Save New PIN</button>
         </div>
       </details>
@@ -1833,7 +1827,7 @@
       <details id="picResetHelperBox" class="hidden" style="margin-top:8px;">
         <summary style="font-size:0.78rem;font-weight:700;cursor:pointer;">🛡️ PIC: Reset Book Helper PIN</summary>
         <div style="margin-top:8px;display:flex;gap:6px;">
-          <input id="resetHelperPinInput" type="password" inputmode="numeric" maxlength="4" class="remarks-input" style="margin-top:0;" placeholder="New Helper 4-digit PIN" />
+          <input id="resetHelperPinInput" name="porter_reset_code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input pin-mask-input" style="margin-top:0;" placeholder="New Helper 4-digit PIN" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" />
           <button type="button" class="btn btn-sm btn-warn" onclick="submitResetHelperPin()">Reset</button>
         </div>
       </details>
@@ -1963,7 +1957,7 @@
       </div>
 
       <label for="editDateModalInput" style="font-size:0.78rem;font-weight:700;">Booking / Request Date (FCFS Order)</label>
-      <input id="editDateModalInput" type="date" class="remarks-input" style="height:40px;font-weight:700;margin-top:6px;" />
+      <input id="editDateModalInput" name="porter_edit_req_date" type="date" autocomplete="off" class="remarks-input" style="height:40px;font-weight:700;margin-top:6px;" />
 
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" id="saveReqDateBtn" class="btn btn-primary" style="flex:1;" onclick="saveEditedRequestDate()">Save Date</button>
@@ -2207,6 +2201,23 @@
       if (s === "KM2") return "9-8";
       if (s === "HR") return "HKM";
       return s;
+    }
+
+    /**
+     * Enforces Unit Porter HQE II rule:
+     * HRM is not eligible without HKM in the same week — if anyone requests HRM only
+     * (no HKM present), automatically convert HRM to HKM.
+     */
+    function enforceHkmBeforeHrm(daysArr) {
+      const out = (Array.isArray(daysArr) ? daysArr : ["", "", "", "", "", "", ""]).map((c) => normalizeShiftCode(c));
+      while (out.length < 7) out.push("");
+      const hasHkm = out.includes("HKM");
+      const firstHrmIdx = out.indexOf("HRM");
+      if (!hasHkm && firstHrmIdx >= 0) {
+        out[firstHrmIdx] = "HKM";
+        return { days: out, converted: true, dayIdx: firstHrmIdx };
+      }
+      return { days: out, converted: false, dayIdx: -1 };
     }
 
     function isOffOrLeave(code) {
@@ -2818,39 +2829,47 @@
         sspaEl.style.color = "var(--ok-text)";
       } else {
         sspaEl.textContent = "< 42h SSPA";
-        sspaEl.style.color = "var(--warn-text)";
+        sspaEl.style.color = "var(--err-text)";
       }
 
-      // KM1 -> KM2 (+1h) Upgrade Suggestion when Shift Porter hits 41h with a 9-7
-      const km1Idx = state.draftDays.lastIndexOf("9-7");
+      // Smart KM1 (9-7) -> KM2 (9-8) 1-tap upgrade when Shift Porter hits 41h
       const km2Strip = document.getElementById("km2UpgradeStrip");
-      if (meta.type === "shift" && jjb === 41 && km1Idx >= 0) {
-        document.getElementById("km2UpgradeText").textContent =
-          `⚡ JJB: 41h (< 42h SSPA) • BK: ${bk >= 0 ? "+" : ""}${bk}h — Upgrade ${DAY_SHORT[km1Idx]} 9-7 (KM1) to 9-8 (KM2, 11h)`;
-        km2Strip.classList.remove("hidden");
-      } else {
-        km2Strip.classList.add("hidden");
-      }
+      const showKm2 = meta.type === "shift" && jjb === 41 && state.draftDays.includes("9-7");
+      if (km2Strip) km2Strip.classList.toggle("hidden", !showKm2);
 
-      // Fatigue & Shift-Sequence Guardrails
+      // Fatigue, Sequence & HRM-without-HKM Guardrails
       const warns = [];
+      const hasDraftHrm = state.draftDays.includes("HRM");
+      const hasDraftHkm = state.draftDays.includes("HKM");
+      if (hasDraftHrm && !hasDraftHkm) {
+        warns.push({
+          cls: "alert-warn",
+          msg: "ℹ HRM is not eligible without HKM — if saved with HRM only, it will automatically change to HKM."
+        });
+      }
       if (meta.type === "shift") {
         for (let d = 0; d < 6; d++) {
           const cur = state.draftDays[d];
           const nxt = state.draftDays[d + 1];
           if ((cur === "9-7" || cur === "9-8") && (nxt === "7-2" || nxt === "2-9")) {
-            warns.push(`⚠ Zero-rest turnaround: ${DAY_SHORT[d]} ${cur} (KM) → ${DAY_SHORT[d + 1]} ${nxt}. Needs HKM/HRM recovery.`);
+            warns.push({
+              cls: "alert-err",
+              msg: `⚠ Zero-rest turnaround: ${DAY_SHORT[d]} ${cur} (KM) → ${DAY_SHORT[d + 1]} ${nxt}. Needs HKM/HRM recovery.`
+            });
           }
         }
         for (let d = 0; d < 5; d++) {
           if (state.draftDays[d] === "7-2" && state.draftDays[d + 1] === "2-9" &&
               (state.draftDays[d + 2] === "9-7" || state.draftDays[d + 2] === "9-8")) {
-            warns.push(`⚠ Triple-shift direct warning: ${DAY_SHORT[d]} AM → ${DAY_SHORT[d + 1]} PM → ${DAY_SHORT[d + 2]} KM.`);
+            warns.push({
+              cls: "alert-err",
+              msg: `⚠ Triple-shift direct warning: ${DAY_SHORT[d]} AM → ${DAY_SHORT[d + 1]} PM → ${DAY_SHORT[d + 2]} KM.`
+            });
           }
         }
       }
       document.getElementById("fatigueWarnBox").innerHTML = warns
-        .map((w) => `<div class="alert-strip alert-err">${escapeHtml(w)}</div>`)
+        .map((w) => `<div class="alert-strip ${w.cls}">${escapeHtml(w.msg)}</div>`)
         .join("");
 
       // STEP 1: All 7 Days in 1 Row
@@ -2961,6 +2980,10 @@
         return;
       }
 
+      // Enforce HRM-only -> HKM automatically before saving
+      const hrmCheck = enforceHkmBeforeHrm(state.draftDays);
+      state.draftDays = hrmCheck.days;
+
       btn.disabled = true;
       btn.textContent = "Saving...";
       try {
@@ -2981,13 +3004,14 @@
         applyRemoteWeekResponse(res);
         renderAll();
 
+        const hrmNote = hrmCheck.converted ? " (HRM → HKM)" : "";
         const sr = res.syncResult || {};
         if (sr.tabName && (sr.written > 0 || sr.cleared > 0)) {
-          showToast(`Saved & synced to "${sr.tabName}" (${sr.written}® written) ✓`);
+          showToast(`Saved${hrmNote} & synced to "${sr.tabName}" (${sr.written}® written) ✓`);
         } else if (sr.skipped) {
-          showToast(`Saved to Request Book (${sr.skipped})`);
+          showToast(`Saved${hrmNote} to Request Book (${sr.skipped})`);
         } else {
-          showToast("Weekly request saved ✓");
+          showToast(`Weekly request saved${hrmNote} ✓`);
         }
       } catch (err) {
         logClientError("submitRequest", err.message || String(err));
@@ -3786,7 +3810,11 @@
 
       await Promise.all([worker(), worker()]);
 
-      state.scanEntries = Object.values(merged);
+      state.scanEntries = Object.values(merged).map((it) => {
+        const norm = enforceHkmBeforeHrm(it.days);
+        it.days = norm.days;
+        return it;
+      });
       btn.disabled = false;
       progWrap.classList.add("hidden");
       renderScanReview();
@@ -3890,10 +3918,10 @@
 
             <div class="scan-meta-row">
               ${isHelperOrPic
-                ? `<label style="font-size:0.72rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;">📅 <input type="date" class="month-select" style="height:30px;padding:0 6px;font-size:0.74rem;" value="${escapeHtml(it.reqDateIso || todayMytIso())}" onchange="onScanDateChange(${idx}, this.value)" /></label>`
+                ? `<label style="font-size:0.72rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;">📅 <input type="date" autocomplete="off" class="month-select" style="height:30px;padding:0 6px;font-size:0.74rem;" value="${escapeHtml(it.reqDateIso || todayMytIso())}" onchange="onScanDateChange(${idx}, this.value)" /></label>`
                 : `<span style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">📅 ${escapeHtml(it.dispDate || "Today")}</span>`
               }
-              <input type="text" class="remarks-input" style="height:32px;margin-top:0;font-size:0.76rem;" value="${escapeHtml(it.remarks || "Scanned from Book")}" placeholder="Remark from Request Book..." oninput="onScanRemarkInput(${idx}, this.value)" />
+              <div class="scan-auto-remark" title="Auto-detected remark from Request Book">📝 ${escapeHtml(formatScannedRemarkClient(it.remarks))}</div>
             </div>
           </div>
         `;
@@ -3941,18 +3969,13 @@
       state.scanEntries[idx].dispDate = isoToDispDate(isoVal);
     }
 
-    function onScanRemarkInput(idx, val) {
-      if (!state.scanEntries[idx]) return;
-      state.scanEntries[idx].remarks = val;
-    }
-
     async function importScannedEntries() {
       const mergeMode = document.getElementById("scanMergeMode").value || "fillBlanks";
       const isHelperOrPic = (state.role === "helper" || state.role === "pic");
       const chosen = state.scanEntries.filter((it) => it.selected).map((it) => ({
         weekLabel: it.weekLabel,
         staffId: it.staffId,
-        days: it.days,
+        days: enforceHkmBeforeHrm(it.days).days,
         dispDate: it.dispDate || "",
         reqDateIso: isHelperOrPic ? (it.reqDateIso || "") : "",
         remarks: formatScannedRemarkClient(it.remarks),
