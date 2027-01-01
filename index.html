@@ -4,8 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1e4e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Request Book" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1e4e'/%3E%3Cstop offset='55%25' stop-color='%23123c94'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='10' width='8' height='108' rx='4' fill='rgba(255,255,255,0.18)'/%3E%3Crect x='28' y='20' width='76' height='88' rx='12' fill='%23ffffff'/%3E%3Crect x='36' y='28' width='60' height='20' rx='6' fill='%230e327e'/%3E%3Ctext x='66' y='42' text-anchor='middle' font-family='Arial,sans-serif' font-size='11' font-weight='800' fill='%23ffffff'%3EHQE II%3C/text%3E%3Crect x='38' y='57' width='40' height='7' rx='3.5' fill='%2393c5fd'/%3E%3Crect x='38' y='71' width='52' height='7' rx='3.5' fill='%23bfdbfe'/%3E%3Crect x='38' y='85' width='34' height='7' rx='3.5' fill='%23bfdbfe'/%3E%3Ccircle cx='92' cy='90' r='14' fill='%2316a34a'/%3E%3Cpath d='M86 90l4 4 8-9' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
   <title>Unit Porter HQE II — Digital Request Book</title>
   <style>
     /* ================= THEME TOKENS (LIGHT & DARK) ================= */
@@ -214,7 +219,6 @@
       font-weight: 500;
       margin-top: 2px;
     }
-
     .hero-controls {
       display: flex;
       flex-wrap: wrap;
@@ -222,7 +226,7 @@
       gap: 8px;
     }
 
-    /* Frosted 3-Way Theme Pill */
+    /* Frosted 3-Way Theme / Lang Pills */
     .frosted-seg {
       display: inline-flex;
       align-items: center;
@@ -255,7 +259,7 @@
       box-shadow: 0 2px 6px rgba(11, 30, 78, 0.25);
     }
 
-    /* Frosted Role Pill */
+    /* Frosted Role & Install Pills */
     .role-pill {
       min-height: 44px;
       display: inline-flex;
@@ -313,6 +317,41 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    /* ================= INSTALL PROMPT BANNER (NON-INSTALLED ONLY) ================= */
+    .install-banner {
+      background: linear-gradient(135deg, rgba(14, 50, 126, 0.08), rgba(2, 132, 199, 0.12));
+      border: 1.5px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin: 0 0 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .install-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .install-banner-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(11, 30, 78, 0.22);
+    }
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     /* ================= 5-TAB NAVIGATION BAR ================= */
@@ -767,6 +806,46 @@
       color: var(--text-primary);
     }
 
+    /* ================= PWA ICON & GITHUB FILES PREVIEW ================= */
+    .pwa-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 16px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .pwa-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .pwa-icon-img {
+      width: 68px;
+      height: 68px;
+      display: block;
+      box-shadow: 0 8px 20px rgba(11, 30, 78, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .pwa-icon-img.ios { border-radius: 16px; }
+    .pwa-icon-img.android { border-radius: 50%; }
+    .pwa-step-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .pwa-step-box strong { color: var(--text-primary); }
+    .pwa-step-box ol { margin: 6px 0 0 18px; display: flex; flex-direction: column; gap: 4px; }
+
     /* ================= MODALS & TOAST ================= */
     .modal-bg {
       position: fixed;
@@ -854,6 +933,16 @@
             <span id="rolePillText">Staff Mode • Unlock</span>
           </button>
 
+          <!-- Install App Button -->
+          <button id="btnInstallApp" type="button" class="role-pill" title="Add to Home Screen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="installPillText">Install App</span>
+          </button>
+
           <!-- Language Pill Toggle -->
           <div class="frosted-seg" role="group" aria-label="Language">
             <button id="btnLangEn" type="button" class="seg-opt active">EN</button>
@@ -884,6 +973,9 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= INSTALL PROMPT BANNER (SHOWN ONLY IF NOT INSTALLED) ================= -->
+    <div id="installPromptBanner" class="install-banner hidden" role="region" aria-label="Install App Prompt"></div>
 
     <!-- ================= 5-TAB NAVIGATION BAR ================= -->
     <nav class="tab-bar" aria-label="Primary Tabs">
@@ -1102,6 +1194,20 @@
     </div>
   </div>
 
+  <!-- ================= PWA INSTALL MODAL ================= -->
+  <div id="pwaModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <span class="kicker">ADD TO HOME SCREEN</span>
+          <h3 id="pwaModalTitle" class="card-title" style="margin-top:6px;">Install Request Book App</h3>
+        </div>
+        <button id="btnClosePwa" type="button" class="icon-btn">✕</button>
+      </div>
+      <div id="pwaModalBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1111,21 +1217,50 @@
     // =========================================================================
     // 0. PRODUCTION BACKEND ENDPOINT (PASTE YOUR APPS SCRIPT WEB APP URL HERE)
     // =========================================================================
-    // Leave empty ("") for offline preview/demo mode.
+    // Leave empty ("") for offline Preview / Demo mode.
     // After deploying RequestBookAndDraft.gs, paste the .../exec URL below:
-    const API_URL = "https://script.google.com/macros/s/AKfycbzlL2CIjpVhbU1rX6wtXlS7KTBJXN86516HE2zMySadYc0YrUNztGiTCZmCeSW2VG2T2w/exec";
+    const API_URL = "";
 
     // =========================================================================
-    // 1. THEME, STORAGE & REAL WEBAUTHN BIOMETRICS (HTTPS)
+    // 1. UTILITIES, THEME, STORAGE & REAL WEBAUTHN BIOMETRICS
     // =========================================================================
-    const THEME_KEY    = "UP_HQE2_THEME_MODE_V1";
-    const SEC_KEY      = "UP_HQE2_REQBOOK_SEC_V3";
-    const BIO_CRED_KEY = "UP_HQE2_WEBAUTHN_CRED_V2";
-    const DEFAULT_SEC  = {
+    const THEME_KEY           = "UP_HQE2_THEME_MODE_V1";
+    const SEC_KEY             = "UP_HQE2_REQBOOK_SEC_V3";
+    const BIO_CRED_KEY        = "UP_HQE2_WEBAUTHN_CRED_V2";
+    const INSTALL_DISMISS_KEY = "UP_HQE2_PWA_DISMISS_V1";
+    const DEFAULT_SEC         = {
       picPin: "5219",
       helperPin: "5832",
       bio: { helper: false, pic: false }
     };
+
+    const $ = (id) => document.getElementById(id);
+
+    /**
+     * Detects whether the user has already installed and launched the app
+     * as a standalone Home Screen PWA (Android/iOS/Desktop).
+     */
+    function isAppInstalled() {
+      try {
+        const mq = window.matchMedia && (
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: minimal-ui)").matches
+        );
+        return !!(mq || window.navigator.standalone === true);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function safeGetStorage(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -1149,7 +1284,7 @@
     function applyTheme(mode) {
       const eff = resolveEffectiveTheme(mode);
       document.documentElement.setAttribute("data-theme", eff);
-      document.querySelectorAll("[data-theme-mode]").forEach(btn => {
+      document.querySelectorAll("[data-theme-mode]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.themeMode === mode);
       });
     }
@@ -1269,6 +1404,40 @@
       }
     }
 
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => toast(okMsg))
+          .catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+    function fallbackCopy(text, okMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast(okMsg);
+      } catch (e) {
+        toast("Copy unavailable");
+      }
+    }
+
     // =========================================================================
     // 1B. LIVE APPS SCRIPT WEB APP CONNECTOR
     // =========================================================================
@@ -1284,7 +1453,6 @@
     }
 
     async function apiPost(payload) {
-      // text/plain avoids CORS preflight OPTIONS on Google Apps Script Web Apps
       const resp = await fetch(API_URL.trim(), {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1323,7 +1491,7 @@
 
     function shiftHours(code) {
       if (!code) return 0;
-      const c = code.replace("#", "");
+      const c = String(code).replace("#", "");
       if (c === "9-7") return 10;
       if (c === "9-8") return 11;
       if (c === "HKM" || c === "HRM") return 0;
@@ -1384,7 +1552,6 @@
         const label = `${pad2(monDate.getDate())} ${MON_SHORT[monDate.getMonth()]} - ${pad2(sunDate.getDate())} ${MON_SHORT[sunDate.getMonth()]} ${sunDate.getFullYear()}`;
         const monthKey = `${sunDate.getFullYear()}-${pad2(sunDate.getMonth() + 1)}`;
         const monthLabel = `${MON_SHORT[sunDate.getMonth()]} ${sunDate.getFullYear()}`;
-        // Real Thursday 11:59:59 PM MYT (UTC+8) cutoff = 4 days before Monday
         const thuCut = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() - 4);
         const cutoffIso = `${thuCut.getFullYear()}-${pad2(thuCut.getMonth() + 1)}-${pad2(thuCut.getDate())}T23:59:59+08:00`;
         const cutoffMs = Date.parse(cutoffIso);
@@ -1408,7 +1575,7 @@
 
     const WEEKS = build53Weeks();
 
-    // Pre-loaded Demo Week 0 & Week 1 (automatically replaced by live Google Sheet when API_URL is set)
+    // Demo seed data (automatically replaced by live Google Sheet when API_URL is configured)
     if (!isLiveApiConfigured()) {
       WEEKS[0].entries = [
         { staffId: "MOHD. ZAIDY",       loggedAt: "2026-09-18 09:10", dispDate: "18/09/2026", days: ["WBF","WBF","WBF","CR","HKA","HRM","HKM"],  remarks: "",         inBook: true, pending: false },
@@ -1429,7 +1596,7 @@
     }
 
     // =========================================================================
-    // 4. REAL 2026 SHEET 2 & ROSTER ANALYTICS + LIVE 2027 YTD FEED (EXTRA #3)
+    // 4. REAL 2026 SHEET 2 & ROSTER ANALYTICS + LIVE 2027 YTD FEED
     // =========================================================================
     const PERIOD_DATA = {
       FY2026:  { label: "Full Year 2026 (14,367)", tasks: 14367, ot: 280, linenOt: 85, am: [13.0,14.2,12.1,14.4,12.3,4.0,3.2], pm: [18.8,14.6,15.1,16.0,15.2,6.8,3.7], km: [2.9,1.9,1.8,2.1,1.8,1.5,1.9] },
@@ -1454,7 +1621,7 @@
     };
 
     // =========================================================================
-    // 5. FULL BILINGUAL DICTIONARY (EN / BM) — ZERO PASSCODES SHOWN
+    // 5. BILINGUAL DICTIONARY (EN / BM) — ZERO PASSCODES SHOWN
     // =========================================================================
     const I18N = {
       en: {
@@ -1492,9 +1659,10 @@
         rosterHeading: "2027 Roster",
         approvedLbl: "Approved",
         pendingLbl: "Pending",
+        confirmedLbl: "Confirmed",
+        flexLbl: "Flex",
+        declinedLbl: "Declined",
         syncBtnLbl: "Sync Confirmed to Roster",
-        waRemBtn: "💬 Copy WA Reminder",
-        waCopied: "WhatsApp reminder copied!",
         syncLive: "Live Connected",
         syncSyncing: "Syncing...",
         syncDemo: "Demo Preview",
@@ -1517,7 +1685,24 @@
         remAck: "OK, I will write it in the book",
         secTitle: "Role Access & Biometric Security",
         pinPlaceholder: "Enter 4-digit PIN",
-        pinHint: "Enter your 4-digit PIN or use Biometric unlock. Contact PIC Roster if you need a PIN reset."
+        pinHint: "Enter your 4-digit PIN or use Biometric unlock. Contact PIC Roster if you need a PIN reset.",
+        installBtn: "Install App",
+        installBannerTitle: "Install Request Book App",
+        installBannerDesc: "Add to your Home Screen for faster 1-tap access next to Linen Scanner & Pager.",
+        installLaterBtn: "Later",
+        pwaTitle: "Install Request Book App",
+        pwaSub: "Pin this app right next to Linen Scanner & Pager for 1-tap full-screen access.",
+        pwaNativeBtn: "Install App Now (1-Tap)",
+        pwaAndroidTitle: "Android (Chrome)",
+        pwaAndroidSteps: [
+          "Tap the <strong>⋮ Menu</strong> button in Chrome's top-right corner.",
+          "Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>) → <strong>Add</strong>."
+        ],
+        pwaIosTitle: "iPhone / iPad (Safari)",
+        pwaIosSteps: [
+          "Tap the <strong>Share (↑)</strong> button at the bottom of Safari.",
+          "Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>."
+        ]
       },
       bm: {
         appTitle: "Unit Porter HQE II — Buku Permohonan Digital",
@@ -1554,9 +1739,10 @@
         rosterHeading: "Jadual 2027",
         approvedLbl: "Diluluskan",
         pendingLbl: "Menunggu",
+        confirmedLbl: "Disahkan",
+        flexLbl: "Fleksi",
+        declinedLbl: "Ditolak",
         syncBtnLbl: "Segerak Disahkan ke Jadual",
-        waRemBtn: "💬 Salin Peringatan WA",
-        waCopied: "Peringatan WhatsApp disalin!",
         syncLive: "Sambungan Langsung",
         syncSyncing: "Menyegerak...",
         syncDemo: "Mod Pratonton",
@@ -1579,12 +1765,29 @@
         remAck: "OK, saya akan tulis dalam buku",
         secTitle: "Akses Peranan & Keselamatan Biometrik",
         pinPlaceholder: "Masukkan PIN 4-digit",
-        pinHint: "Masukkan PIN 4-digit atau guna Biometrik. Hubungi PIC Jadual jika perlu tetapan semula PIN."
+        pinHint: "Masukkan PIN 4-digit atau guna Biometrik. Hubungi PIC Jadual jika perlu tetapan semula PIN.",
+        installBtn: "Pasang App",
+        installBannerTitle: "Pasang Aplikasi Buku Permohonan",
+        installBannerDesc: "Tambah ke Skrin Utama untuk akses pantas 1-tekan di sebelah Linen Scanner & Pager.",
+        installLaterBtn: "Nanti",
+        pwaTitle: "Pasang Aplikasi Buku Permohonan",
+        pwaSub: "Pin aplikasi ini di sebelah Linen Scanner & Pager untuk akses pantas skrin penuh.",
+        pwaNativeBtn: "Pasang Aplikasi Sekarang (1-Tekan)",
+        pwaAndroidTitle: "Android (Chrome)",
+        pwaAndroidSteps: [
+          "Tekan butang <strong>⋮ Menu</strong> di penjuru atas kanan Chrome.",
+          "Pilih <strong>Tambah ke skrin utama (Add to Home screen)</strong> atau <strong>Pasang aplikasi</strong> → <strong>Tambah</strong>."
+        ],
+        pwaIosTitle: "iPhone / iPad (Safari)",
+        pwaIosSteps: [
+          "Tekan butang <strong>Kongsi / Share (↑)</strong> di bahagian bawah Safari.",
+          "Skrol ke bawah dan pilih <strong>Tambah ke Skrin Utama (Add to Home Screen)</strong> → <strong>Tambah</strong>."
+        ]
       }
     };
 
     // =========================================================================
-    // 6. APPLICATION STATE & LIVE SYNC HELPERS
+    // 6. APPLICATION STATE
     // =========================================================================
     const state = {
       themeMode: loadThemeMode(),
@@ -1594,956 +1797,921 @@
       authPin: "",
       syncStatus: isLiveApiConfigured() ? "syncing" : "demo",
       serverTimeOffsetMs: 0,
+      deferredInstallPrompt: null,
+      isInstalled: isAppInstalled(),
+      installDismissed: safeGetStorage(INSTALL_DISMISS_KEY) === "1",
+      pwaIcons: { i180: "", i192: "", i512: "" },
       sec: safeLoadSec(),
-      secTarget: "helper",
-      weekIdx: 1, // Default: 04 JAN - 10 JAN 2027 in Demo, auto-selected on Live bootstrap
       monthFilter: "ALL",
+      weekIdx: 1, // Opens on 04 JAN - 10 JAN 2027
       staffId: "HAZMIL",
       selectedDay: 0,
       autoNextDay: true,
       draftDays: ["", "", "", "", "", "", ""],
       draftRemarks: "",
       draftPending: false,
-      bookFilter: "ALL",
-      bookSort: "DATE",
-      bookSortDir: 1,
-      periodA: "FY2026",
-      periodB: isLiveApiConfigured() ? "YTD2027" : "H22026",
-      ratioMetric: "pm",
+      bookFilter: "ALL", // ALL | CONFIRMED | FLEX | PENDING | NOT_IN_BOOK
+      bookSortKey: "roster", // roster | date | name | pending
+      bookSortDir: "asc",
+      ratioPeriodA: "FY2026",
+      ratioPeriodB: "H22026",
+      ratioMetric: "pm", // pm | am | km
       simDay: 0,
-      simPh: false,
-      simNazren: true,
-      simZaidy: true
+      simNazrenOn: true,
+      simZaidyOn: true,
+      simIsPh: false,
+      secTargetRole: "pic",
+      lastRemSummary: ""
     };
 
-    const $ = (id) => document.getElementById(id);
-    const L = () => I18N[state.lang];
-
-    function nowLiveMs() {
-      return Date.now() + state.serverTimeOffsetMs;
-    }
+    const L = () => I18N[state.lang] || I18N.en;
+    const curWeek = () => WEEKS[state.weekIdx];
 
     function isWeekLocked(wk) {
       if (isLiveApiConfigured()) {
-        return nowLiveMs() > wk.cutoffMs;
+        const nowMs = Date.now() + state.serverTimeOffsetMs;
+        return nowMs > wk.cutoffMs;
       }
       return wk.cutoffStatus === "locked";
     }
 
-    let toastTimer = null;
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    function canEditWeek(wk) {
+      return !isWeekLocked(wk) || state.role === "pic";
     }
 
-    function copyTextSafe(txt) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        return true;
-      } catch (e) { return false; }
+    // =========================================================================
+    // 7. TWO-TIER QUOTA & EVALUATION ENGINE (MIRRORS RequestBookAndDraft.gs)
+    // =========================================================================
+    function getDayQuota(dayIdx, isPh, officeOffCount) {
+      if (isPh || dayIdx === 5 || dayIdx === 6) {
+        return { idealOff: 3, flexOff: 3, am: 2, pm: 2, pmFlex: 2, km: 1, linenOt: true };
+      }
+      if (dayIdx === 1) { // Tue
+        const q = officeOffCount >= 2 ? 1 : 2;
+        return { idealOff: q, flexOff: q, am: 2, pm: 3, pmFlex: 3, km: 1, linenOt: false };
+      }
+      if (dayIdx === 4) { // Fri (Linen + Solat Jumaat)
+        return { idealOff: 1, flexOff: 1, am: 3, pm: 3, pmFlex: 3, km: 1, linenOt: false };
+      }
+      // Mon (0), Wed (2), Thu (3)
+      const flexAllowed = officeOffCount === 0;
+      return {
+        idealOff: 1,
+        flexOff: flexAllowed ? 2 : 1,
+        am: 2,
+        pm: 4,
+        pmFlex: flexAllowed ? 3 : 4,
+        km: 1,
+        linenOt: false
+      };
     }
 
-    function applyServerWeekData(weekLabel, weekData) {
-      const wk = WEEKS.find(w => w.label === weekLabel);
-      if (!wk || !weekData) return;
-      wk.entries = Array.isArray(weekData.entries) ? weekData.entries : [];
-      wk.overrides = (weekData.overrides && typeof weekData.overrides === "object") ? weekData.overrides : {};
+    function evaluateWeek(wk) {
+      const entries = wk.entries || [];
+      const overrides = wk.overrides || {};
+      const cellStatus = {};
+      const officeOffPerDay = [0, 0, 0, 0, 0, 0, 0];
+
+      entries.forEach((ent) => {
+        if (ent.staffId !== "MOHD NAZREN" && ent.staffId !== "MOHD. ZAIDY") return;
+        for (let d = 0; d < 5; d++) {
+          if (OFF_CODES.has(ent.days[d])) officeOffPerDay[d]++;
+        }
+      });
+
+      const dayMeta = [];
+      let totalPendingOrWl = 0;
+
+      for (let d = 0; d < 7; d++) {
+        const isPh = !!wk.phMap[d];
+        const quota = getDayQuota(d, isPh, officeOffPerDay[d]);
+        const offQueue = [];
+
+        entries.forEach((ent) => {
+          const code = ent.days[d];
+          if (!code) return;
+          const stMeta = STAFF_MAP[ent.staffId];
+          const key = `${ent.staffId}_${d}`;
+          const ov = overrides[key];
+
+          if (ov === "approved") {
+            cellStatus[key] = { status: "approved", code };
+            return;
+          }
+          if (ov === "declined") {
+            cellStatus[key] = { status: "declined", code };
+            return;
+          }
+
+          if (!stMeta || stMeta.type === "office") {
+            const st = ent.pending ? "pending" : "confirmed";
+            if (st === "pending") totalPendingOrWl++;
+            cellStatus[key] = { status: st, code };
+            return;
+          }
+
+          if (code === "8-5K") {
+            cellStatus[key] = { status: "confirmed", code };
+          } else if (OFF_CODES.has(code)) {
+            offQueue.push({ staffId: ent.staffId, loggedAt: ent.loggedAt || "9999", pending: !!ent.pending, code });
+          } else {
+            const st = ent.pending ? "pending" : "confirmed";
+            if (st === "pending") totalPendingOrWl++;
+            cellStatus[key] = { status: st, code };
+          }
+        });
+
+        offQueue.sort((a, b) => String(a.loggedAt).localeCompare(String(b.loggedAt)));
+
+        let usedSlots = 0;
+        let wlNum = 0;
+        offQueue.forEach((item) => {
+          const key = `${item.staffId}_${d}`;
+          if (item.pending) {
+            totalPendingOrWl++;
+            cellStatus[key] = { status: "pending", code: item.code };
+            return;
+          }
+          if (usedSlots < quota.idealOff) {
+            usedSlots++;
+            cellStatus[key] = { status: "confirmed", code: item.code };
+          } else if (usedSlots < quota.flexOff) {
+            usedSlots++;
+            cellStatus[key] = { status: "flex", code: item.code };
+          } else {
+            wlNum++;
+            totalPendingOrWl++;
+            cellStatus[key] = { status: "waitlist", wlNum, code: item.code };
+          }
+        });
+
+        dayMeta.push({
+          isPh,
+          officeOff: officeOffPerDay[d],
+          quota,
+          offBooked: offQueue.length,
+          usedSlots,
+          wlCount: wlNum
+        });
+      }
+
+      return { cellStatus, dayMeta, totalPendingOrWl };
     }
 
-    async function bootstrapFromLiveApi(isManualRefresh) {
+    function loadStaffDraft() {
+      const wk = curWeek();
+      const staff = STAFF_MAP[state.staffId];
+      const existing = wk.entries.find((e) => e.staffId === state.staffId);
+      if (existing) {
+        state.draftDays = existing.days.slice();
+        state.draftRemarks = existing.remarks || "";
+        state.draftPending = !!existing.pending;
+      } else {
+        state.draftDays = ["", "", "", "", "", "", ""];
+        state.draftRemarks = "";
+        state.draftPending = false;
+        if (staff && staff.type === "office") {
+          for (let d = 0; d < 5; d++) {
+            state.draftDays[d] = wk.phMap[d] ? "HKA" : staff.sched;
+          }
+          state.draftDays[5] = "HRM";
+          state.draftDays[6] = "HKM";
+        }
+      }
+      if (staff && staff.type === "office" && state.selectedDay > 4) {
+        state.selectedDay = 0;
+      }
+    }
+
+    // =========================================================================
+    // 7B. LIVE SYNC BOOTSTRAP (PULLS WEEKS, JJBK & LIVE 2027 YTD)
+    // =========================================================================
+    async function bootstrapFromLiveApi(forceYtd) {
       if (!isLiveApiConfigured()) return;
       state.syncStatus = "syncing";
-      render();
+      renderHeaderAndNav(curWeek(), evaluateWeek(curWeek()));
       try {
-        const res = await apiGet({ action: "bootstrap" });
-        if (!res || !res.ok) throw new Error((res && res.error) || "Sync failed");
+        const res = await apiGet({ action: "bootstrap", forceYtd: forceYtd ? "1" : "0" });
+        if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Invalid response");
 
-        if (res.serverTimeMs) {
-          state.serverTimeOffsetMs = Number(res.serverTimeMs) - Date.now();
+        if (typeof res.serverNowMs === "number") {
+          state.serverTimeOffsetMs = res.serverNowMs - Date.now();
         }
-        if (res.weeksData && typeof res.weeksData === "object") {
-          WEEKS.forEach(w => { w.entries = []; w.overrides = {}; });
-          Object.keys(res.weeksData).forEach(lbl => applyServerWeekData(lbl, res.weeksData[lbl]));
+        if (res.jjbkMap && typeof res.jjbkMap === "object") {
+          SHIFT_STAFF.forEach((s) => {
+            if (typeof res.jjbkMap[s.id] === "number" && !isNaN(res.jjbkMap[s.id])) {
+              s.jjbk = res.jjbkMap[s.id];
+            }
+          });
         }
-        if (res.jjbkByStaff && typeof res.jjbkByStaff === "object") {
-          SHIFT_STAFF.forEach(s => {
-            if (res.jjbkByStaff[s.id] != null && !isNaN(Number(res.jjbkByStaff[s.id]))) {
-              s.jjbk = Number(res.jjbkByStaff[s.id]);
+        if (res.weeks && typeof res.weeks === "object") {
+          WEEKS.forEach((wk) => {
+            const remote = res.weeks[wk.label.toUpperCase()] || res.weeks[wk.label];
+            if (remote) {
+              wk.entries = Array.isArray(remote.entries) ? remote.entries : [];
+              wk.overrides = (remote.overrides && typeof remote.overrides === "object") ? remote.overrides : {};
+            } else {
+              wk.entries = [];
+              wk.overrides = {};
             }
           });
         }
         if (res.ytd2027 && typeof res.ytd2027 === "object") {
-          const y = res.ytd2027;
-          const daysTxt = y.daysLogged ? `${y.daysLogged}d logged` : "Awaiting 2027 logs";
           PERIOD_DATA.YTD2027 = {
-            label: `2027 YTD (Live • ${daysTxt})`,
-            tasks: Number(y.tasks) || 0,
-            ot: Number(y.ot) || 0,
-            linenOt: Number(y.linenOt) || 0,
-            am: Array.isArray(y.am) && y.am.length === 7 ? y.am : [0,0,0,0,0,0,0],
-            pm: Array.isArray(y.pm) && y.pm.length === 7 ? y.pm : [0,0,0,0,0,0,0],
-            km: Array.isArray(y.km) && y.km.length === 7 ? y.km : [0,0,0,0,0,0,0]
+            label: res.ytd2027.label || "2027 YTD (Live Feed)",
+            tasks: Number(res.ytd2027.tasks || 0),
+            ot: Number(res.ytd2027.ot || 0),
+            linenOt: Number(res.ytd2027.linenOt || 0),
+            am: Array.isArray(res.ytd2027.am) ? res.ytd2027.am : [0,0,0,0,0,0,0],
+            pm: Array.isArray(res.ytd2027.pm) ? res.ytd2027.pm : [0,0,0,0,0,0,0],
+            km: Array.isArray(res.ytd2027.km) ? res.ytd2027.km : [0,0,0,0,0,0,0]
           };
-        }
-
-        // On initial boot in live mode, land on the first open upcoming week
-        if (!isManualRefresh) {
-          const firstOpen = WEEKS.find(w => nowLiveMs() <= w.cutoffMs);
-          if (firstOpen) state.weekIdx = firstOpen.idx;
         }
 
         state.syncStatus = "live";
         loadStaffDraft();
         render();
-        if (isManualRefresh) toast("Synced live data from 2027 Roster & Sheet 2");
+        if (forceYtd) toast("Live data refreshed from 2027 Roster!");
       } catch (err) {
         state.syncStatus = "offline";
-        render();
-        toast("Live sync error: " + (err && err.message ? err.message : "Network error"));
+        renderHeaderAndNav(curWeek(), evaluateWeek(curWeek()));
+        toast("Live sync failed: " + (err && err.message ? err.message : "Network error"));
       }
     }
 
-    async function pushLiveAction(payload, successToast) {
-      if (!isLiveApiConfigured()) return { ok: true, local: true };
-      state.syncStatus = "syncing";
-      render();
-      try {
-        const res = await apiPost(payload);
-        if (!res || !res.ok) throw new Error((res && res.error) || "Action failed");
-        if (payload.weekLabel && res.weekData) {
-          applyServerWeekData(payload.weekLabel, res.weekData);
-        }
-        state.syncStatus = "live";
-        render();
-        if (successToast) toast(successToast);
-        return res;
-      } catch (err) {
-        state.syncStatus = "offline";
-        render();
-        toast("Sync failed: " + (err && err.message ? err.message : "Error"));
-        return { ok: false, error: err && err.message ? err.message : "Error" };
-      }
+    function applyRemoteWeekData(weekLabel, weekData) {
+      const target = WEEKS.find((w) => w.label.toUpperCase() === String(weekLabel || "").toUpperCase());
+      if (!target || !weekData) return;
+      target.entries = Array.isArray(weekData.entries) ? weekData.entries : [];
+      target.overrides = (weekData.overrides && typeof weekData.overrides === "object") ? weekData.overrides : {};
     }
 
     // =========================================================================
-    // 7. TWO-TIER RATIO ENGINE & WEEK EVALUATION
-    // =========================================================================
-    function computeDayRule(dayIdx, isPh, nazrenOn, zaidyOn) {
-      const officeActive = (dayIdx < 5 && !isPh) ? ((nazrenOn ? 1 : 0) + (zaidyOn ? 1 : 0)) : 0;
-      if (dayIdx === 5 || dayIdx === 6 || isPh) {
-        return {
-          am: 2, pm: 2, km: 1, idealTotal: 5, flexTotal: 5,
-          idealQuota: 3, flexQuota: 3, officeActive: 0,
-          otPolicy: "Director-Approved Linen OT (#) Eligible",
-          idealStr: "2 AM / 2 PM / 1 KM"
-        };
-      }
-      if (dayIdx === 4) {
-        return {
-          am: 3, pm: 3, km: 1, idealTotal: 7, flexTotal: 7,
-          idealQuota: 1, flexQuota: 1, officeActive,
-          otPolicy: "Emergency Only (Fri Linen + Solat Jumaat)",
-          idealStr: "3 AM / 3 PM / 1 KM"
-        };
-      }
-      if (dayIdx === 1) {
-        const q = officeActive === 0 ? 1 : 2;
-        return {
-          am: 2, pm: 3, km: 1, idealTotal: 6, flexTotal: 6,
-          idealQuota: q, flexQuota: q, officeActive,
-          otPolicy: "Emergency Only (Weekday)",
-          idealStr: "2 AM / 3 PM / 1 KM"
-        };
-      }
-      const bothOffice = officeActive === 2;
-      return {
-        am: 2, pm: 4, km: 1, idealTotal: 7, flexTotal: bothOffice ? 6 : 7,
-        idealQuota: 1, flexQuota: bothOffice ? 2 : 1, officeActive,
-        otPolicy: bothOffice ? "Emergency Only (Flex PM=3 allowed)" : "Emergency Only (PM locked at 4)",
-        idealStr: "2 AM / 4 PM / 1 KM"
-      };
-    }
-
-    function evaluateWeek(wk) {
-      const cellStatus = {};
-      const dayRules = [];
-      let pendCount = 0;
-      let waitlistCount = 0;
-
-      const findEntry = (id) => wk.entries.find(e => e.staffId === id);
-      const nazE = findEntry("MOHD NAZREN");
-      const zaiE = findEntry("MOHD. ZAIDY");
-
-      for (let d = 0; d < 7; d++) {
-        const isPh = !!wk.phMap[d];
-        const nazCode = nazE ? nazE.days[d] : "8-5";
-        const zaiCode = zaiE ? zaiE.days[d] : "WBF";
-        const nazOn = !OFF_CODES.has(nazCode);
-        const zaiOn = !OFF_CODES.has(zaiCode);
-        const rule = computeDayRule(d, isPh, nazOn, zaiOn);
-        rule.usedOffs = 0;
-        dayRules.push(rule);
-      }
-
-      const chrono = [...wk.entries].sort((a, b) => a.loggedAt.localeCompare(b.loggedAt));
-
-      for (let d = 0; d < 7; d++) {
-        const rule = dayRules[d];
-        let waitCounter = 0;
-
-        for (const e of chrono) {
-          const code = e.days[d];
-          if (!code) continue;
-          const k = `${e.staffId}|${d}`;
-          const ov = wk.overrides[k];
-          const staff = STAFF_MAP[e.staffId];
-          if (!staff) continue;
-
-          if (ov === "DECLINED") {
-            cellStatus[k] = { status: "DECLINED", label: "Declined" };
-            continue;
-          }
-          if (ov === "APPROVED") {
-            if (staff.type === "shift" && OFF_CODES.has(code)) rule.usedOffs++;
-            cellStatus[k] = { status: "APPROVED", label: L().approvedLbl };
-            continue;
-          }
-          if (e.pending) {
-            pendCount++;
-            cellStatus[k] = { status: "PENDING", label: L().pendingLbl };
-            continue;
-          }
-          if (code === "HKA") {
-            if (staff.type === "shift") rule.usedOffs++;
-            cellStatus[k] = { status: "HKA", label: "HKA" };
-            continue;
-          }
-          if (staff.type === "office" || !OFF_CODES.has(code) || code === "8-5K") {
-            if (staff.type === "shift" && code === "8-5K") rule.usedOffs++;
-            cellStatus[k] = { status: "CONFIRMED", label: "Confirmed" };
-            continue;
-          }
-
-          if (rule.usedOffs < rule.idealQuota) {
-            rule.usedOffs++;
-            cellStatus[k] = { status: "CONFIRMED", label: "Confirmed" };
-          } else if (rule.usedOffs < rule.flexQuota) {
-            rule.usedOffs++;
-            cellStatus[k] = { status: "FLEX", label: "Flex PM=3" };
-          } else {
-            waitCounter++;
-            waitlistCount++;
-            cellStatus[k] = { status: "WAITLIST", label: `WL #${waitCounter}` };
-          }
-        }
-      }
-      return { cellStatus, dayRules, pendCount, waitlistCount, alertCount: pendCount + waitlistCount };
-    }
-
-    function loadStaffDraft() {
-      const wk = WEEKS[state.weekIdx];
-      const staff = STAFF_MAP[state.staffId];
-      const ex = wk.entries.find(e => e.staffId === state.staffId);
-      if (ex) {
-        state.draftDays = [...ex.days];
-        state.draftRemarks = ex.remarks || "";
-        state.draftPending = !!ex.pending;
-      } else {
-        state.draftDays = ["", "", "", "", "", "", ""];
-        if (staff.type === "office") {
-          for (let d = 0; d < 7; d++) {
-            if (d === 5) state.draftDays[d] = "HRM";
-            else if (d === 6) state.draftDays[d] = "HKM";
-            else if (wk.phMap[d]) state.draftDays[d] = "HKA";
-          }
-        }
-        state.draftRemarks = "";
-        state.draftPending = false;
-      }
-    }
-
-    // =========================================================================
-    // 8. RENDERERS
+    // 8. RENDERERS — HEADER, NAV, REQUEST, LIVE BOOK, 2027 ROSTER, RATIO, GUIDE
     // =========================================================================
     function renderHeaderAndNav(wk, evalW) {
       const tr = L();
 
       $("appTitle").textContent = tr.appTitle;
       $("appSubtitle").textContent = tr.appSub;
+      $("installPillText").textContent = tr.installBtn;
+      $("btnInstallApp").classList.toggle("hidden", state.isInstalled);
+      renderInstallBanner();
       $("btnThemeLight").querySelector(".tm-lbl").textContent = tr.themeLight;
-      $("btnThemeDark").querySelector(".tm-lbl").textContent  = tr.themeDark;
-      $("btnThemeAuto").querySelector(".tm-lbl").textContent  = tr.themeAuto;
+      $("btnThemeDark").querySelector(".tm-lbl").textContent = tr.themeDark;
+      $("btnThemeAuto").querySelector(".tm-lbl").textContent = tr.themeAuto;
 
       $("btnLangEn").classList.toggle("active", state.lang === "en");
       $("btnLangBm").classList.toggle("active", state.lang === "bm");
 
+      // Role Pill
       const rp = $("btnRolePill");
-      rp.className = "role-pill" + (state.role === "helper" ? " is-helper" : (state.role === "pic" ? " is-pic" : ""));
-      $("rolePillText").textContent = state.role === "pic" ? tr.rolePic : (state.role === "helper" ? tr.roleHelper : tr.roleStaff);
-
-      $("tabLblRequest").textContent = tr.tabs.request;
-      $("tabLblBook").textContent    = tr.tabs.book;
-      $("tabLblRoster").textContent  = tr.tabs.roster;
-      $("tabLblRatio").textContent   = tr.tabs.ratio;
-      $("tabLblGuide").textContent   = tr.tabs.guide;
-
-      const lbb = $("liveBookBadge");
-      if (evalW.alertCount > 0) {
-        lbb.textContent = String(evalW.alertCount);
-        lbb.classList.remove("hidden");
+      rp.classList.remove("is-helper", "is-pic");
+      if (state.role === "pic") {
+        rp.classList.add("is-pic");
+        $("rolePillText").textContent = tr.rolePic;
+      } else if (state.role === "helper") {
+        rp.classList.add("is-helper");
+        $("rolePillText").textContent = tr.roleHelper;
       } else {
-        lbb.classList.add("hidden");
+        $("rolePillText").textContent = tr.roleStaff;
       }
 
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
-      ["request", "book", "roster", "ratio", "guide"].forEach(t => {
-        $("pane-" + t).classList.toggle("hidden", state.tab !== t);
+      // Month filter dropdown
+      const monthSel = $("monthFilter");
+      const seenMonths = [];
+      WEEKS.forEach((w) => {
+        if (!seenMonths.some((m) => m.key === w.monthKey)) {
+          seenMonths.push({ key: w.monthKey, label: w.monthLabel });
+        }
       });
+      monthSel.innerHTML = `<option value="ALL">${esc(tr.allWeeks)}</option>` +
+        seenMonths.map((m) => `<option value="${esc(m.key)}">${esc(m.label)}</option>`).join("");
+      monthSel.value = state.monthFilter;
 
-      const seenM = new Map();
-      WEEKS.forEach(w => { if (!seenM.has(w.monthKey)) seenM.set(w.monthKey, w.monthLabel); });
-      $("monthFilter").innerHTML = `<option value="ALL">${tr.allWeeks}</option>` +
-        Array.from(seenM.entries()).map(([k, v]) => `<option value="${k}" ${state.monthFilter === k ? "selected" : ""}>${v}</option>`).join("");
-
-      const filteredWeeks = state.monthFilter === "ALL" ? WEEKS : WEEKS.filter(w => w.monthKey === state.monthFilter);
-      $("weekSelect").innerHTML = filteredWeeks.map(w => {
+      // Week dropdown
+      const filteredWeeks = state.monthFilter === "ALL"
+        ? WEEKS
+        : WEEKS.filter((w) => w.monthKey === state.monthFilter);
+      const wkSel = $("weekSelect");
+      wkSel.innerHTML = filteredWeeks.map((w) => {
         const phCnt = Object.keys(w.phMap).length;
-        return `<option value="${w.idx}" ${w.idx === state.weekIdx ? "selected" : ""}>${w.label}${phCnt ? " ★" : ""}</option>`;
+        const suffix = phCnt > 0 ? ` ★` : "";
+        return `<option value="${w.idx}">${esc(w.label)}${suffix}</option>`;
       }).join("");
-
+      if (!filteredWeeks.some((w) => w.idx === state.weekIdx) && filteredWeeks.length) {
+        state.weekIdx = filteredWeeks[0].idx;
+        wk = curWeek();
+        evalW = evaluateWeek(wk);
+        loadStaffDraft();
+      }
+      wkSel.value = String(state.weekIdx);
       $("btnPrevWeek").disabled = state.weekIdx <= 0;
       $("btnNextWeek").disabled = state.weekIdx >= WEEKS.length - 1;
 
-      const cb = $("cutoffBadge");
-      const lockedNow = isWeekLocked(wk);
-      if (lockedNow) {
-        cb.className = state.role === "pic" ? "pill pill-amber" : "pill pill-rose";
-        cb.textContent = state.role === "pic" ? tr.lockedPic : `${tr.lockedCutoff} (${wk.cutoffDateDisp})`;
+      // Cutoff badge
+      const cutEl = $("cutoffBadge");
+      const locked = isWeekLocked(wk);
+      if (!locked) {
+        cutEl.className = "pill pill-green";
+        cutEl.textContent = tr.openCutoff;
+      } else if (state.role === "pic") {
+        cutEl.className = "pill pill-teal";
+        cutEl.textContent = tr.lockedPic;
       } else {
-        cb.className = "pill pill-green";
-        cb.textContent = tr.openCutoff.replace("Thu", `Thu ${wk.cutoffDateDisp}`).replace("Kha", `Kha ${wk.cutoffDateDisp}`);
+        cutEl.className = "pill pill-rose";
+        cutEl.textContent = tr.lockedCutoff;
       }
 
-      const sb = $("syncStatusBadge");
+      // Sync badge
+      const syncEl = $("syncStatusBadge");
+      const refBtn = $("btnRefreshLive");
       if (state.syncStatus === "live") {
-        sb.className = "pill pill-teal";
-        sb.textContent = `● ${tr.syncLive}`;
+        syncEl.className = "pill pill-green";
+        syncEl.textContent = "● " + tr.syncLive;
+        refBtn.classList.remove("hidden");
       } else if (state.syncStatus === "syncing") {
-        sb.className = "pill pill-blue";
-        sb.textContent = `↻ ${tr.syncSyncing}`;
+        syncEl.className = "pill pill-amber";
+        syncEl.textContent = "◌ " + tr.syncSyncing;
+        refBtn.classList.remove("hidden");
       } else if (state.syncStatus === "offline") {
-        sb.className = "pill pill-rose";
-        sb.textContent = `⚠ ${tr.syncOffline}`;
+        syncEl.className = "pill pill-rose";
+        syncEl.textContent = "✕ " + tr.syncOffline;
+        refBtn.classList.remove("hidden");
       } else {
-        sb.className = "pill pill-slate";
-        sb.textContent = tr.syncDemo;
+        syncEl.className = "pill pill-slate";
+        syncEl.textContent = tr.syncDemo;
+        refBtn.classList.add("hidden");
       }
-      $("btnRefreshLive").classList.toggle("hidden", !isLiveApiConfigured());
 
+      // PH badge
       const phCount = Object.keys(wk.phMap).length;
       const phEl = $("weekPhBadge");
       phEl.textContent = `HKA: ${phCount}`;
-      phEl.className = phCount > 0 ? "pill pill-blue tabular" : "pill pill-slate tabular";
+      phEl.className = phCount > 0 ? "pill pill-purple tabular" : "pill pill-slate tabular";
+
+      // Tabs & Live Book pending badge
+      $("tabLblRequest").textContent = tr.tabs.request;
+      $("tabLblBook").textContent = tr.tabs.book;
+      $("tabLblRoster").textContent = tr.tabs.roster;
+      $("tabLblRatio").textContent = tr.tabs.ratio;
+      $("tabLblGuide").textContent = tr.tabs.guide;
+
+      const badge = $("liveBookBadge");
+      if (evalW.totalPendingOrWl > 0) {
+        badge.textContent = String(evalW.totalPendingOrWl);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === state.tab);
+      });
+      ["request", "book", "roster", "ratio", "guide"].forEach((t) => {
+        $("pane-" + t).classList.toggle("hidden", state.tab !== t);
+      });
     }
 
     function renderRequestTab(wk, evalW) {
       const tr = L();
       const staff = STAFF_MAP[state.staffId];
       const isOffice = staff.type === "office";
-      const isLocked = isWeekLocked(wk);
-      const editable = !isLocked || state.role === "pic";
-      const ex = wk.entries.find(e => e.staffId === state.staffId);
+      const editable = canEditWeek(wk);
 
-      let banners = "";
-      if (isLocked && state.role !== "pic") {
-        banners += `<div class="alert alert-rose"><span>${tr.lockedWarn}</span></div>`;
+      // Top banners
+      const banners = [];
+      if (!editable) {
+        banners.push(`<div class="alert alert-rose"><span>🔒 ${esc(tr.lockedWarn)}</span></div>`);
       }
       if (state.role === "helper") {
-        banners += `<div class="alert alert-purple"><span>${tr.helperBanner} <strong>${staff.name}</strong></span></div>`;
+        banners.push(`<div class="alert alert-purple"><span>🤝 ${esc(tr.helperBanner)} <strong>${esc(staff.name)}</strong></span></div>`);
       }
-      $("reqTopBanners").innerHTML = banners;
+      $("reqTopBanners").innerHTML = banners.join("");
 
+      // Staff select (Office Porters -> Shift Porters)
       $("kickerStaff").textContent = tr.kickerStaff;
-      $("staffRoleBadge").textContent = staff.role;
-      $("staffSelect").innerHTML = `
-        <optgroup label="${tr.grpOffice}">
-          ${OFFICE_STAFF.map(s => `<option value="${s.id}" ${s.id === state.staffId ? "selected" : ""}>${s.name} (${s.sched} • ${s.role})</option>`).join("")}
-        </optgroup>
-        <optgroup label="${tr.grpShift}">
-          ${SHIFT_STAFF.map(s => `<option value="${s.id}" ${s.id === state.staffId ? "selected" : ""}>${s.name} (JJBK: ${s.jjbk >= 0 ? "+" + s.jjbk : s.jjbk})</option>`).join("")}
-        </optgroup>
-      `;
+      $("staffRoleBadge").textContent = isOffice ? `${staff.role} (${staff.sched})` : staff.role;
+      $("staffRoleBadge").className = isOffice ? "pill pill-indigo" : "pill pill-blue";
 
-      $("preservedDateBanner").innerHTML = ex
-        ? `<div class="alert alert-green" style="padding:9px 13px;"><span>${tr.origDateLbl}</span><strong class="tabular">${ex.dispDate || ex.loggedAt.slice(0,10)}</strong></div>`
-        : "";
+      const stSel = $("staffSelect");
+      stSel.innerHTML =
+        `<optgroup label="${esc(tr.grpOffice)}">` +
+        OFFICE_STAFF.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.sched)}</option>`).join("") +
+        `</optgroup>` +
+        `<optgroup label="${esc(tr.grpShift)}">` +
+        SHIFT_STAFF.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (JJBK: ${s.jjbk})</option>`).join("") +
+        `</optgroup>`;
+      stSel.value = state.staffId;
 
+      // Preserved original booking date banner
+      const existing = wk.entries.find((e) => e.staffId === state.staffId);
+      if (existing) {
+        $("preservedDateBanner").innerHTML =
+          `<div class="alert alert-green" style="padding:9px 13px;">` +
+          `<span>${esc(tr.origDateLbl)}</span>` +
+          `<span class="tabular" style="font-weight:800;">${esc(existing.dispDate)}</span>` +
+          `</div>`;
+      } else {
+        $("preservedDateBanner").innerHTML = "";
+      }
+
+      // SSPA Hours KPI Strip & Alerts
       const jjb = calcJJB(state.draftDays);
+      const alerts = [];
+
       if (isOffice) {
         $("sspaGrid").innerHTML = `
-          <div class="kpi-box"><div class="kpi-lbl">Schedule</div><div class="kpi-val tabular">${staff.sched}</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">Standard</div><div class="kpi-val tabular">45h Office</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">Saturday</div><div class="kpi-val tabular">HRM</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">Sunday</div><div class="kpi-val tabular">HKM</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">Schedule</div><div class="kpi-val">${esc(staff.sched)}</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">JJB</div><div class="kpi-val tabular">45h</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">Sat / Sun</div><div class="kpi-val">HRM / HKM</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">Scheme</div><div class="kpi-val" style="color:var(--green-text);">Office OK</div></div>
         `;
-        $("sspaAlerts").innerHTML = "";
       } else {
-        const total = staff.jjbk + jjb;
-        const bk = total - 42;
+        const bk = (staff.jjbk + jjb) - 42;
+        const hasKm1 = state.draftDays.indexOf("9-7");
+        const hasKm2 = state.draftDays.indexOf("9-8");
+        const statusTxt = jjb === 0 ? "Drafting" : (jjb < 42 ? "< 42h SSPA" : (jjb >= 49 ? "49h+ HRM" : "SSPA OK"));
+        const statusCol = jjb >= 42 && jjb < 49 ? "var(--green-text)" : (jjb >= 49 ? "var(--purple-text)" : "var(--amber-text)");
+
         $("sspaGrid").innerHTML = `
-          <div class="kpi-box"><div class="kpi-lbl">JJBK</div><div class="kpi-val tabular">${staff.jjbk >= 0 ? "+" + staff.jjbk : staff.jjbk}h</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">JJB</div><div class="kpi-val tabular">${jjb}h</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">Total</div><div class="kpi-val tabular">${total}h</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">BK (Total − 42)</div><div class="kpi-val tabular" style="color:${bk < 0 ? "var(--rose-text)" : "var(--green-text)"};">${bk >= 0 ? "+" + bk : bk}h</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">JJBK</div><div class="kpi-val tabular">${staff.jjbk}h</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">JJB (Week)</div><div class="kpi-val tabular">${jjb}h</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">BK (Carry)</div><div class="kpi-val tabular">${bk >= 0 ? "+" + bk : bk}h</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">SSPA Status</div><div class="kpi-val" style="color:${statusCol};">${esc(statusTxt)}</div></div>
         `;
 
-        let alertsHtml = "";
-        const firstKm1 = state.draftDays.indexOf("9-7");
-        const firstKm2 = state.draftDays.indexOf("9-8");
-        if (firstKm2 !== -1 && (firstKm1 === -1 || firstKm2 < firstKm1)) {
-          alertsHtml += `<div class="alert alert-rose"><span>⚠️ KM1 (9-7) must come before KM2 (9-8).</span></div>`;
-        }
-        for (let i = 0; i < 6; i++) {
-          if ((state.draftDays[i] === "9-7" || state.draftDays[i] === "9-8") && state.draftDays[i + 1] === "7-2") {
-            alertsHtml += `<div class="alert alert-rose"><span>⚠️ Zero-rest warning: ${tr.daysShort[i]} ${state.draftDays[i]} → ${tr.daysShort[i + 1]} 7-2 (AM).</span></div>`;
-          }
-        }
-        for (let i = 0; i < 5; i++) {
-          if (state.draftDays[i] === "7-2" && state.draftDays[i + 1] === "2-9" && (state.draftDays[i + 2] === "9-7" || state.draftDays[i + 2] === "9-8")) {
-            alertsHtml += `<div class="alert alert-rose"><span>⚠️ Direct triple-shift blocked (${tr.daysShort[i]}→${tr.daysShort[i + 2]}).</span></div>`;
-          }
-        }
-        if (jjb > 0 && jjb < 42 && firstKm1 !== -1) {
-          alertsHtml += `
-            <div class="alert alert-amber">
-              <span class="tabular">JJB: ${jjb}h (&lt; 42h SSPA) • BK: ${bk >= 0 ? "+" + bk : bk}h — Upgrade a 9-7 (KM1) to 9-8 (KM2, 11h)</span>
-              <button id="btnUpgradeKm2" type="button" class="btn btn-amber btn-sm" ${!editable ? "disabled" : ""}>Upgrade KM1 → KM2 (+1h)</button>
-            </div>
-          `;
+        // KM2 (+1h) upgrade prompt when below 42h and has a 9-7
+        if (jjb > 0 && jjb < 42 && hasKm1 >= 0) {
+          const lastKm1 = state.draftDays.lastIndexOf("9-7");
+          alerts.push(
+            `<div class="alert alert-amber">` +
+            `<span>⚡ JJB: <strong>${jjb}h</strong> (&lt; 42h SSPA) • BK: ${bk}h — Upgrade <strong>${esc(tr.daysShort[lastKm1])} 9-7 (KM1)</strong> to <strong>9-8 (KM2, 11h)</strong></span>` +
+            `<button id="btnUpgradeKm2" type="button" class="btn btn-amber btn-sm" ${editable ? "" : "disabled"}>⚡ Upgrade KM1 → KM2 (+1h)</button>` +
+            `</div>`
+          );
         } else if (jjb >= 49) {
-          alertsHtml += `<div class="alert alert-teal"><span>✓ HRM eligible (${jjb}h ≥ 49h — claim within current month)</span></div>`;
-        } else if (jjb >= 42) {
-          alertsHtml += `<div class="alert alert-green"><span>✓ SSPA Standard Met (${jjb}h / 42h)</span></div>`;
+          alerts.push(
+            `<div class="alert alert-purple">` +
+            `<span>🏅 <strong>${jjb}h</strong> (≥ 49h): Eligible to claim <strong>HRM</strong> within the current month (SSPA).</span>` +
+            `</div>`
+          );
         }
-        $("sspaAlerts").innerHTML = alertsHtml;
 
-        const upBtn = $("btnUpgradeKm2");
-        if (upBtn) {
-          upBtn.onclick = () => {
-            const idx = state.draftDays.lastIndexOf("9-7");
-            if (idx !== -1) {
-              state.draftDays[idx] = "9-8";
-              toast("Upgraded 9-7 (KM1) → 9-8 (KM2, +1h)");
-              render();
-            }
-          };
+        // KM1-before-KM2 order warning
+        if (hasKm2 >= 0 && (hasKm1 < 0 || hasKm2 < hasKm1)) {
+          alerts.push(
+            `<div class="alert alert-rose"><span>⚠️ KM1 (9-7) normally comes before KM2 (9-8) within the week.</span></div>`
+          );
+        }
+
+        // Fatigue checks: KM -> AM turnaround or AM -> PM -> KM direct triple shift
+        for (let d = 0; d < 6; d++) {
+          const cur = state.draftDays[d];
+          const nxt = state.draftDays[d + 1];
+          if ((cur === "9-7" || cur === "9-8") && nxt === "7-2") {
+            alerts.push(`<div class="alert alert-rose"><span>⚠️ Zero-rest warning: ${esc(tr.daysShort[d])} ${cur} → ${esc(tr.daysShort[d+1])} 7-2 (AM).</span></div>`);
+          }
+          if (d <= 4 && cur === "7-2" && nxt === "2-9" && (state.draftDays[d + 2] === "9-7" || state.draftDays[d + 2] === "9-8")) {
+            alerts.push(`<div class="alert alert-rose"><span>⚠️ Triple-shift direct warning: ${esc(tr.daysShort[d])} AM → ${esc(tr.daysShort[d+1])} PM → ${esc(tr.daysShort[d+2])} KM.</span></div>`);
+          }
         }
       }
+      $("sspaAlerts").innerHTML = alerts.join("");
+      if ($("btnUpgradeKm2")) {
+        $("btnUpgradeKm2").onclick = () => {
+          const idx = state.draftDays.lastIndexOf("9-7");
+          if (idx >= 0) {
+            state.draftDays[idx] = "9-8";
+            toast("Upgraded 9-7 (KM1) → 9-8 (KM2, +1h)");
+            renderRequestTab(curWeek(), evaluateWeek(curWeek()));
+          }
+        };
+      }
 
-      // STEP 1: Always-Visible 7-Day Strip
+      // Step 1: 7-Day Strip
       $("lblStep1").textContent = tr.step1;
       $("btnClearWeek").textContent = tr.clearWeek;
       $("btnClearWeek").disabled = !editable;
 
-      $("dayGrid").innerHTML = wk.dates.map((dt, d) => {
-        const code = state.draftDays[d] || "";
-        const ph = wk.phMap[d];
-        const dr = evalW.dayRules[d];
+      const dayTiles = [];
+      for (let d = 0; d < 7; d++) {
+        const dm = evalW.dayMeta[d];
+        const code = state.draftDays[d];
         const isFixed = isOffice && (d === 5 || d === 6);
-        const isActive = state.selectedDay === d;
+        const phName = wk.phMap[d];
 
-        let qCls = "pill-green";
-        let qTxt = `${dr.usedOffs}/${dr.idealQuota} Ideal`;
-        if (ph) {
-          qCls = "pill-blue";
-          qTxt = "HKA / Linen OT";
-        } else if (dr.usedOffs >= dr.flexQuota) {
-          qCls = "pill-rose";
-          qTxt = `${dr.usedOffs}/${dr.flexQuota} Waitlist`;
-        } else if (dr.usedOffs >= dr.idealQuota && dr.flexQuota > dr.idealQuota) {
-          qCls = "pill-amber";
-          qTxt = `${dr.usedOffs}/${dr.flexQuota} Flex`;
-        } else if (d >= 5) {
-          qCls = "pill-teal";
-          qTxt = `${dr.usedOffs}/${dr.flexQuota} Linen OT`;
+        let qPillCls = "pill-green";
+        let qTxt = `${dm.offBooked}/${dm.quota.idealOff} Ideal`;
+        if (dm.offBooked > dm.quota.flexOff) {
+          qPillCls = "pill-rose";
+          qTxt = `${dm.offBooked}/${dm.quota.flexOff} Waitlist`;
+        } else if (dm.offBooked > dm.quota.idealOff) {
+          qPillCls = "pill-amber";
+          qTxt = `${dm.offBooked}/${dm.quota.flexOff} Flex`;
         }
 
-        let boxCls = "day-code tabular";
-        if (isFixed) boxCls += " v-fixed";
-        else if (code === "8-5K") boxCls += " v-course";
-        else if (OFF_CODES.has(code)) boxCls += " v-off";
-        else if (code) boxCls += " v-shift";
+        let codeCls = "";
+        if (isFixed) codeCls = "v-fixed";
+        else if (code === "8-5K") codeCls = "v-course";
+        else if (OFF_CODES.has(code)) codeCls = "v-off";
+        else if (code) codeCls = "v-shift";
 
-        const disp = isFixed ? code : (code ? (isOffice && code === staff.sched ? code : `${code}®`) : "—");
-        return `
-          <button type="button" class="day-tile ${isActive ? "active" : ""} ${isFixed ? "is-fixed" : ""}" data-day="${d}">
-            <div style="font-weight:800; font-size:13.5px;">${tr.daysShort[d].toUpperCase()}</div>
-            <div class="tabular" style="font-size:12.5px; color:var(--text-secondary);">${dt}${ph ? ` <strong style="color:var(--rose-text);">HKA</strong>` : ""}</div>
-            <div class="${boxCls}">${disp}</div>
-            <span class="pill ${qCls}">${qTxt}</span>
+        const dispCode = code ? (isFixed || code === "HKA" ? code : code + "®") : "—";
+        dayTiles.push(`
+          <button type="button" class="day-tile ${state.selectedDay === d ? "active" : ""} ${isFixed ? "is-fixed" : ""}" data-pick-day="${d}">
+            <div style="font-size:13.5px; font-weight:800; color:var(--text-primary);">${esc(tr.daysShort[d])} <span class="tabular" style="font-weight:600; color:var(--text-muted);">${esc(wk.dates[d])}</span></div>
+            ${phName ? `<span class="pill pill-purple" style="font-size:10.5px; padding:1px 7px;">★ ${esc(phName)}</span>` : ""}
+            <div class="day-code ${codeCls} tabular">${esc(dispCode)}</div>
+            <span class="pill ${qPillCls} tabular" style="font-size:11px; padding:2px 8px;">${esc(qTxt)}</span>
           </button>
-        `;
-      }).join("");
-
-      $("dayGrid").querySelectorAll("[data-day]").forEach(btn => {
-        btn.onclick = () => { state.selectedDay = Number(btn.dataset.day); renderRequestTab(wk, evalW); };
-      });
-
-      // STEP 2: Grouped Shift / Leave Selector
-      const d = state.selectedDay;
-      const curCode = state.draftDays[d] || "";
-      const dr = evalW.dayRules[d];
-      const isFixedDay = isOffice && (d === 5 || d === 6);
-      const canEdit = editable && !isFixedDay;
-
-      const renderGrp = (items) => items.map(it => `
-        <button type="button" class="shift-btn ${curCode === it.code && it.code !== "" ? "selected" : ""} ${it.isClear ? "is-clear" : ""}" data-pick="${it.code}" ${!canEdit ? "disabled" : ""}>
-          <span class="tabular">${it.lbl}</span>
-          <span class="sb-sub">${it.sub}</span>
-        </button>
-      `).join("");
-
-      let groupsHtml = "";
-      if (isFixedDay) {
-        groupsHtml = `<div class="alert alert-blue">Office Porter: ${tr.daysFull[d]} is auto-locked as <strong>${curCode}</strong>.</div>`;
-      } else if (isOffice) {
-        groupsHtml = `
-          <div class="shift-grp-lbl">${state.lang === "bm" ? "Syif Pejabat & Cuti" : "Office Shift & Leave"}</div>
-          <div class="shift-btn-grid">
-            ${renderGrp([
-              { code: staff.sched, lbl: staff.sched, sub: "Office • 9h" },
-              { code: "CR", lbl: "CR", sub: "Leave • 7h" },
-              { code: "HKA", lbl: "HKA", sub: "PH • 7h" },
-              { code: "8-5K", lbl: "8-5K", sub: "Course • 7h" },
-              { code: "", lbl: "Clear Day", sub: "Remove", isClear: true }
-            ])}
-          </div>
-        `;
-      } else {
-        groupsHtml = `
-          <div class="shift-grp-lbl">${state.lang === "bm" ? "Syif Bekerja" : "Working Shifts"}</div>
-          <div class="shift-btn-grid">${renderGrp([
-            { code: "7-2", lbl: "7-2 (AM)", sub: "07:00–14:00 • 7h" },
-            { code: "2-9", lbl: "2-9 (PM)", sub: "14:00–21:00 • 7h" },
-            { code: "9-7", lbl: "9-7 (KM1)", sub: "21:00–07:00 • 10h" },
-            { code: "9-8", lbl: "9-8 (KM2)", sub: "21:00–08:00 • 11h" }
-          ])}</div>
-          <div class="shift-grp-lbl">${state.lang === "bm" ? "Rehat / Cuti / Kursus" : "Off / Leave / Course"}</div>
-          <div class="shift-btn-grid">${renderGrp([
-            { code: "CR", lbl: "CR (Leave)", sub: "Annual • 7h" },
-            { code: "HRM", lbl: "HRM (Rest)", sub: "Rest ≥49h • 0h" },
-            { code: "HKM", lbl: "HKM (Off)", sub: "Weekly Off • 0h" },
-            { code: "HKA", lbl: "HKA (PH)", sub: "Public Hol • 7h" },
-            { code: "8-5K", lbl: "8-5K (Course)", sub: "Course • 7h" },
-            { code: "", lbl: "Clear Day", sub: "Remove", isClear: true }
-          ])}</div>
-        `;
+        `);
       }
-
-      $("step2Panel").innerHTML = `
-        <div class="step2-hdr">
-          <div>
-            <span class="kicker">STEP 2</span>
-            <div style="font-size:15.5px; font-weight:800; margin-top:4px;">${tr.step2Prefix} <span style="color:var(--accent-text);">${tr.daysFull[d]} (${wk.dates[d]})</span></div>
-            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">Target: <strong>${dr.idealStr}</strong> • Quota: <strong>${dr.usedOffs}/${dr.flexQuota}</strong>${wk.phMap[d] ? ` • <strong style="color:var(--rose-text);">${wk.phMap[d]}</strong>` : ""}</div>
-          </div>
-          <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--text-secondary);">
-            <input id="chkAutoNext" type="checkbox" ${state.autoNextDay ? "checked" : ""} style="width:18px; height:18px; accent-color:#1d4ed8;" />
-            <span>${tr.autoNext}</span>
-          </label>
-        </div>
-        ${groupsHtml}
-      `;
-
-      $("chkAutoNext").onchange = (e) => { state.autoNextDay = e.target.checked; };
-      $("step2Panel").querySelectorAll("[data-pick]").forEach(btn => {
+      $("dayGrid").innerHTML = dayTiles.join("");
+      document.querySelectorAll("[data-pick-day]").forEach((btn) => {
         btn.onclick = () => {
-          state.draftDays[d] = btn.dataset.pick;
-          if (state.autoNextDay && d < 6) {
-            let nextD = d + 1;
-            if (isOffice && nextD >= 5) nextD = d;
-            state.selectedDay = nextD;
-          }
-          renderRequestTab(wk, evalW);
+          state.selectedDay = parseInt(btn.dataset.pickDay, 10);
+          renderRequestTab(curWeek(), evaluateWeek(curWeek()));
         };
       });
 
+      // Step 2: Always-visible Shift / Leave Picker
+      const sd = state.selectedDay;
+      const sdMeta = evalW.dayMeta[sd];
+      const sdFixed = isOffice && (sd === 5 || sd === 6);
+      const curVal = state.draftDays[sd];
+
+      const shiftGroups = isOffice ? [
+        {
+          lbl: state.lang === "bm" ? "Tugasan Pejabat" : "Office Duty",
+          items: [
+            { code: staff.sched, sub: "Standard (9h)" },
+            { code: "8-5K", sub: state.lang === "bm" ? "Kursus (Prioriti)" : "Course (Priority)" }
+          ]
+        },
+        {
+          lbl: state.lang === "bm" ? "Cuti / Pelepasan" : "Leave / Public Holiday",
+          items: [
+            { code: "CR", sub: "Cuti Rehat" },
+            { code: "CS", sub: "Cuti Sakit (MC)" },
+            { code: "CK", sub: "Cuti Kecemasan" },
+            { code: "HKA", sub: "Hari Kelepasan Am" }
+          ]
+        }
+      ] : [
+        {
+          lbl: state.lang === "bm" ? "Syif Kerja (SSPA)" : "Work Shifts (SSPA)",
+          items: [
+            { code: "7-2", sub: "AM • 7h" },
+            { code: "2-9", sub: "PM • 7h" },
+            { code: "9-7", sub: "KM1 • 10h" },
+            { code: "9-8", sub: "KM2 • 11h" }
+          ]
+        },
+        {
+          lbl: state.lang === "bm" ? "Cuti / Rehat / Kursus" : "Off Days / Leave / Course",
+          items: [
+            { code: "HKM",  sub: "Rest Day • 0h" },
+            { code: "HRM",  sub: "49h+ Claim • 0h" },
+            { code: "CR",   sub: "Cuti Rehat • 7h" },
+            { code: "HKA",  sub: "Public Hol • 7h" },
+            { code: "CS",   sub: "Cuti Sakit • 7h" },
+            { code: "CK",   sub: "Emergency • 7h" },
+            { code: "8-5K", sub: "Course • Priority" }
+          ]
+        }
+      ];
+
+      let step2Html = `
+        <div class="step2-hdr">
+          <div>
+            <span class="kicker">STEP 2</span>
+            <div style="font-size:15.5px; font-weight:800; margin-top:4px;">
+              ${esc(tr.step2Prefix)} <span style="color:var(--accent-text);">${esc(tr.daysFull[sd])} (${esc(wk.dates[sd])})</span>
+            </div>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:700; color:var(--text-secondary); cursor:pointer;">
+            <input id="chkAutoNext" type="checkbox" ${state.autoNextDay ? "checked" : ""} style="width:18px; height:18px; accent-color:#1d4ed8;" />
+            <span>${esc(tr.autoNext)}</span>
+          </label>
+        </div>
+      `;
+
+      if (sdFixed) {
+        step2Html += `<div class="alert alert-blue"><span>Office Porters have fixed weekend off-days (Sat: <strong>HRM</strong>, Sun: <strong>HKM</strong>). Select Monday–Friday above to request leave or courses.</span></div>`;
+      } else {
+        shiftGroups.forEach((g) => {
+          step2Html += `<div class="shift-grp-lbl">${esc(g.lbl)}</div><div class="shift-btn-grid">`;
+          g.items.forEach((it) => {
+            const isSel = curVal === it.code;
+            step2Html += `
+              <button type="button" class="shift-btn ${isSel ? "selected" : ""}" data-set-code="${esc(it.code)}" ${editable ? "" : "disabled"}>
+                <span class="tabular">${esc(it.code)}</span>
+                <span class="sb-sub">${esc(it.sub)}</span>
+              </button>
+            `;
+          });
+          step2Html += `</div>`;
+        });
+        step2Html += `
+          <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="pill ${sdMeta.quota.linenOt ? "pill-teal" : "pill-slate"}">
+              ${sdMeta.quota.linenOt ? "Sat/Sun/PH • Linen OT Eligible" : `Target: ${sdMeta.quota.am} AM / ${sdMeta.quota.pm} PM (Flex ${sdMeta.quota.pmFlex}) / ${sdMeta.quota.km} KM`}
+            </span>
+            <button type="button" class="btn btn-soft btn-sm is-clear" data-set-code="" ${editable ? "" : "disabled"}>✕ Clear ${esc(tr.daysShort[sd])}</button>
+          </div>
+        `;
+      }
+
+      $("step2Panel").innerHTML = step2Html;
+      if ($("chkAutoNext")) {
+        $("chkAutoNext").onchange = (e) => { state.autoNextDay = !!e.target.checked; };
+      }
+      document.querySelectorAll("[data-set-code]").forEach((btn) => {
+        btn.onclick = () => {
+          if (!canEditWeek(curWeek())) return;
+          state.draftDays[state.selectedDay] = btn.dataset.setCode;
+          if (state.autoNextDay) {
+            const maxDay = isOffice ? 4 : 6;
+            if (state.selectedDay < maxDay) state.selectedDay++;
+          }
+          renderRequestTab(curWeek(), evaluateWeek(curWeek()));
+        };
+      });
+
+      // Remarks, pending & submit button
       $("lblRemarks").textContent = tr.lblRemarks;
       $("remarksInput").placeholder = tr.remarksPh;
       $("remarksInput").value = state.draftRemarks;
       $("remarksInput").disabled = !editable;
+      $("lblPendingReview").textContent = tr.lblPending;
       $("chkPendingReview").checked = state.draftPending;
       $("chkPendingReview").disabled = !editable;
-      $("lblPendingReview").textContent = tr.lblPending;
-      $("btnSubmitReq").textContent = ex ? tr.btnUpdate : tr.btnSubmit;
-      $("btnSubmitReq").disabled = !editable;
+
+      const btnSub = $("btnSubmitReq");
+      btnSub.textContent = existing ? tr.btnUpdate : tr.btnSubmit;
+      btnSub.disabled = !editable;
     }
 
-    function buildWhatsAppReminderText(wk) {
-      const submittedIds = new Set(
-        wk.entries
-          .filter(e => Array.isArray(e.days) && e.days.some(c => String(c || "").trim() !== ""))
-          .map(e => e.staffId)
-      );
-      const missingAll = [...OFFICE_STAFF, ...SHIFT_STAFF].filter(s => !submittedIds.has(s.id));
-
-      const lines = [
-        "*UNIT PORTER HQE II — BUKU REQUEST 2027*",
-        `📅 Minggu / Week: *${wk.label}*`,
-        `⏰ Tutup / Cutoff: *Khamis (${wk.cutoffDateDisp}) 11:59 PM*`,
-        ""
-      ];
-      if (missingAll.length === 0) {
-        lines.push("✅ Semua 12 staf telah menghantar permohonan untuk minggu ini. Terima kasih!");
-      } else {
-        lines.push(`📋 *Belum isi / Not yet submitted (${missingAll.length}/12):*`);
-        missingAll.forEach((s, i) => lines.push(`${i + 1}. ${s.short}`));
-      }
-      lines.push("");
-      lines.push("📖 Sila isi melalui aplikasi & tulis juga dalam Buku Request fizikal (Ext: 1240).");
-      return { text: lines.join("\n"), missingCount: missingAll.length };
-    }
-
-    function renderBookTab(wk, evalW) {
+    function renderLiveBookTab(wk, evalW) {
       const tr = L();
-      const isPic = state.role === "pic";
-      const canBookCheck = state.role === "helper" || isPic;
-
-      $("bookHeading").textContent = tr.bookHeading;
+      $("bookHeading").textContent = `${tr.bookHeading} — ${wk.label}`;
       $("lblFilterStatus").textContent = tr.filterLbl;
       $("lblSortOrder").textContent = tr.sortLbl;
 
-      const waBtnHtml = canBookCheck
-        ? `<button id="btnCopyWaRem" type="button" class="btn btn-soft btn-sm">${tr.waRemBtn}</button>`
-        : "";
+      // Toolbar (Approve All Pending for PIC)
+      const tbBtns = [];
+      if (state.role === "pic" && evalW.totalPendingOrWl > 0) {
+        tbBtns.push(`<button id="btnApproveAll" type="button" class="btn btn-green btn-sm">✓ Approve All Pending (${evalW.totalPendingOrWl})</button>`);
+      }
+      $("bookToolbar").innerHTML = tbBtns.join("");
 
-      $("bookToolbar").innerHTML = isPic
-        ? `${waBtnHtml}<button id="btnApproveAllPend" type="button" class="btn btn-green btn-sm" ${evalW.alertCount === 0 ? "disabled" : ""}>✓ Approve All ${tr.pendingLbl} (${evalW.alertCount})</button>`
-        : `${waBtnHtml}<button id="btnPicUnlockBook" type="button" class="btn btn-soft btn-sm">PIC Approval Mode</button>`;
-
-      if ($("btnCopyWaRem")) {
-        $("btnCopyWaRem").onclick = () => {
-          const wa = buildWhatsAppReminderText(wk);
-          if (copyTextSafe(wa.text)) toast(`${tr.waCopied} (${wa.missingCount}/12)`);
-        };
+      if ($("btnApproveAll")) {
+        $("btnApproveAll").onclick = () => handleApproveAllPending();
       }
 
-      if (isPic) {
-        $("btnApproveAllPend").onclick = async () => {
-          wk.entries.forEach(e => {
-            e.days.forEach((c, d) => {
-              if (!c) return;
-              const k = `${e.staffId}|${d}`;
-              const st = evalW.cellStatus[k];
-              if (e.pending || (st && (st.status === "PENDING" || st.status === "WAITLIST"))) {
-                wk.overrides[k] = "APPROVED";
-              }
-            });
-            e.pending = false;
-          });
-          render();
-          if (isLiveApiConfigured()) {
-            await pushLiveAction({ action: "approveAllPending", weekLabel: wk.label, pin: state.authPin }, "Approved all pending & synced");
-          } else {
-            toast("Approved all pending requests");
-          }
-        };
-      } else {
-        $("btnPicUnlockBook").onclick = () => { state.secTarget = "pic"; openSecModal(); };
-      }
-
-      // Unified Pending pill (Waitlist + Pending combined)
+      // Filter pills (Unified Pending includes both Pending & Waitlist!)
       const filters = [
-        ["ALL", "All"],
-        ["CONFIRMED", "Confirmed"],
-        ["PENDING", `${tr.pendingLbl} (${evalW.alertCount})`],
-        ["APPROVED", tr.approvedLbl],
-        ["NOTINBOOK", "Not in Book"]
+        { k: "ALL",         lbl: state.lang === "bm" ? "Semua" : "All" },
+        { k: "CONFIRMED",   lbl: tr.confirmedLbl },
+        { k: "FLEX",        lbl: tr.flexLbl },
+        { k: "PENDING",     lbl: `${tr.pendingLbl}${evalW.totalPendingOrWl ? ` (${evalW.totalPendingOrWl})` : ""}` },
+        { k: "NOT_IN_BOOK", lbl: state.lang === "bm" ? "Belum Dalam Buku" : "Not in Book" }
       ];
-      $("bookFilterBar").innerHTML = filters.map(([k, lbl]) =>
-        `<button type="button" class="filter-pill ${state.bookFilter === k ? "active" : ""}" data-bf="${k}">${lbl}</button>`
+      $("bookFilterBar").innerHTML = filters.map((f) =>
+        `<button type="button" class="filter-pill ${state.bookFilter === f.k ? "active" : ""}" data-bf="${f.k}">${esc(f.lbl)}</button>`
       ).join("");
-      $("bookFilterBar").querySelectorAll("[data-bf]").forEach(b => {
-        b.onclick = () => { state.bookFilter = b.dataset.bf; renderBookTab(wk, evalW); };
+      document.querySelectorAll("[data-bf]").forEach((b) => {
+        b.onclick = () => { state.bookFilter = b.dataset.bf; renderLiveBookTab(curWeek(), evaluateWeek(curWeek())); };
       });
 
+      // Interactive Sort Pills (tap active pill to flip asc/desc)
       const sorts = [
-        ["DATE", "Date"], ["NAME", "Name"], ["STATUS", "Status"], ["ROLE", "Role"]
+        { k: "roster",  lbl: state.lang === "bm" ? "Susunan Jadual" : "Roster Order" },
+        { k: "date",    lbl: state.lang === "bm" ? "Tarikh Tempah" : "Booking Date" },
+        { k: "name",    lbl: state.lang === "bm" ? "Nama Staf" : "Staff Name" },
+        { k: "pending", lbl: state.lang === "bm" ? "Menunggu Dahulu" : "Pending First" }
       ];
-      $("bookSortBar").innerHTML = sorts.map(([k, lbl]) => {
-        const active = state.bookSort === k;
-        const arr = active ? (state.bookSortDir === 1 ? " ↑" : " ↓") : "";
-        return `<button type="button" class="filter-pill ${active ? "active" : ""}" data-bs="${k}">${lbl}${arr}</button>`;
-      }).join("");
-      $("bookSortBar").querySelectorAll("[data-bs]").forEach(b => {
+      const arrow = state.bookSortDir === "asc" ? " ↑" : " ↓";
+      $("bookSortBar").innerHTML = sorts.map((s) =>
+        `<button type="button" class="filter-pill ${state.bookSortKey === s.k ? "active" : ""}" data-bs="${s.k}">${esc(s.lbl)}${state.bookSortKey === s.k ? arrow : ""}</button>`
+      ).join("");
+      document.querySelectorAll("[data-bs]").forEach((b) => {
         b.onclick = () => {
-          if (state.bookSort === b.dataset.bs) state.bookSortDir *= -1;
-          else { state.bookSort = b.dataset.bs; state.bookSortDir = 1; }
-          renderBookTab(wk, evalW);
+          const k = b.dataset.bs;
+          if (state.bookSortKey === k) state.bookSortDir = state.bookSortDir === "asc" ? "desc" : "asc";
+          else { state.bookSortKey = k; state.bookSortDir = "asc"; }
+          renderLiveBookTab(curWeek(), evaluateWeek(curWeek()));
         };
       });
 
-      let rows = wk.entries.filter(e => !!STAFF_MAP[e.staffId]).map(e => {
-        const staff = STAFF_MAP[e.staffId];
-        const statuses = e.days.map((c, d) => c ? (evalW.cellStatus[`${e.staffId}|${d}`]?.status || "CONFIRMED") : null).filter(Boolean);
-        const topStatus = (statuses.includes("PENDING") || statuses.includes("WAITLIST"))
-          ? "PENDING"
-          : (statuses.includes("APPROVED") ? "APPROVED" : (statuses.includes("FLEX") ? "FLEX" : "CONFIRMED"));
-        return { e, staff, statuses, topStatus };
-      });
-
-      if (state.bookFilter === "CONFIRMED") rows = rows.filter(r => r.statuses.includes("CONFIRMED") || r.statuses.includes("FLEX") || r.statuses.includes("HKA"));
-      else if (state.bookFilter === "PENDING") rows = rows.filter(r => r.statuses.includes("PENDING") || r.statuses.includes("WAITLIST"));
-      else if (state.bookFilter === "APPROVED") rows = rows.filter(r => r.statuses.includes("APPROVED"));
-      else if (state.bookFilter === "NOTINBOOK") rows = rows.filter(r => !r.e.inBook);
-
-      const dir = state.bookSortDir;
-      rows.sort((a, b) => {
-        if (state.bookSort === "DATE") return a.e.loggedAt.localeCompare(b.e.loggedAt) * dir;
-        if (state.bookSort === "NAME") return a.staff.name.localeCompare(b.staff.name) * dir;
-        if (state.bookSort === "STATUS") return a.topStatus.localeCompare(b.topStatus) * dir;
-        return (a.staff.order - b.staff.order) * dir;
-      });
-
+      // Table Header
       $("bookHead").innerHTML = `<tr>
-        <th class="left">Booking Date</th>
-        <th class="left">Staff Name</th>
-        ${wk.dates.map((dt, d) => `<th>${tr.daysShort[d]}<br><span class="tabular" style="font-weight:600;">${dt}</span></th>`).join("")}
-        <th class="left">Remarks</th>
-        <th>In Book ✓</th>
+        <th class="left">Staff</th>
+        <th>Booked</th>
+        ${tr.daysShort.map((d, i) => `<th>${esc(d)}<br><span class="tabular" style="font-weight:600; color:var(--text-muted);">${esc(wk.dates[i])}</span></th>`).join("")}
+        <th>Remarks</th>
+        <th>Book ✓</th>
         <th>Edit</th>
       </tr>`;
 
-      if (!rows.length) {
-        $("bookBody").innerHTML = `<tr><td colspan="12" style="padding:24px; color:var(--text-muted); font-weight:700;">No matching requests for this week.</td></tr>`;
+      // Filter & sort rows
+      const rowHasStatus = (ent, matcher) => {
+        for (let d = 0; d < 7; d++) {
+          const st = evalW.cellStatus[`${ent.staffId}_${d}`];
+          if (st && matcher(st.status)) return true;
+        }
+        return false;
+      };
+
+      let list = wk.entries.slice().filter((ent) => {
+        if (state.bookFilter === "CONFIRMED") return rowHasStatus(ent, (s) => s === "confirmed" || s === "approved");
+        if (state.bookFilter === "FLEX") return rowHasStatus(ent, (s) => s === "flex");
+        if (state.bookFilter === "PENDING") return rowHasStatus(ent, (s) => s === "pending" || s === "waitlist");
+        if (state.bookFilter === "NOT_IN_BOOK") return !ent.inBook;
+        return true;
+      });
+
+      const dir = state.bookSortDir === "asc" ? 1 : -1;
+      list.sort((a, b) => {
+        const ma = STAFF_MAP[a.staffId] || { order: 99, name: a.staffId };
+        const mb = STAFF_MAP[b.staffId] || { order: 99, name: b.staffId };
+        if (state.bookSortKey === "date") return String(a.loggedAt).localeCompare(String(b.loggedAt)) * dir;
+        if (state.bookSortKey === "name") return ma.name.localeCompare(mb.name) * dir;
+        if (state.bookSortKey === "pending") {
+          const pa = rowHasStatus(a, (s) => s === "pending" || s === "waitlist") ? 0 : 1;
+          const pb = rowHasStatus(b, (s) => s === "pending" || s === "waitlist") ? 0 : 1;
+          if (pa !== pb) return (pa - pb) * dir;
+          return (ma.order - mb.order) * dir;
+        }
+        return (ma.order - mb.order) * dir;
+      });
+
+      if (!list.length) {
+        $("bookBody").innerHTML = `<tr><td colspan="12" style="padding:26px; color:var(--text-muted); font-weight:700;">No entries match this filter for ${esc(wk.label)}.</td></tr>`;
         return;
       }
 
-      $("bookBody").innerHTML = rows.map(({ e, staff }) => {
-        const dayCells = e.days.map((code, d) => {
-          if (!code) return `<td style="color:var(--text-muted);">—</td>`;
-          const k = `${e.staffId}|${d}`;
-          const st = evalW.cellStatus[k] || { status: "CONFIRMED", label: "Confirmed" };
-          let pCls = "pill-green";
-          if (st.status === "FLEX") pCls = "pill-amber";
-          else if (st.status === "WAITLIST") pCls = "pill-rose";
-          else if (st.status === "PENDING") pCls = "pill-purple";
-          else if (st.status === "APPROVED") pCls = "pill-indigo";
-          else if (st.status === "HKA") pCls = "pill-blue";
-          else if (st.status === "DECLINED") pCls = "pill-slate";
+      const canTickBook = state.role === "helper" || state.role === "pic";
+      const isPic = state.role === "pic";
 
-          const isAwait = st.status === "WAITLIST" || st.status === "PENDING";
-          const canAct = isPic && (isAwait || st.status === "DECLINED");
-          const quickBtns = (isPic && isAwait) ? `
-            <div style="display:flex; gap:4px; margin-top:3px;">
-              <button type="button" class="btn btn-green" data-qappr="${k}" title="Approve" style="min-height:28px; padding:2px 8px; font-size:12px;">✓</button>
-              <button type="button" class="btn btn-rose" data-qdecl="${k}" title="Decline" style="min-height:28px; padding:2px 8px; font-size:12px;">✕</button>
-            </div>
-          ` : "";
+      $("bookBody").innerHTML = list.map((ent) => {
+        const meta = STAFF_MAP[ent.staffId] || { short: ent.staffId, type: "shift" };
+        const dayCells = [];
 
-          return `<td>
-            <div style="display:inline-flex; flex-direction:column; align-items:center;">
-              <button type="button" class="chip-trigger ${canAct ? "clickable" : ""}" data-appr="${canAct ? k : ""}">
-                <span class="pill ${pCls} tabular">${code}®</span>
-                <span style="font-size:11.5px; font-weight:600; color:var(--text-muted);">${st.label}</span>
+        for (let d = 0; d < 7; d++) {
+          const code = ent.days[d];
+          const st = evalW.cellStatus[`${ent.staffId}_${d}`];
+          if (!code || !st) {
+            dayCells.push(`<td style="color:var(--text-muted);">—</td>`);
+            continue;
+          }
+          let pillCls = "pill-green";
+          let subLbl = "";
+          if (st.status === "approved") { pillCls = "pill-teal"; subLbl = tr.approvedLbl; }
+          else if (st.status === "flex") { pillCls = "pill-amber"; subLbl = tr.flexLbl; }
+          else if (st.status === "waitlist") { pillCls = "pill-orange"; subLbl = `WL #${st.wlNum}`; }
+          else if (st.status === "pending") { pillCls = "pill-purple"; subLbl = tr.pendingLbl; }
+          else if (st.status === "declined") { pillCls = "pill-rose"; subLbl = tr.declinedLbl; }
+
+          const clickable = isPic;
+          dayCells.push(`
+            <td>
+              <button type="button" class="chip-trigger ${clickable ? "clickable" : ""}" ${clickable ? `data-review-staff="${esc(ent.staffId)}" data-review-day="${d}"` : ""}>
+                <span class="pill ${pillCls} tabular" style="padding:2px 8px; font-size:12px;">${esc(code)}</span>
+                ${subLbl ? `<span style="font-size:10.5px; font-weight:800; color:var(--text-muted);">${esc(subLbl)}</span>` : ""}
               </button>
-              ${quickBtns}
-            </div>
-          </td>`;
-        }).join("");
+            </td>
+          `);
+        }
 
-        return `<tr>
-          <td class="left tabular" style="color:var(--text-secondary);">${e.dispDate || e.loggedAt.slice(0,10)}</td>
-          <td class="left">
-            <strong>${staff.short}</strong>
-            <div style="margin-top:3px;"><span class="pill ${staff.type === "office" ? "pill-blue" : "pill-slate"}">${staff.type === "office" ? "Office" : "Shift"}</span></div>
-          </td>
-          ${dayCells}
-          <td class="left" style="color:var(--text-secondary);">${e.remarks || "—"}</td>
-          <td>
-            <label style="display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:${canBookCheck ? "pointer" : "default"}; font-weight:700;">
-              <input type="checkbox" data-bk="${e.staffId}" ${e.inBook ? "checked" : ""} ${!canBookCheck ? "disabled" : ""} style="width:20px; height:20px; accent-color:#15803d;" />
-              <span>${e.inBook ? "✓" : ""}</span>
-            </label>
-          </td>
-          <td><button type="button" class="btn btn-soft btn-sm" data-edit="${e.staffId}">Edit</button></td>
-        </tr>`;
+        return `
+          <tr>
+            <td class="left">
+              <div style="font-weight:800; color:var(--text-primary);">${esc(meta.short)}</div>
+              <span class="pill ${meta.type === "office" ? "pill-indigo" : "pill-blue"}" style="font-size:10px; padding:1px 6px;">${meta.type === "office" ? "Office" : "Shift"}</span>
+            </td>
+            <td class="tabular" style="font-size:12px; color:var(--text-muted); white-space:nowrap;">${esc(ent.dispDate)}</td>
+            ${dayCells.join("")}
+            <td style="font-size:12px; color:var(--text-secondary); max-width:130px;">${esc(ent.remarks || "—")}</td>
+            <td>
+              <button type="button" class="btn btn-sm ${ent.inBook ? "btn-green" : "btn-soft"}" data-inbook-staff="${esc(ent.staffId)}" ${canTickBook ? "" : "disabled"} style="min-height:36px; padding:4px 9px; font-size:12px;">
+                ${ent.inBook ? "✓ Book" : "○"}
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn btn-soft btn-sm" data-edit-staff="${esc(ent.staffId)}" style="min-height:36px; padding:4px 10px; font-size:12px;">Edit</button>
+            </td>
+          </tr>
+        `;
       }).join("");
 
-      $("bookBody").querySelectorAll("[data-bk]").forEach(cb => {
-        cb.onchange = async () => {
-          const en = wk.entries.find(x => x.staffId === cb.dataset.bk);
-          if (en) {
-            en.inBook = cb.checked;
-            renderBookTab(wk, evalW);
-            if (isLiveApiConfigured()) {
-              await pushLiveAction({ action: "toggleInBook", weekLabel: wk.label, staffId: en.staffId, inBook: en.inBook, pin: state.authPin });
-            }
-          }
-        };
+      document.querySelectorAll("[data-inbook-staff]").forEach((btn) => {
+        btn.onclick = () => handleToggleInBook(btn.dataset.inbookStaff);
       });
-      $("bookBody").querySelectorAll("[data-edit]").forEach(b => {
-        b.onclick = () => {
-          state.staffId = b.dataset.edit;
-          loadStaffDraft();
+      document.querySelectorAll("[data-edit-staff]").forEach((btn) => {
+        btn.onclick = () => {
+          state.staffId = btn.dataset.editStaff;
           state.tab = "request";
+          loadStaffDraft();
           render();
         };
       });
-      $("bookBody").querySelectorAll("[data-appr]").forEach(b => {
-        if (!b.dataset.appr) return;
-        b.onclick = () => openApprModal(b.dataset.appr, wk, evalW);
-      });
-      $("bookBody").querySelectorAll("[data-qappr]").forEach(b => {
-        b.onclick = async () => {
-          const k = b.dataset.qappr;
-          const [sid, dStr] = k.split("|");
-          const en = wk.entries.find(x => x.staffId === sid);
-          wk.overrides[k] = "APPROVED";
-          if (en) en.pending = false;
-          render();
-          if (isLiveApiConfigured()) {
-            await pushLiveAction({ action: "setOverride", weekLabel: wk.label, staffId: sid, dayIdx: Number(dStr), decision: "APPROVED", pin: state.authPin }, `${tr.approvedLbl} (${STAFF_MAP[sid].short})`);
-          } else {
-            toast(`${tr.approvedLbl} (${STAFF_MAP[sid].short})`);
-          }
-        };
-      });
-      $("bookBody").querySelectorAll("[data-qdecl]").forEach(b => {
-        b.onclick = async () => {
-          const k = b.dataset.qdecl;
-          const [sid, dStr] = k.split("|");
-          const en = wk.entries.find(x => x.staffId === sid);
-          wk.overrides[k] = "DECLINED";
-          if (en) en.pending = false;
-          render();
-          if (isLiveApiConfigured()) {
-            await pushLiveAction({ action: "setOverride", weekLabel: wk.label, staffId: sid, dayIdx: Number(dStr), decision: "DECLINED", pin: state.authPin }, `Declined (${STAFF_MAP[sid].short})`);
-          } else {
-            toast(`Declined (${STAFF_MAP[sid].short})`);
-          }
-        };
+      document.querySelectorAll("[data-review-staff]").forEach((btn) => {
+        btn.onclick = () => openApprovalModal(btn.dataset.reviewStaff, parseInt(btn.dataset.reviewDay, 10));
       });
     }
 
     function renderRosterTab(wk, evalW) {
       const tr = L();
       $("rosterHeading").textContent = `${tr.rosterHeading} — ${wk.label}`;
-
       $("rosterPicActions").innerHTML = state.role === "pic"
-        ? `<button id="btnSyncRoster" type="button" class="btn btn-primary btn-sm">${tr.syncBtnLbl}</button>`
+        ? `<button id="btnManualSyncRoster" type="button" class="btn btn-primary btn-sm">📥 ${esc(tr.syncBtnLbl)}</button>`
         : "";
-      if ($("btnSyncRoster")) {
-        $("btnSyncRoster").onclick = async () => {
-          if (isLiveApiConfigured()) {
-            const res = await pushLiveAction({ action: "syncWeekToRoster", weekLabel: wk.label, pin: state.authPin });
-            if (res && res.ok) toast(res.message || `Synced confirmed requests to ${wk.label}`);
-          } else {
-            toast(`Synced confirmed & approved requests to ${wk.label}`);
-          }
-        };
-      }
-
-      const grid = {};
-      for (const s of ALL_STAFF) {
-        grid[s.id] = ["", "", "", "", "", "", ""];
-        if (s.type === "office") {
-          for (let d = 0; d < 7; d++) {
-            if (d === 5) grid[s.id][d] = "HRM";
-            else if (d === 6) grid[s.id][d] = "HKM";
-            else if (wk.phMap[d]) grid[s.id][d] = "HKA";
-            else grid[s.id][d] = s.sched;
-          }
-        }
-      }
-      for (const e of wk.entries) {
-        if (!grid[e.staffId]) continue;
-        for (let d = 0; d < 7; d++) {
-          const c = e.days[d];
-          if (!c) continue;
-          const st = evalW.cellStatus[`${e.staffId}|${d}`];
-          if (st && (st.status === "CONFIRMED" || st.status === "FLEX" || st.status === "HKA" || st.status === "APPROVED")) {
-            grid[e.staffId][d] = c;
-          }
-        }
+      if ($("btnManualSyncRoster")) {
+        $("btnManualSyncRoster").onclick = () => handleManualSyncRoster();
       }
 
       $("rosterHead").innerHTML = `<tr>
-        <th class="left">Porter (1–12)</th>
-        ${wk.dates.map((dt, d) => `<th>${tr.daysShort[d]}<br><span class="tabular" style="font-weight:600;">${dt}</span></th>`).join("")}
-        <th>JJBK</th><th>JJB</th><th>BK</th>
+        <th class="left">Staff</th>
+        ${tr.daysShort.map((d, i) => `<th>${esc(d)}<br><span class="tabular" style="font-weight:600; color:var(--text-muted);">${esc(wk.dates[i])}</span></th>`).join("")}
+        <th>JJBK</th>
+        <th>JJB</th>
+        <th>BK</th>
       </tr>`;
 
-      let bodyHtml = `<tr class="sec-row"><td colspan="11">Office / Counter Porters (1–4) • 45h/wk</td></tr>`;
-      for (const s of OFFICE_STAFF) {
-        const days = grid[s.id];
-        bodyHtml += `<tr>
-          <td class="left"><strong>${s.short}</strong> <span style="color:var(--text-muted);">(${s.sched})</span></td>
-          ${days.map((c, d) => {
-            const isReq = wk.entries.some(e => e.staffId === s.id && e.days[d] === c && c !== s.sched && d < 5);
-            return `<td><span class="pill ${OFF_CODES.has(c) ? "pill-green" : "pill-blue"} tabular">${c}${isReq ? "®" : ""}</span></td>`;
-          }).join("")}
-          <td class="tabular">—</td><td class="tabular"><strong>45</strong></td><td class="tabular">—</td>
-        </tr>`;
-      }
+      const amCnt = [0,0,0,0,0,0,0];
+      const pmCnt = [0,0,0,0,0,0,0];
+      const kmCnt = [0,0,0,0,0,0,0];
+      const offCnt = [0,0,0,0,0,0,0];
 
-      bodyHtml += `<tr class="sec-row"><td colspan="11">Shift Porters (5–12) • 42h SSPA Standard</td></tr>`;
-      for (const s of SHIFT_STAFF) {
-        const days = grid[s.id];
-        const jjb = calcJJB(days);
-        const bk = (s.jjbk + jjb) - 42;
-        bodyHtml += `<tr>
-          <td class="left"><strong>${s.short}</strong></td>
-          ${days.map((c, d) => {
-            if (!c) return `<td style="color:var(--text-muted);">—</td>`;
-            const isReq = wk.entries.some(e => e.staffId === s.id && e.days[d] === c);
-            return `<td><span class="pill ${OFF_CODES.has(c) ? "pill-green" : "pill-blue"} tabular">${c}${isReq ? "®" : ""}</span></td>`;
-          }).join("")}
-          <td class="tabular">${s.jjbk >= 0 ? "+" + s.jjbk : s.jjbk}</td>
-          <td class="tabular"><strong>${jjb}</strong></td>
-          <td class="tabular" style="font-weight:800; color:${bk < 0 ? "var(--rose-text)" : "var(--green-text)"};">${bk >= 0 ? "+" + bk : bk}</td>
-        </tr>`;
-      }
-      $("rosterBody").innerHTML = bodyHtml;
+      const buildRows = (arr, isOffice) => arr.map((st) => {
+        const ent = wk.entries.find((e) => e.staffId === st.id);
+        const cells = [];
+        const syncedDays = [];
 
-      const amArr = [], pmArr = [], kmArr = [], offArr = [], offcArr = [], tlArr = [];
-      for (let d = 0; d < 7; d++) {
-        const am = SHIFT_STAFF.filter(s => grid[s.id][d] === "7-2").length;
-        const pm = SHIFT_STAFF.filter(s => grid[s.id][d] === "2-9").length;
-        const km = SHIFT_STAFF.filter(s => grid[s.id][d] === "9-7" || grid[s.id][d] === "9-8").length;
-        const off = SHIFT_STAFF.filter(s => OFF_CODES.has(grid[s.id][d])).length;
-        const dr = evalW.dayRules[d];
-        amArr.push(am); pmArr.push(pm); kmArr.push(km); offArr.push(off); offcArr.push(dr.officeActive);
+        for (let d = 0; d < 7; d++) {
+          let val = "";
+          if (isOffice) {
+            if (d === 5) val = "HRM";
+            else if (d === 6) val = "HKM";
+            else val = wk.phMap[d] ? "HKA" : st.sched;
+          }
+          if (ent && ent.days[d]) {
+            const cSt = evalW.cellStatus[`${st.id}_${d}`];
+            if (cSt && (cSt.status === "confirmed" || cSt.status === "flex" || cSt.status === "approved")) {
+              const raw = ent.days[d];
+              val = (raw === "HKA" || (isOffice && (d === 5 || d === 6))) ? raw : (raw + "®");
+            }
+          }
+          syncedDays.push(val.replace("®", ""));
+          if (!isOffice) {
+            const clean = val.replace(/[®#]/g, "");
+            if (clean === "7-2") amCnt[d]++;
+            else if (clean === "2-9") pmCnt[d]++;
+            else if (clean === "9-7" || clean === "9-8") kmCnt[d]++;
+            else if (OFF_CODES.has(clean)) offCnt[d]++;
+          }
 
-        const avail = 8 - off;
-        let tl = `<span class="pill pill-green">Ideal</span>`;
-        if (avail < dr.flexTotal) {
-          tl = (d >= 5 || wk.phMap[d])
-            ? `<span class="pill pill-teal">Linen OT #</span>`
-            : `<span class="pill pill-rose">Short</span>`;
-        } else if (avail < dr.idealTotal) {
-          tl = `<span class="pill pill-amber">Flex</span>`;
+          let cls = "pill-slate";
+          if (!val) cls = "";
+          else if (val.includes("®")) cls = OFF_CODES.has(val.replace("®", "")) ? "pill-green" : "pill-blue";
+          else if (val === "HKA") cls = "pill-purple";
+
+          cells.push(`<td>${val ? `<span class="pill ${cls} tabular" style="padding:2px 8px; font-size:12px;">${esc(val)}</span>` : `<span style="color:var(--text-muted);">—</span>`}</td>`);
         }
-        tlArr.push(tl);
-      }
+
+        const jjb = isOffice ? 45 : calcJJB(syncedDays);
+        const bk = isOffice ? 0 : (st.jjbk + jjb - 42);
+        return `
+          <tr>
+            <td class="left" style="font-weight:800;">${esc(st.short)}</td>
+            ${cells.join("")}
+            <td class="tabular" style="font-weight:700;">${isOffice ? 0 : st.jjbk}</td>
+            <td class="tabular" style="font-weight:800;">${jjb}</td>
+            <td class="tabular" style="font-weight:800; color:${bk < 0 ? "var(--rose-text)" : "var(--text-primary)"};">${isOffice ? 0 : (bk >= 0 ? "+" + bk : bk)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      $("rosterBody").innerHTML =
+        `<tr class="sec-row"><td colspan="11">${esc(tr.grpOffice)}</td></tr>` +
+        buildRows(OFFICE_STAFF, true) +
+        `<tr class="sec-row"><td colspan="11">${esc(tr.grpShift)}</td></tr>` +
+        buildRows(SHIFT_STAFF, false);
 
       $("rosterFoot").innerHTML = `
-        <tr style="background:var(--surface-soft); font-weight:700;"><td class="left">Office Floor (Nazren+Zaidy)</td>${offcArr.map(v => `<td class="tabular">+${v}</td>`).join("")}<td colspan="3"></td></tr>
-        <tr style="background:var(--surface-soft); font-weight:700;"><td class="left">Shift AM</td>${amArr.map(v => `<td class="tabular">${v}</td>`).join("")}<td colspan="3"></td></tr>
-        <tr style="background:var(--surface-soft); font-weight:700;"><td class="left">Shift PM</td>${pmArr.map(v => `<td class="tabular">${v}</td>`).join("")}<td colspan="3"></td></tr>
-        <tr style="background:var(--surface-soft); font-weight:700;"><td class="left">Shift KM</td>${kmArr.map(v => `<td class="tabular">${v}</td>`).join("")}<td colspan="3"></td></tr>
-        <tr style="background:var(--surface-soft); font-weight:700;"><td class="left">Off / Leave</td>${offArr.map(v => `<td class="tabular">${v}</td>`).join("")}<td colspan="3"></td></tr>
-        <tr style="background:var(--table-hdr); font-weight:800;"><td class="left">Two-Tier Status</td>${tlArr.map(v => `<td>${v}</td>`).join("")}<td colspan="3"></td></tr>
+        <tr style="background:var(--table-hdr); font-weight:800;">
+          <td class="left">Shift Coverage (AM / PM / KM)</td>
+          ${evalW.dayMeta.map((dm, d) => {
+            const traffic = offCnt[d] > dm.quota.flexOff ? "pill-rose" : (offCnt[d] > dm.quota.idealOff ? "pill-amber" : "pill-green");
+            return `<td>
+              <div class="tabular" style="font-size:11.5px;">${amCnt[d]} / ${pmCnt[d]} / ${kmCnt[d]}</div>
+              <span class="pill ${traffic} tabular" style="font-size:10.5px; padding:1px 6px; margin-top:2px;">Off: ${offCnt[d]}/${dm.quota.flexOff}</span>
+            </td>`;
+          }).join("")}
+          <td colspan="3" style="font-size:11.5px; color:var(--text-muted);">Synced ® Only</td>
+        </tr>
       `;
     }
 
@@ -2554,140 +2722,171 @@
       $("hourlyChartTitle").textContent = tr.hourlyTitle;
       $("simTitle").textContent = tr.simTitle;
 
-      const keys = Object.keys(PERIOD_DATA);
-      $("periodASel").innerHTML = keys.map(k => `<option value="${k}" ${state.periodA === k ? "selected" : ""}>${PERIOD_DATA[k].label}</option>`).join("");
-      $("periodBSel").innerHTML = keys.map(k => `<option value="${k}" ${state.periodB === k ? "selected" : ""}>${PERIOD_DATA[k].label}</option>`).join("");
+      // Period dropdowns
+      const pOpts = Object.keys(PERIOD_DATA).map((k) => `<option value="${k}">${esc(PERIOD_DATA[k].label)}</option>`).join("");
+      $("periodASel").innerHTML = pOpts;
+      $("periodBSel").innerHTML = pOpts;
+      $("periodASel").value = state.ratioPeriodA;
+      $("periodBSel").value = state.ratioPeriodB;
 
-      const pA = PERIOD_DATA[state.periodA];
-      const pB = PERIOD_DATA[state.periodB];
+      const pA = PERIOD_DATA[state.ratioPeriodA];
+      const pB = PERIOD_DATA[state.ratioPeriodB];
 
       $("ratioKpiGrid").innerHTML = `
-        <div class="kpi-box"><div class="kpi-lbl">Total Tasks</div><div class="kpi-val tabular">${pA.tasks.toLocaleString()} <span style="font-size:13px; color:var(--text-muted);">vs</span> ${pB.tasks.toLocaleString()}</div></div>
-        <div class="kpi-box"><div class="kpi-lbl">Total OT Shifts</div><div class="kpi-val tabular">${pA.ot} <span style="font-size:13px; color:var(--text-muted);">vs</span> ${pB.ot}</div></div>
-        <div class="kpi-box"><div class="kpi-lbl">Weekend Linen OT (#)</div><div class="kpi-val tabular">${pA.linenOt} <span style="font-size:13px; color:var(--text-muted);">vs</span> ${pB.linenOt}</div></div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">${esc(pA.label)}</div>
+          <div class="kpi-val tabular">${pA.tasks.toLocaleString()} <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">tasks</span></div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">OT: ${pA.ot} (Linen #: ${pA.linenOt})</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">${esc(pB.label)}</div>
+          <div class="kpi-val tabular" style="color:var(--accent-text);">${pB.tasks.toLocaleString()} <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">tasks</span></div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">OT: ${pB.ot} (Linen #: ${pB.linenOt})</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Baseline Two-Tier Policy</div>
+          <div class="kpi-val" style="font-size:16px;">Mon/Wed/Thu PM 4→3</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Sat/Sun/PH: Linen OT (#) Approved</div>
+        </div>
       `;
 
-      const metrics = [["pm", "PM Mean Tasks"], ["am", "AM Mean Tasks"], ["km", "KM Mean Tasks"]];
-      $("metricPickerBar").innerHTML = metrics.map(([k, lbl]) =>
-        `<button type="button" class="filter-pill ${state.ratioMetric === k ? "active" : ""}" data-rm="${k}">${lbl}</button>`
+      // Metric pills
+      const metrics = [
+        { k: "pm", lbl: "PM Shift (14:00–21:00)" },
+        { k: "am", lbl: "AM Shift (07:00–14:00)" },
+        { k: "km", lbl: "KM Shift (21:00–07:00)" }
+      ];
+      $("metricPickerBar").innerHTML = metrics.map((m) =>
+        `<button type="button" class="filter-pill ${state.ratioMetric === m.k ? "active" : ""}" data-rm="${m.k}">${esc(m.lbl)}</button>`
       ).join("");
-      $("metricPickerBar").querySelectorAll("[data-rm]").forEach(b => {
+      document.querySelectorAll("[data-rm]").forEach((b) => {
         b.onclick = () => { state.ratioMetric = b.dataset.rm; renderRatioTab(); };
       });
 
-      // 1) Period A vs B Bar Chart
+      // SVG 1: Period A vs Period B Grouped Bar Chart
       const arrA = pA[state.ratioMetric];
       const arrB = pB[state.ratioMetric];
-      const maxV = Math.max(...arrA, ...arrB, 10) * 1.18;
-      const cw = 660, ch = 205, padL = 34, padB = 30, padT = 22, plotH = ch - padB - padT;
-      const slotW = (cw - padL - 16) / 7;
-      let bars = "";
-      for (let i = 0; i < 7; i++) {
-        const x0 = padL + i * slotW + 10;
-        const hA = (arrA[i] / maxV) * plotH;
-        const hB = (arrB[i] / maxV) * plotH;
-        bars += `
-          <rect x="${x0}" y="${padT + plotH - hA}" width="24" height="${hA}" rx="5" fill="var(--chart-bar-a)"></rect>
-          <text x="${x0 + 12}" y="${padT + plotH - hA - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--chart-label)">${arrA[i]}</text>
-          <rect x="${x0 + 28}" y="${padT + plotH - hB}" width="24" height="${hB}" rx="5" fill="var(--chart-bar-b)"></rect>
-          <text x="${x0 + 40}" y="${padT + plotH - hB - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--chart-label)">${arrB[i]}</text>
-          <text x="${x0 + 26}" y="${ch - 8}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--chart-label)">${tr.daysShort[i]}</text>
-        `;
-      }
-      $("periodCompareChart").innerHTML = `
-        <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:13px; font-weight:700; margin-bottom:8px;">
-          <span style="color:var(--chart-bar-a);">■ ${pA.label}</span>
-          <span style="color:var(--chart-bar-b);">■ ${pB.label}</span>
-        </div>
-        <svg viewBox="0 0 ${cw} ${ch}" width="100%" style="max-width:740px; display:block;">
-          <line x1="${padL}" y1="${padT + plotH}" x2="${cw - 10}" y2="${padT + plotH}" stroke="var(--chart-axis)" stroke-width="1.5"/>
-          ${bars}
-        </svg>
-      `;
+      const maxVal = Math.max(5, ...arrA, ...arrB);
+      const W = 680, H = 220, padL = 36, padR = 16, padT = 26, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const grpW = plotW / 7;
 
-      // 2) Monthly 2026 Volume + OT Chart
-      const mw = 700, mh = 195, mPlotH = 135, mPadL = 36, mPadT = 20;
-      const mSlot = (mw - mPadL - 16) / 12;
-      let mBars = "", otPts = [];
-      for (let i = 0; i < 12; i++) {
-        const x = mPadL + i * mSlot + 6;
-        const bh = (MONTHLY_2026.tasks[i] / 2000) * mPlotH;
-        mBars += `
-          <rect x="${x}" y="${mPadT + mPlotH - bh}" width="28" height="${bh}" rx="5" fill="var(--chart-bar-m)"></rect>
-          <text x="${x + 14}" y="${mPadT + mPlotH - bh - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--chart-label)">${MONTHLY_2026.tasks[i]}</text>
-          <text x="${x + 14}" y="${mh - 8}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--chart-label)">${MONTHLY_2026.labels[i]}</text>
-        `;
-        otPts.push(`${x + 14},${mPadT + mPlotH - (MONTHLY_2026.ot[i] / 90) * mPlotH}`);
+      let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:520px; height:auto; display:block;">`;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (plotH * g) / 4;
+        const v = (maxVal * (4 - g) / 4).toFixed(0);
+        svg1 += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+        svg1 += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--chart-axis)">${v}</text>`;
       }
-      $("monthlyTrendChart").innerHTML = `
-        <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:13px; font-weight:700; margin-bottom:8px;">
-          <span style="color:var(--chart-bar-m);">■ Monthly Tasks (14,367 total)</span>
-          <span style="color:var(--chart-bar-surge);">● Monthly OT (280 total • Jul–Dec Weekend Linen: 38/44)</span>
-        </div>
-        <svg viewBox="0 0 ${mw} ${mh}" width="100%" style="max-width:740px; display:block;">
-          <line x1="${mPadL}" y1="${mPadT + mPlotH}" x2="${mw - 10}" y2="${mPadT + mPlotH}" stroke="var(--chart-axis)" stroke-width="1.5"/>
-          ${mBars}
-          <polyline fill="none" stroke="var(--chart-bar-surge)" stroke-width="2.5" points="${otPts.join(" ")}"/>
-          ${otPts.map(pt => { const [cx, cy] = pt.split(","); return `<circle cx="${cx}" cy="${cy}" r="4" fill="var(--chart-bar-surge)"/>`; }).join("")}
-        </svg>
-      `;
-
-      // 3) Hourly Surge SVG Chart (07:00–22:00)
-      const hw = 700, hh = 185, hPlotH = 125, hPadL = 32, hPadT = 20;
-      const hSlot = (hw - hPadL - 16) / HOURLY_SURGE.hours.length;
-      let hBars = "";
-      for (let i = 0; i < HOURLY_SURGE.hours.length; i++) {
-        const hr = HOURLY_SURGE.hours[i];
-        const v = HOURLY_SURGE.vals[i];
-        const isSurge = (hr === "14" || hr === "15" || hr === "16");
-        const x = hPadL + i * hSlot + 4;
-        const bh = (v / 6.5) * hPlotH;
-        hBars += `
-          <rect x="${x}" y="${hPadT + hPlotH - bh}" width="24" height="${bh}" rx="4" fill="${isSurge ? "var(--chart-bar-surge)" : "var(--chart-bar-h)"}"></rect>
-          <text x="${x + 12}" y="${hPadT + hPlotH - bh - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--chart-label)">${v}</text>
-          <text x="${x + 12}" y="${hh - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--chart-label)">${hr}h</text>
-        `;
-      }
-      $("hourlySurgeChart").innerHTML = `
-        <svg viewBox="0 0 ${hw} ${hh}" width="100%" style="max-width:740px; display:block;">
-          <line x1="${hPadL}" y1="${hPadT + hPlotH}" x2="${hw - 10}" y2="${hPadT + hPlotH}" stroke="var(--chart-axis)" stroke-width="1.5"/>
-          ${hBars}
-        </svg>
-      `;
-
-      // 4) Interactive Two-Tier Ratio Simulator
-      $("simControls").innerHTML = `
-        <div class="pill-bar" style="margin:0;">
-          ${tr.daysShort.map((dLbl, i) => `<button type="button" class="filter-pill ${state.simDay === i ? "active" : ""}" data-simday="${i}">${dLbl}</button>`).join("")}
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:14px; font-weight:700;">
-          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
-            <input id="chkSimPh" type="checkbox" ${state.simPh ? "checked" : ""} style="width:18px; height:18px;" /> Public Holiday (HKA)
-          </label>
-          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
-            <input id="chkSimNaz" type="checkbox" ${state.simNazren ? "checked" : ""} style="width:18px; height:18px;" /> Nazren (8-5) Working
-          </label>
-          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
-            <input id="chkSimZai" type="checkbox" ${state.simZaidy ? "checked" : ""} style="width:18px; height:18px;" /> Zaidy (WBF) Working
-          </label>
-        </div>
-      `;
-      $("simControls").querySelectorAll("[data-simday]").forEach(b => {
-        b.onclick = () => { state.simDay = Number(b.dataset.simday); renderRatioTab(); };
+      tr.daysShort.forEach((dl, i) => {
+        const gx = padL + i * grpW;
+        const bw = 22;
+        const hA = (arrA[i] / maxVal) * plotH;
+        const hB = (arrB[i] / maxVal) * plotH;
+        const xA = gx + grpW / 2 - bw - 3;
+        const xB = gx + grpW / 2 + 3;
+        svg1 += `<rect x="${xA}" y="${padT + plotH - hA}" width="${bw}" height="${Math.max(1, hA)}" rx="4" fill="var(--chart-bar-a)"/>`;
+        svg1 += `<text x="${xA + bw/2}" y="${padT + plotH - hA - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-label)">${arrA[i]}</text>`;
+        svg1 += `<rect x="${xB}" y="${padT + plotH - hB}" width="${bw}" height="${Math.max(1, hB)}" rx="4" fill="var(--chart-bar-b)"/>`;
+        svg1 += `<text x="${xB + bw/2}" y="${padT + plotH - hB - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-label)">${arrB[i]}</text>`;
+        svg1 += `<text x="${gx + grpW/2}" y="${H - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-label)">${esc(dl)}</text>`;
       });
-      $("chkSimPh").onchange = (e) => { state.simPh = e.target.checked; renderRatioTab(); };
-      $("chkSimNaz").onchange = (e) => { state.simNazren = e.target.checked; renderRatioTab(); };
-      $("chkSimZai").onchange = (e) => { state.simZaidy = e.target.checked; renderRatioTab(); };
+      svg1 += `</svg>
+        <div style="display:flex; gap:16px; justify-content:center; margin-top:4px; font-size:12.5px; font-weight:700;">
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--chart-bar-a);margin-right:5px;"></span>${esc(pA.label)}</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--chart-bar-b);margin-right:5px;"></span>${esc(pB.label)}</span>
+        </div>`;
+      $("periodCompareChart").innerHTML = svg1;
 
-      const sr = computeDayRule(state.simDay, state.simPh, state.simNazren, state.simZaidy);
-      $("simOutput").innerHTML = `
-        <div class="sspa-grid">
-          <div class="kpi-box"><div class="kpi-lbl">Ideal Target (Green)</div><div class="kpi-val tabular" style="font-size:15.5px; color:var(--green-text);">${sr.idealStr} (${sr.idealTotal})</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">Safe Flex Floor (Amber)</div><div class="kpi-val tabular" style="font-size:15.5px; color:var(--amber-text);">${sr.flexTotal} Shift Porters</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">Auto-Confirm Off Quota</div><div class="kpi-val tabular" style="font-size:17px; color:var(--accent-text);">${sr.flexQuota} / 8</div></div>
-          <div class="kpi-box"><div class="kpi-lbl">OT Policy</div><div class="kpi-val" style="font-size:13.5px; color:var(--rose-text);">${sr.otPolicy}</div></div>
+      // SVG 2: Monthly 2026 Tasks & OT Trend
+      const mMax = 2000;
+      const mW = 680, mH = 205;
+      const mPlotW = mW - padL - padR, mPlotH = mH - padT - padB;
+      const mStep = mPlotW / 12;
+      let svg2 = `<svg viewBox="0 0 ${mW} ${mH}" style="width:100%; min-width:520px; height:auto; display:block;">`;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (mPlotH * g) / 4;
+        svg2 += `<line x1="${padL}" y1="${y}" x2="${mW - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+        svg2 += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--chart-axis)">${Math.round(mMax * (4 - g) / 4)}</text>`;
+      }
+      MONTHLY_2026.labels.forEach((ml, i) => {
+        const tVal = MONTHLY_2026.tasks[i];
+        const oVal = MONTHLY_2026.ot[i];
+        const bh = (tVal / mMax) * mPlotH;
+        const bx = padL + i * mStep + 8;
+        const bw = mStep - 16;
+        svg2 += `<rect x="${bx}" y="${padT + mPlotH - bh}" width="${bw}" height="${bh}" rx="4" fill="var(--chart-bar-m)"/>`;
+        svg2 += `<text x="${bx + bw/2}" y="${padT + mPlotH - bh - 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--chart-label)">${tVal}</text>`;
+        svg2 += `<text x="${bx + bw/2}" y="${mH - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--chart-label)">${ml}</text>`;
+        if (oVal > 0) {
+          svg2 += `<text x="${bx + bw/2}" y="${mH - 1}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--chart-bar-surge)">OT:${oVal}</text>`;
+        }
+      });
+      svg2 += `</svg>`;
+      $("monthlyTrendChart").innerHTML = svg2;
+
+      // SVG 3: Hourly Surge (07:00 - 22:00)
+      const hMax = 6.5;
+      const hStep = mPlotW / HOURLY_SURGE.hours.length;
+      let svg3 = `<svg viewBox="0 0 ${mW} ${mH}" style="width:100%; min-width:520px; height:auto; display:block;">`;
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (mPlotH * g) / 3;
+        svg3 += `<line x1="${padL}" y1="${y}" x2="${mW - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+        svg3 += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--chart-axis)">${(hMax * (3 - g) / 3).toFixed(1)}</text>`;
+      }
+      HOURLY_SURGE.hours.forEach((hr, i) => {
+        const v = HOURLY_SURGE.vals[i];
+        const bh = (v / hMax) * mPlotH;
+        const bx = padL + i * hStep + 5;
+        const bw = hStep - 10;
+        const isSurge = hr === "14" || hr === "15" || hr === "16";
+        svg3 += `<rect x="${bx}" y="${padT + mPlotH - bh}" width="${bw}" height="${bh}" rx="4" fill="${isSurge ? "var(--chart-bar-surge)" : "var(--chart-bar-h)"}"/>`;
+        svg3 += `<text x="${bx + bw/2}" y="${padT + mPlotH - bh - 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--chart-label)">${v.toFixed(1)}</text>`;
+        svg3 += `<text x="${bx + bw/2}" y="${mH - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--chart-label)">${hr}:00</text>`;
+      });
+      svg3 += `</svg>`;
+      $("hourlySurgeChart").innerHTML = svg3;
+
+      // Interactive Two-Tier Simulator
+      const simOfficeOff = (state.simNazrenOn ? 0 : 1) + (state.simZaidyOn ? 0 : 1);
+      const q = getDayQuota(state.simDay, state.simIsPh, simOfficeOff);
+      const isWknd = state.simDay === 5 || state.simDay === 6 || state.simIsPh;
+
+      $("simControls").innerHTML = `
+        <div class="pill-bar" style="margin-bottom:0;">
+          ${tr.daysShort.map((d, i) => `<button type="button" class="filter-pill ${state.simDay === i ? "active" : ""}" data-sim-day="${i}">${esc(d)}</button>`).join("")}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:14px; font-weight:700;">
+          <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+            <input id="simNaz" type="checkbox" ${state.simNazrenOn ? "checked" : ""} ${isWknd ? "disabled" : ""} style="width:18px;height:18px;accent-color:#1d4ed8;"/>
+            <span>Nazren (8-5) On Duty</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+            <input id="simZai" type="checkbox" ${state.simZaidyOn ? "checked" : ""} ${isWknd ? "disabled" : ""} style="width:18px;height:18px;accent-color:#1d4ed8;"/>
+            <span>Zaidy (WBF) On Duty</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+            <input id="simPh" type="checkbox" ${state.simIsPh ? "checked" : ""} style="width:18px;height:18px;accent-color:#7c3aed;"/>
+            <span>Public Holiday (HKA)</span>
+          </label>
         </div>
       `;
+
+      $("simOutput").innerHTML = `
+        <div class="sspa-grid" style="margin-top:0;">
+          <div class="kpi-box"><div class="kpi-lbl">Ideal Target (Green)</div><div class="kpi-val tabular">${q.am} AM / ${q.pm} PM / ${q.km} KM</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">Safe Flex Floor (Amber)</div><div class="kpi-val tabular">${q.am} AM / ${q.pmFlex} PM / ${q.km} KM</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">Auto-Confirm Off Quota</div><div class="kpi-val tabular" style="color:var(--green-text);">${q.idealOff} Ideal${q.flexOff > q.idealOff ? ` / ${q.flexOff} Flex` : ""}</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">OT Eligibility</div><div class="kpi-val" style="font-size:15px; color:${q.linenOt ? "var(--teal-text)" : "var(--text-secondary)"};">${q.linenOt ? "Linen OT (#) Approved" : "Emergency Only"}</div></div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-sim-day]").forEach((b) => {
+        b.onclick = () => { state.simDay = parseInt(b.dataset.simDay, 10); renderRatioTab(); };
+      });
+      $("simNaz").onchange = (e) => { state.simNazrenOn = e.target.checked; renderRatioTab(); };
+      $("simZai").onchange = (e) => { state.simZaidyOn = e.target.checked; renderRatioTab(); };
+      $("simPh").onchange  = (e) => { state.simIsPh = e.target.checked; renderRatioTab(); };
     }
 
     function renderGuideTab() {
@@ -2695,417 +2894,846 @@
       $("guideNoticeWrap").innerHTML = `
         <div class="book-notice">
           <div class="book-notice-inner">
-            <div class="book-notice-title">${tr.noticeTitle}</div>
-            <div class="book-notice-sub">${tr.noticeSub}</div>
+            <div class="book-notice-title">${esc(tr.noticeTitle)}</div>
+            <div class="book-notice-sub">${esc(tr.noticeSub)}</div>
             <ol class="book-notice-list">
-              ${tr.noticeRules.map(r => `<li>${r}</li>`).join("")}
+              ${tr.noticeRules.map((r) => `<li>${esc(r)}</li>`).join("")}
             </ol>
           </div>
         </div>
       `;
 
       const cards = state.lang === "bm" ? [
-        { t: "1. Peraturan Jam SSPA (42 Jam Seminggu)", b: "<strong>7-2 (AM), 2-9 (PM), CR, HKA, 8-5K (Kursus)</strong> = 7 jam • <strong>9-7 (KM1)</strong> = 10 jam • <strong>9-8 (KM2)</strong> = 11 jam • <strong>HKM / HRM</strong> = 0 jam. KM1 mesti mendahului KM2; ≥49 jam layak tuntut HRM dalam bulan semasa." },
-        { t: "2. Nisbah Staf Dua-Peringkat", b: "Isnin/Rabu/Khamis membenarkan kuota Flex (2 cuti, PM=3) hanya jika Nazren &amp; Zaidy kedua-duanya bertugas. Jumaat kekal ketat (1 cuti) untuk Linen &amp; Solat Jumaat. Sabtu/Ahad/HKA layak OT Linen (#) yang diluluskan Pengarah Hospital." },
-        { t: "3. Tarikh Tutup Khamis 11:59 Malam &amp; Buku Fizikal", b: "Minggu akan datang dikunci automatik setiap Khamis 11:59 malam. Selepas menghantar dalam talian, sila rekod juga dalam Buku Permohonan fizikal (Ext: 1240)." },
-        { t: "4. Mod Paparan &amp; Peranan", b: "Tukar paparan antara <strong>Cerah (Light)</strong>, <strong>Gelap (Dark)</strong>, atau <strong>Auto (Sistem)</strong> di bahagian atas. Mod Pembantu (Nurain) dan PIC Jadual (George) dilindungi PIN 4-digit dan Biometrik." }
+        {
+          k: "PERATURAN SSPA & SYIF",
+          t: "Jam Bekerja Mingguan (42 Jam) & KM2 / HRM",
+          b: "Porter Syif bekerja 42 jam/minggu (AM/PM/CR/HKA = 7j, KM1 9-7 = 10j, KM2 9-8 = 11j, HKM/HRM = 0j). KM1 sentiasa didahulukan sebelum KM2. Jika jumlah kurang daripada 42 jam, naik taraf 9-7 ke 9-8 (+1j). Kerja ≥ 49 jam melayakkan tuntutan HRM dalam bulan semasa."
+        },
+        {
+          k: "KUOTA DUA-PERINGKAT & TARIKH TUTUP",
+          t: "Tutup Setiap Khamis 11:59 Malam (MYT)",
+          b: "Isnin/Rabu/Khamis menyokong Fleksi PM=3 apabila kedua-dua Nazren & Zaidy bertugas. Sabtu/Ahad/HKA membenarkan sehingga 3 cuti dan layak OT Linen (#) yang diluluskan Pengarah Hospital. Permohonan kursus (8-5K) sentiasa diutamakan."
+        },
+        {
+          k: "BUKU FIZIKAL & AKSES PERANAN",
+          t: "Salinan Audit Buku Request & Keselamatan PIN",
+          b: "Selepas menghantar dalam talian, rekodkan juga permohonan yang sama ke dalam Buku Request fizikal. Pembantu (Nurain) boleh membantu mengisi bagi pihak rakan sekerja dan menanda semakan Buku ✓. PIC Jadual (George) boleh meluluskan permohonan Menunggu & mengedit minggu dikunci menggunakan PIN atau Biometrik."
+        }
       ] : [
-        { t: "1. SSPA Working Hours Rules (42h Standard)", b: "<strong>7-2 (AM), 2-9 (PM), CR, HKA, 8-5K (Course)</strong> = 7h • <strong>9-7 (KM1)</strong> = 10h • <strong>9-8 (KM2)</strong> = 11h • <strong>HKM / HRM</strong> = 0h. KM1 must precede KM2; ≥49h qualifies for HRM claim within the current month." },
-        { t: "2. Two-Tier Staffing Ratio", b: "Mon/Wed/Thu allow Flex (2 off, PM=3) only when both Nazren &amp; Zaidy are working. Friday stays strict (1 off) for Linen &amp; Solat Jumaat. Weekends/PH are eligible for Hospital Director-approved Linen OT (#)." },
-        { t: "3. Thursday 11:59 PM Cutoff &amp; Physical Book", b: "Upcoming weeks auto-lock every Thursday at 11:59 PM. After submitting online, always record your request in the physical Request Book (Ext: 1240)." },
-        { t: "4. Display Mode &amp; Role Access", b: "Switch between <strong>Light</strong>, <strong>Dark</strong>, or <strong>Auto (System Default)</strong> in the top header. Helper (Nurain) and PIC Roster (George) modes are protected by 4-digit PIN and Biometric unlock." }
+        {
+          k: "SSPA HOURS & SHIFT RULES",
+          t: "42h Weekly Standard, KM1 → KM2 & HRM",
+          b: "Shift Porters work a 42h SSPA week (AM/PM/CR/HKA = 7h, KM1 9-7 = 10h, KM2 9-8 = 11h, HKM/HRM = 0h). KM1 always precedes KM2. If weekly hours fall below 42h, upgrade a 9-7 to 9-8 (+1h). Reaching 49h+ qualifies for an HRM claim within the current month."
+        },
+        {
+          k: "TWO-TIER QUOTA & CUTOFF",
+          t: "Weekly Cutoff: Thursday 11:59 PM (MYT)",
+          b: "Mon/Wed/Thu allow Flex PM=3 when both Nazren & Zaidy are on weekday floor duty. Sat/Sun/PH allow up to 3 off-days and are eligible for Director-approved Linen OT (#). Official courses (8-5K) always receive top priority."
+        },
+        {
+          k: "PHYSICAL BACKUP & ROLE ACCESS",
+          t: "Buku Request Audit Copy & PIN/Biometric Access",
+          b: "After submitting online, also write your entry in the physical Request Book (Buku Request). Helper (Nurain) can assist colleagues and tick Book ✓ verification. PIC Roster (George) reviews Pending/Waitlisted entries and unlocks past-cutoff weeks using PIN or Biometrics."
+        }
       ];
 
-      $("guideCardsWrap").innerHTML = cards.map(c => `
+      $("guideCardsWrap").innerHTML = cards.map((c) => `
         <div class="card" style="margin-bottom:0;">
-          <h3 class="card-title" style="font-size:15.5px; margin:0;">${c.t}</h3>
-          <p style="font-size:14px; color:var(--text-secondary); margin-top:6px;">${c.b}</p>
+          <span class="kicker">${esc(c.k)}</span>
+          <h3 class="card-title">${esc(c.t)}</h3>
+          <p class="card-sub" style="margin-top:6px;">${esc(c.b)}</p>
         </div>
       `).join("");
     }
 
     // =========================================================================
-    // 9. MODALS (SECURITY WITH LIVE PIN & WEBAUTHN, REMINDER, PIC APPROVAL)
+    // 9. MODALS & ACTION HANDLERS (SUBMIT, APPROVALS, SECURITY, PWA/GITHUB)
     // =========================================================================
-    function openSecModal() {
+    async function handleSubmitRequest() {
+      const wk = curWeek();
+      if (!canEditWeek(wk)) return;
+      const tr = L();
+      const staff = STAFF_MAP[state.staffId];
+
+      const hasAny = state.draftDays.some((c) => c !== "");
+      if (!hasAny) {
+        toast(state.lang === "bm" ? "Sila pilih sekurang-kurangnya satu hari." : "Please select at least one day.");
+        return;
+      }
+
+      const remarks = $("remarksInput").value.trim();
+      const pending = $("chkPendingReview").checked;
+      state.draftRemarks = remarks;
+      state.draftPending = pending;
+
+      if (isLiveApiConfigured()) {
+        const btn = $("btnSubmitReq");
+        btn.disabled = true;
+        btn.textContent = tr.syncSyncing;
+        try {
+          const res = await apiPost({
+            action: "submitRequest",
+            weekLabel: wk.label,
+            staffId: state.staffId,
+            days: state.draftDays,
+            remarks,
+            pending,
+            pin: state.authPin
+          });
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Save failed");
+          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+          state.syncStatus = "live";
+        } catch (err) {
+          toast("Save failed: " + (err && err.message ? err.message : "Error"));
+          render();
+          return;
+        }
+      } else {
+        const now = new Date();
+        const isoNow = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        const dispNow = `${pad2(now.getDate())}/${pad2(now.getMonth()+1)}/${now.getFullYear()}`;
+        const ex = wk.entries.find((e) => e.staffId === state.staffId);
+        if (ex) {
+          ex.days = state.draftDays.slice();
+          ex.remarks = remarks;
+          ex.pending = pending;
+        } else {
+          wk.entries.push({
+            staffId: state.staffId,
+            loggedAt: isoNow,
+            dispDate: dispNow,
+            days: state.draftDays.slice(),
+            remarks,
+            inBook: false,
+            pending
+          });
+        }
+      }
+
+      render();
+      openBookReminderModal(wk, staff, state.draftDays, remarks);
+    }
+
+    function openBookReminderModal(wk, staff, daysArr, remarks) {
+      const tr = L();
+      $("remModalTitle").textContent = tr.remTitle;
+      $("remModalAlert").innerHTML = `<span>📖 ${esc(tr.remAlert)}</span>`;
+      $("btnCopySummary").textContent = "📋 " + tr.remCopy;
+      $("btnAckBook").textContent = "✓ " + tr.remAck;
+
+      $("remTableHead").innerHTML = `<tr>${tr.daysShort.map((d, i) => `<th>${esc(d)}<br>${esc(wk.dates[i])}</th>`).join("")}</tr>`;
+      $("remTableBody").innerHTML = `<tr>${daysArr.map((c) => `<td class="tabular" style="font-weight:800;">${esc(c || "—")}</td>`).join("")}</tr>`;
+
+      const line = tr.daysShort.map((d, i) => `${d} (${wk.dates[i]}): ${daysArr[i] || "-"}`).join(" | ");
+      state.lastRemSummary = `${staff.name} | ${wk.label}\n${line}${remarks ? `\nRemarks: ${remarks}` : ""}`;
+      $("bookRemModal").classList.remove("hidden");
+    }
+
+    async function handleToggleInBook(staffId) {
+      if (state.role !== "helper" && state.role !== "pic") return;
+      const wk = curWeek();
+      const ent = wk.entries.find((e) => e.staffId === staffId);
+      if (!ent) return;
+      const nextVal = !ent.inBook;
+
+      if (isLiveApiConfigured()) {
+        try {
+          const res = await apiPost({
+            action: "toggleInBook",
+            weekLabel: wk.label,
+            staffId,
+            inBook: nextVal,
+            pin: state.authPin
+          });
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
+          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+        } catch (err) {
+          toast("Update failed: " + (err && err.message ? err.message : "Error"));
+          return;
+        }
+      } else {
+        ent.inBook = nextVal;
+      }
+      render();
+      toast(nextVal ? "Marked as written in physical Request Book ✓" : "Unmarked physical Book ✓");
+    }
+
+    async function handleApproveAllPending() {
+      if (state.role !== "pic") return;
+      const wk = curWeek();
+      if (isLiveApiConfigured()) {
+        try {
+          const res = await apiPost({ action: "approveAllPending", weekLabel: wk.label, pin: state.authPin });
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
+          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+        } catch (err) {
+          toast("Approval failed: " + (err && err.message ? err.message : "Error"));
+          return;
+        }
+      } else {
+        const ev = evaluateWeek(wk);
+        wk.entries.forEach((ent) => {
+          ent.pending = false;
+          for (let d = 0; d < 7; d++) {
+            const st = ev.cellStatus[`${ent.staffId}_${d}`];
+            if (st && (st.status === "pending" || st.status === "waitlist")) {
+              wk.overrides[`${ent.staffId}_${d}`] = "approved";
+            }
+          }
+        });
+      }
+      render();
+      toast("All pending & waitlisted requests approved!");
+    }
+
+    async function handleManualSyncRoster() {
+      if (state.role !== "pic") return;
+      const wk = curWeek();
+      if (isLiveApiConfigured()) {
+        try {
+          const res = await apiPost({ action: "syncWeekToRoster", weekLabel: wk.label, pin: state.authPin });
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
+          const sr = res.syncResult || {};
+          toast(sr.tabName ? `Synced ${sr.written || 0} cell(s) to ${sr.tabName}` : (sr.skipped || "Sync complete"));
+        } catch (err) {
+          toast("Sync failed: " + (err && err.message ? err.message : "Error"));
+        }
+      } else {
+        toast("Demo Preview: Connect API_URL to sync directly into 2027 Roster Google Sheet.");
+      }
+    }
+
+    function openApprovalModal(staffId, dayIdx) {
+      if (state.role !== "pic") return;
+      const wk = curWeek();
+      const tr = L();
+      const meta = STAFF_MAP[staffId] || { name: staffId };
+      const ent = wk.entries.find((e) => e.staffId === staffId);
+      const code = ent ? ent.days[dayIdx] : "";
+
+      $("apprModalTitle").textContent = `PIC Review — ${meta.short || staffId}`;
+      $("apprModalBody").innerHTML = `
+        <div class="alert alert-blue">
+          <span><strong>${esc(meta.name)}</strong><br>${esc(tr.daysFull[dayIdx])} (${esc(wk.dates[dayIdx])}) • Code: <strong>${esc(code)}</strong></span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button id="btnApprOk" type="button" class="btn btn-green">✓ Approve</button>
+          <button id="btnApprNo" type="button" class="btn btn-rose">✕ Decline</button>
+        </div>
+        <button id="btnApprReset" type="button" class="btn btn-soft">↺ Reset to Auto-Quota</button>
+      `;
+
+      const applyDecision = async (decision) => {
+        if (isLiveApiConfigured()) {
+          try {
+            const res = await apiPost({
+              action: "setOverride",
+              weekLabel: wk.label,
+              staffId,
+              dayIdx,
+              decision,
+              pin: state.authPin
+            });
+            if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
+            applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+          } catch (err) {
+            toast("Review failed: " + (err && err.message ? err.message : "Error"));
+            return;
+          }
+        } else {
+          const key = `${staffId}_${dayIdx}`;
+          if (decision) wk.overrides[key] = decision;
+          else delete wk.overrides[key];
+          if (decision === "approved" && ent) ent.pending = false;
+        }
+        $("apprModal").classList.add("hidden");
+        render();
+        toast(decision === "approved" ? "Approved & synced ✓" : (decision === "declined" ? "Declined" : "Reset to Auto-Quota"));
+      };
+
+      $("btnApprOk").onclick = () => applyDecision("approved");
+      $("btnApprNo").onclick = () => applyDecision("declined");
+      $("btnApprReset").onclick = () => applyDecision("");
+      $("apprModal").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 9A. SECURITY MODAL (PIN & BIOMETRICS — ZERO PASSCODES SHOWN)
+    // =========================================================================
+    function openSecurityModal() {
       const tr = L();
       $("secModalTitle").textContent = tr.secTitle;
       const body = $("secModalBody");
 
       if (state.role === "staff") {
-        const bioOn = state.sec.bio[state.secTarget];
+        const bioEnrolled = !!state.sec.bio[state.secTargetRole];
         body.innerHTML = `
-          <div class="pill-bar" style="margin:0;">
-            <button id="secPickHelper" type="button" class="filter-pill ${state.secTarget === "helper" ? "active" : ""}">Helper (Nurain)</button>
-            <button id="secPickPic" type="button" class="filter-pill ${state.secTarget === "pic" ? "active" : ""}">PIC Roster (George)</button>
+          <div class="pill-bar" style="margin-bottom:0;">
+            <button type="button" class="filter-pill ${state.secTargetRole === "helper" ? "active" : ""}" data-sec-role="helper" style="flex:1;">🤝 ${esc(tr.roleHelper)}</button>
+            <button type="button" class="filter-pill ${state.secTargetRole === "pic" ? "active" : ""}" data-sec-role="pic" style="flex:1;">🛡️ ${esc(tr.rolePic)}</button>
           </div>
-          <p style="font-size:13.5px; color:var(--text-secondary);">${tr.pinHint}</p>
-          <input id="secPinInput" type="password" inputmode="numeric" enterkeyhint="done" maxlength="4" class="input-ctl tabular" placeholder="${tr.pinPlaceholder}" style="text-align:center; font-size:20px; letter-spacing:0.3em;" />
-          <div style="display:flex; flex-direction:column; gap:9px;">
-            <button id="btnDoUnlock" type="button" class="btn btn-primary">Unlock</button>
-            <button id="btnDoBio" type="button" class="btn btn-soft" ${!bioOn ? "disabled" : ""}>
-              ${bioOn ? "Biometric Unlock (Face ID / Touch ID)" : "Biometric Not Enrolled Yet"}
-            </button>
+          <p style="font-size:13.5px; color:var(--text-secondary);">${esc(tr.pinHint)}</p>
+          <input id="secPinInput" type="password" inputmode="numeric" maxlength="4" class="input-ctl tabular" placeholder="${esc(tr.pinPlaceholder)}" style="text-align:center; font-size:20px; letter-spacing:8px;" />
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="btnUnlockPin" type="button" class="btn btn-primary">🔓 Unlock with PIN</button>
+            ${bioEnrolled ? `<button id="btnUnlockBio" type="button" class="btn btn-soft">👆 Unlock with Biometrics</button>` : ""}
           </div>
         `;
-        $("secPickHelper").onclick = () => { state.secTarget = "helper"; openSecModal(); };
-        $("secPickPic").onclick = () => { state.secTarget = "pic"; openSecModal(); };
-        $("btnDoUnlock").onclick = async () => {
-          const val = $("secPinInput").value.trim();
-          if (!/^\d{4}$/.test(val)) { toast("Enter 4-digit PIN"); return; }
 
-          let verified = false;
+        document.querySelectorAll("[data-sec-role]").forEach((b) => {
+          b.onclick = () => { state.secTargetRole = b.dataset.secRole; openSecurityModal(); };
+        });
+
+        $("btnUnlockPin").onclick = async () => {
+          const pin = ($("secPinInput").value || "").trim();
+          if (!/^\d{4}$/.test(pin)) { toast("Please enter a 4-digit PIN."); return; }
+
           if (isLiveApiConfigured()) {
-            $("btnDoUnlock").disabled = true;
             try {
-              const res = await apiPost({ action: "verifyPin", role: state.secTarget, pin: val });
-              verified = !!(res && res.ok);
-            } catch (e) {
-              toast("Could not reach server to verify PIN");
-              $("btnDoUnlock").disabled = false;
-              return;
-            }
-            $("btnDoUnlock").disabled = false;
+              const res = await apiPost({ action: "verifyPin", role: state.secTargetRole, pin });
+              if (!res || !res.ok) { toast("Incorrect PIN."); return; }
+            } catch (e) { toast("Verification error."); return; }
           } else {
-            const expected = state.secTarget === "pic" ? state.sec.picPin : state.sec.helperPin;
-            verified = (val === expected);
+            const expected = state.secTargetRole === "pic" ? state.sec.picPin : state.sec.helperPin;
+            if (pin !== expected) { toast("Incorrect PIN."); return; }
           }
 
-          if (verified) {
-            state.role = state.secTarget;
-            state.authPin = val;
+          state.role = state.secTargetRole;
+          state.authPin = pin;
+          $("secModal").classList.add("hidden");
+          render();
+          toast(state.role === "pic" ? "PIC Roster mode unlocked" : "Helper mode unlocked");
+        };
+
+        if ($("btnUnlockBio")) {
+          $("btnUnlockBio").onclick = async () => {
+            const res = await attemptBiometricAuth(state.secTargetRole);
+            if (!res.ok) { toast(res.error || "Biometric unlock failed"); return; }
+            state.role = state.secTargetRole;
+            state.authPin = res.storedPin || (state.secTargetRole === "pic" ? state.sec.picPin : state.sec.helperPin);
             $("secModal").classList.add("hidden");
-            toast(state.role === "pic" ? "PIC Roster unlocked" : "Helper Mode unlocked");
             render();
-          } else {
-            toast("Incorrect 4-digit PIN");
-          }
-        };
-        $("secPinInput").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); $("btnDoUnlock").click(); }
-        });
-        setTimeout(() => { if ($("secPinInput")) $("secPinInput").focus(); }, 30);
-
-        $("btnDoBio").onclick = async () => {
-          const res = await attemptBiometricAuth(state.secTarget);
-          if (!res.ok) { toast(res.error || "Biometric cancelled"); return; }
-          if (isLiveApiConfigured()) {
-            if (!res.storedPin) { toast("Re-enroll biometric after unlocking with PIN"); return; }
-            const vRes = await apiPost({ action: "verifyPin", role: state.secTarget, pin: res.storedPin });
-            if (!vRes || !vRes.ok) { toast("PIN changed on server — unlock with PIN to re-enroll biometric"); return; }
-            state.authPin = res.storedPin;
-          }
-          state.role = state.secTarget;
-          $("secModal").classList.add("hidden");
-          toast("Unlocked with Biometric");
-          render();
-        };
-      } else {
-        const myBio = state.sec.bio[state.role];
-        body.innerHTML = `
-          <div class="alert alert-green"><span>Active Role: <strong>${state.role === "pic" ? "PIC Roster (George)" : "Helper (Nurain)"}</strong></span></div>
-          <button id="btnLockRole" type="button" class="btn btn-rose">Lock / Return to Staff Mode</button>
-          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
-            <strong>Biometric Unlock (Face ID / Touch ID)</strong>
-            <button id="btnToggleBio" type="button" class="btn btn-soft">${myBio ? "Disable Biometric" : "Enroll Biometric on This Device"}</button>
-          </div>
-          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
-            <strong>Change My PIN</strong>
-            <input id="inpCurPin" type="password" inputmode="numeric" enterkeyhint="next" maxlength="4" class="input-ctl tabular" placeholder="Current 4-digit PIN" />
-            <input id="inpNewPin" type="password" inputmode="numeric" enterkeyhint="done" maxlength="4" class="input-ctl tabular" placeholder="New 4-digit PIN" />
-            <button id="btnChangeMyPin" type="button" class="btn btn-primary">Update My PIN</button>
-          </div>
-          ${state.role === "pic" ? `
-            <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
-              <strong>PIC Admin: Reset Helper (Nurain) PIN</strong>
-              <input id="inpHlpNewPin" type="password" inputmode="numeric" enterkeyhint="done" maxlength="4" class="input-ctl tabular" placeholder="New 4-digit Helper PIN" />
-              <div style="display:flex; gap:8px;">
-                <button id="btnSetHlpPin" type="button" class="btn btn-soft" style="flex:1;">Set Helper PIN</button>
-                <button id="btnRestoreHlpPin" type="button" class="btn btn-soft" style="flex:1;">Restore Default</button>
-              </div>
-            </div>
-          ` : ""}
-        `;
-
-        $("btnLockRole").onclick = () => {
-          state.role = "staff";
-          state.authPin = "";
-          $("secModal").classList.add("hidden");
-          toast("Returned to Staff Mode");
-          render();
-        };
-        $("btnToggleBio").onclick = async () => {
-          if (state.sec.bio[state.role]) {
-            state.sec.bio[state.role] = false;
-            const map = safeLoadBioMap();
-            delete map[state.role];
-            safeSaveBioMap(map);
-            safeSaveSec(state.sec);
-            toast("Biometric disabled");
-            openSecModal();
-          } else {
-            const res = await enrollBiometricForRole(state.role, state.authPin);
-            if (res.ok) {
-              state.sec.bio[state.role] = true;
-              safeSaveSec(state.sec);
-              toast(res.simulated ? "Biometric enrolled (Preview)" : "Biometric enrolled on this device");
-              openSecModal();
-            } else {
-              toast(res.error || "Biometric enrollment cancelled");
-            }
-          }
-        };
-        $("btnChangeMyPin").onclick = async () => {
-          const cur = $("inpCurPin").value.trim();
-          const nw = $("inpNewPin").value.trim();
-          if (!/^\d{4}$/.test(nw)) { toast("New PIN must be 4 digits"); return; }
-
-          if (isLiveApiConfigured()) {
-            const res = await pushLiveAction({ action: "changePin", role: state.role, currentPin: cur, newPin: nw });
-            if (!res || !res.ok) return;
-          } else {
-            const key = state.role === "pic" ? "picPin" : "helperPin";
-            if (cur !== state.sec[key]) { toast("Current PIN does not match"); return; }
-            state.sec[key] = nw;
-            safeSaveSec(state.sec);
-          }
-
-          state.authPin = nw;
-          const map = safeLoadBioMap();
-          if (map[state.role]) { map[state.role].pin = nw; safeSaveBioMap(map); }
-          toast("PIN updated successfully");
-          openSecModal();
-        };
-        ["inpCurPin", "inpNewPin"].forEach(id => {
-          $(id).addEventListener("keydown", (e) => {
-            if (e.key === "Enter") { e.preventDefault(); $("btnChangeMyPin").click(); }
-          });
-        });
-
-        if (state.role === "pic") {
-          $("btnSetHlpPin").onclick = async () => {
-            const nw = $("inpHlpNewPin").value.trim();
-            if (!/^\d{4}$/.test(nw)) { toast("Helper PIN must be 4 digits"); return; }
-            if (isLiveApiConfigured()) {
-              const res = await pushLiveAction({ action: "resetHelperPin", picPin: state.authPin, newHelperPin: nw });
-              if (!res || !res.ok) return;
-            } else {
-              state.sec.helperPin = nw;
-              safeSaveSec(state.sec);
-            }
-            toast("Helper PIN updated");
-            openSecModal();
-          };
-          $("inpHlpNewPin").addEventListener("keydown", (e) => {
-            if (e.key === "Enter") { e.preventDefault(); $("btnSetHlpPin").click(); }
-          });
-          $("btnRestoreHlpPin").onclick = async () => {
-            if (isLiveApiConfigured()) {
-              const res = await pushLiveAction({ action: "resetHelperPin", picPin: state.authPin, restoreDefault: true });
-              if (!res || !res.ok) return;
-            } else {
-              state.sec.helperPin = DEFAULT_SEC.helperPin;
-              safeSaveSec(state.sec);
-            }
-            toast("Helper PIN restored");
+            toast("Unlocked via Biometrics ✓");
           };
         }
+
+        $("secModal").classList.remove("hidden");
+        setTimeout(() => { if ($("secPinInput")) $("secPinInput").focus(); }, 60);
+        return;
       }
+
+      // Already unlocked (Helper or PIC)
+      const isPic = state.role === "pic";
+      const bioOn = !!state.sec.bio[state.role];
+      body.innerHTML = `
+        <div class="alert ${isPic ? "alert-teal" : "alert-purple"}">
+          <span>Active Role: <strong>${esc(isPic ? tr.rolePic : tr.roleHelper)}</strong></span>
+          <button id="btnLockRole" type="button" class="btn btn-soft btn-sm">🔒 Lock</button>
+        </div>
+
+        <div class="pwa-step-box">
+          <strong>👆 Biometric Unlock (Face ID / Fingerprint)</strong>
+          <div style="font-size:12.5px; color:var(--text-muted); margin:4px 0 8px;">${bioOn ? "Biometrics enabled on this device." : "Enable quick biometric unlock on this phone."}</div>
+          <button id="btnToggleBio" type="button" class="btn btn-soft btn-sm" style="width:100%;">${bioOn ? "Disable Biometrics on This Device" : "Enable Biometrics on This Device"}</button>
+        </div>
+
+        <div class="pwa-step-box" style="display:flex; flex-direction:column; gap:8px;">
+          <strong>🔑 Change My 4-Digit PIN</strong>
+          <input id="oldPinInp" type="password" inputmode="numeric" maxlength="4" class="input-ctl" placeholder="Current 4-digit PIN" />
+          <input id="newPinInp" type="password" inputmode="numeric" maxlength="4" class="input-ctl" placeholder="New 4-digit PIN" />
+          <button id="btnChangeOwnPin" type="button" class="btn btn-primary btn-sm">Save New PIN</button>
+        </div>
+
+        ${isPic ? `
+          <div class="pwa-step-box" style="display:flex; flex-direction:column; gap:8px;">
+            <strong>🛠️ Reset Helper (Nurain) PIN</strong>
+            <input id="resetHelperInp" type="password" inputmode="numeric" maxlength="4" class="input-ctl" placeholder="New 4-digit Helper PIN" />
+            <button id="btnResetHelperPin" type="button" class="btn btn-amber btn-sm">Reset Helper PIN</button>
+          </div>
+        ` : ""}
+      `;
+
+      $("btnLockRole").onclick = () => {
+        state.role = "staff";
+        state.authPin = "";
+        $("secModal").classList.add("hidden");
+        render();
+        toast("Returned to Staff Mode");
+      };
+
+      $("btnToggleBio").onclick = async () => {
+        if (bioOn) {
+          state.sec.bio[state.role] = false;
+          safeSaveSec(state.sec);
+          openSecurityModal();
+          toast("Biometrics disabled");
+        } else {
+          const r = await enrollBiometricForRole(state.role, state.authPin);
+          if (!r.ok) { toast(r.error || "Biometric setup failed"); return; }
+          state.sec.bio[state.role] = true;
+          safeSaveSec(state.sec);
+          openSecurityModal();
+          toast("Biometrics enabled ✓");
+        }
+      };
+
+      $("btnChangeOwnPin").onclick = async () => {
+        const oldPin = ($("oldPinInp").value || "").trim();
+        const newPin = ($("newPinInp").value || "").trim();
+        if (!/^\d{4}$/.test(newPin)) { toast("New PIN must be 4 digits."); return; }
+
+        if (isLiveApiConfigured()) {
+          try {
+            const res = await apiPost({ action: "changePin", role: state.role, oldPin, newPin });
+            if (!res || !res.ok) { toast(res && res.error ? res.error : "PIN update failed."); return; }
+          } catch (e) { toast("Network error."); return; }
+        } else {
+          const cur = isPic ? state.sec.picPin : state.sec.helperPin;
+          if (oldPin !== cur) { toast("Current PIN is incorrect."); return; }
+          if (isPic) state.sec.picPin = newPin;
+          else state.sec.helperPin = newPin;
+          safeSaveSec(state.sec);
+        }
+        state.authPin = newPin;
+        toast("PIN updated successfully ✓");
+        openSecurityModal();
+      };
+
+      if ($("btnResetHelperPin")) {
+        $("btnResetHelperPin").onclick = async () => {
+          const np = ($("resetHelperInp").value || "").trim();
+          if (!/^\d{4}$/.test(np)) { toast("Helper PIN must be 4 digits."); return; }
+          if (isLiveApiConfigured()) {
+            try {
+              const res = await apiPost({ action: "resetHelperPin", picPin: state.authPin, newHelperPin: np });
+              if (!res || !res.ok) { toast(res && res.error ? res.error : "Reset failed."); return; }
+            } catch (e) { toast("Network error."); return; }
+          } else {
+            state.sec.helperPin = np;
+            safeSaveSec(state.sec);
+          }
+          toast("Helper PIN reset ✓");
+          openSecurityModal();
+        };
+      }
+
       $("secModal").classList.remove("hidden");
     }
 
-    function openBookReminderModal(wk, staff, days) {
-      const tr = L();
-      $("remModalTitle").textContent = tr.remTitle;
-      $("remModalAlert").innerHTML = `<span>${tr.remAlert}</span>`;
-      $("btnCopySummary").textContent = tr.remCopy;
-      $("btnAckBook").textContent = tr.remAck;
-      $("remTableHead").innerHTML = `<tr><th class="left">Staff</th>${wk.dates.map((dt, d) => `<th>${tr.daysShort[d]}<br>${dt}</th>`).join("")}</tr>`;
-      $("remTableBody").innerHTML = `<tr><td class="left"><strong>${staff.short}</strong></td>${days.map(c => `<td class="tabular"><strong>${c || "—"}</strong></td>`).join("")}</tr>`;
+    // =========================================================================
+    // 9B. PWA ICON GENERATOR & HOME SCREEN INSTALL
+    // =========================================================================
+    function drawPwaIconDataUrl(size) {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = size;
+        cv.height = size;
+        const ctx = cv.getContext("2d");
+        const s = size / 512;
 
-      $("btnCopySummary").onclick = () => {
-        const line = `${staff.short} (${wk.label}): ` + wk.dates.map((dt, d) => `${tr.daysShort[d]} ${dt}=${days[d] || "-"}`).join(", ");
-        if (copyTextSafe(line)) toast("Summary copied!");
-      };
-      $("bookRemModal").classList.remove("hidden");
+        const rRect = (x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        };
+
+        // Cobalt -> Cerulean hardcover gradient
+        const bg = ctx.createLinearGradient(0, 0, size, size);
+        bg.addColorStop(0, "#0b1e4e");
+        bg.addColorStop(0.55, "#123c94");
+        bg.addColorStop(1, "#0284c7");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, size, size);
+
+        // Lower-right wave accent
+        ctx.fillStyle = "rgba(125, 211, 252, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(0, 390 * s);
+        ctx.bezierCurveTo(180 * s, 280 * s, 360 * s, 460 * s, 512 * s, 310 * s);
+        ctx.lineTo(512 * s, 512 * s);
+        ctx.lineTo(0, 512 * s);
+        ctx.closePath();
+        ctx.fill();
+
+        // Book spine highlight
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        rRect(58 * s, 48 * s, 26 * s, 416 * s, 12 * s);
+        ctx.fill();
+
+        // White page card
+        ctx.save();
+        ctx.shadowColor = "rgba(7, 17, 46, 0.38)";
+        ctx.shadowBlur = 24 * s;
+        ctx.shadowOffsetY = 10 * s;
+        ctx.fillStyle = "#ffffff";
+        rRect(114 * s, 72 * s, 326 * s, 368 * s, 38 * s);
+        ctx.fill();
+        ctx.restore();
+
+        // Cobalt header strip ("HQE II")
+        const hdrGrad = ctx.createLinearGradient(142 * s, 102 * s, 412 * s, 180 * s);
+        hdrGrad.addColorStop(0, "#0b1e4e");
+        hdrGrad.addColorStop(1, "#1d4ed8");
+        ctx.fillStyle = hdrGrad;
+        rRect(142 * s, 102 * s, 270 * s, 76 * s, 20 * s);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `800 ${Math.round(40 * s)}px system-ui, -apple-system, Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("HQE II", 277 * s, 141 * s);
+
+        // Checklist rows
+        const rowYs = [220, 278, 336];
+        const rowWs = [176, 206, 134];
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = i === 0 ? "#0284c7" : "#3b82f6";
+          rRect(148 * s, rowYs[i] * s, 28 * s, 28 * s, 8 * s);
+          ctx.fill();
+          ctx.fillStyle = i === 0 ? "#93c5fd" : "#cbd5e1";
+          rRect(190 * s, (rowYs[i] + 3) * s, rowWs[i] * s, 22 * s, 11 * s);
+          ctx.fill();
+        }
+
+        // Caption
+        ctx.fillStyle = "#1e3a8a";
+        ctx.font = `800 ${Math.round(24 * s)}px system-ui, -apple-system, Arial, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillText("PORTER", 148 * s, 402 * s);
+
+        // Green confirmed checkmark badge
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.30)";
+        ctx.shadowBlur = 16 * s;
+        ctx.shadowOffsetY = 6 * s;
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath();
+        ctx.arc(386 * s, 378 * s, 60 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 14 * s;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(358 * s, 379 * s);
+        ctx.lineTo(378 * s, 399 * s);
+        ctx.lineTo(416 * s, 357 * s);
+        ctx.stroke();
+
+        return cv.toDataURL("image/png");
+      } catch (e) {
+        return "";
+      }
     }
 
-    function openApprModal(key, wk, evalW) {
-      const [sid, dStr] = key.split("|");
-      const d = Number(dStr);
-      const staff = STAFF_MAP[sid];
-      const en = wk.entries.find(e => e.staffId === sid);
-      const code = en ? en.days[d] : "";
-      const st = evalW.cellStatus[key] || {};
+    async function initPwaSetup() {
+      state.pwaIcons.i180 = drawPwaIconDataUrl(180);
+      state.pwaIcons.i192 = drawPwaIconDataUrl(192);
+      state.pwaIcons.i512 = drawPwaIconDataUrl(512);
 
-      $("apprModalTitle").textContent = `PIC Review — ${staff.short}`;
-      $("apprModalBody").innerHTML = `
-        <div class="alert alert-blue">
-          <span>${L().daysFull[d]} (${wk.dates[d]}) • Code: <strong class="tabular">${code}®</strong> • Current: <strong>${st.label}</strong></span>
+      const appleEl = $("appleTouchIcon");
+      if (appleEl && state.pwaIcons.i180) {
+        appleEl.setAttribute("href", state.pwaIcons.i180);
+      }
+      renderInstallBanner();
+
+      const manifestEl = $("pwaManifestLink");
+      if (!manifestEl) return;
+
+      const isHostedHttps = !!(window.location && /^https:|^http:\/\/localhost/i.test(window.location.href));
+      let usedStatic = false;
+
+      if (isHostedHttps) {
+        try {
+          const check = await fetch("./manifest.json", { method: "HEAD", cache: "no-store" });
+          if (check && check.ok) {
+            manifestEl.setAttribute("href", "./manifest.json");
+            usedStatic = true;
+          }
+        } catch (eHead) {}
+
+        // Register ./sw.js silently if uploaded to GitHub Pages root
+        if ("serviceWorker" in navigator) {
+          try {
+            const swCheck = await fetch("./sw.js", { method: "HEAD", cache: "no-store" });
+            if (swCheck && swCheck.ok) {
+              navigator.serviceWorker.register("./sw.js").catch(() => {});
+            }
+          } catch (eSw) {}
+        }
+      }
+
+      if (!usedStatic) {
+        try {
+          const dynManifest = {
+            name: "Unit Porter HQE II — Digital Request Book",
+            short_name: "Request Book",
+            start_url: window.location ? window.location.href : "./",
+            display: "standalone",
+            background_color: "#0b1e4e",
+            theme_color: "#0b1e4e",
+            icons: [
+              { src: state.pwaIcons.i192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: state.pwaIcons.i512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(dynManifest)], { type: "application/manifest+json" });
+          manifestEl.setAttribute("href", URL.createObjectURL(blob));
+        } catch (eBlob) {}
+      }
+    }
+
+    function openPwaModal() {
+      const tr = L();
+      $("pwaModalTitle").textContent = tr.pwaTitle;
+      const previewSrc = state.pwaIcons.i192 || drawPwaIconDataUrl(192);
+
+      $("pwaModalBody").innerHTML = `
+        <p style="font-size:14px; color:var(--text-secondary);">${esc(tr.pwaSub)}</p>
+
+        <div class="pwa-preview-row">
+          <div class="pwa-tile">
+            <img src="${previewSrc}" alt="iOS Home Screen Icon" class="pwa-icon-img ios" />
+            <span>Request Book</span>
+            <span style="font-size:11px; color:var(--text-muted);">iOS / Rounded</span>
+          </div>
+          <div class="pwa-tile">
+            <img src="${previewSrc}" alt="Android Adaptive Icon" class="pwa-icon-img android" />
+            <span>Request Book</span>
+            <span style="font-size:11px; color:var(--text-muted);">Android / Circle</span>
+          </div>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button id="btnDoApprove" type="button" class="btn btn-green" style="flex:1;">✓ Approve</button>
-          <button id="btnDoDecline" type="button" class="btn btn-rose" style="flex:1;">✕ Decline</button>
+
+        ${state.deferredInstallPrompt ? `
+          <button id="btnTriggerNativeInstall" type="button" class="btn btn-primary" style="width:100%;">${esc(tr.pwaNativeBtn)}</button>
+        ` : ""}
+
+        <div class="pwa-step-box">
+          <strong>🤖 ${esc(tr.pwaAndroidTitle)}</strong>
+          <ol>${tr.pwaAndroidSteps.map((s) => `<li>${s}</li>`).join("")}</ol>
+        </div>
+
+        <div class="pwa-step-box">
+          <strong>🍎 ${esc(tr.pwaIosTitle)}</strong>
+          <ol>${tr.pwaIosSteps.map((s) => `<li>${s}</li>`).join("")}</ol>
         </div>
       `;
-      $("btnDoApprove").onclick = async () => {
-        wk.overrides[key] = "APPROVED";
-        if (en) en.pending = false;
-        $("apprModal").classList.add("hidden");
-        render();
-        if (isLiveApiConfigured()) {
-          await pushLiveAction({ action: "setOverride", weekLabel: wk.label, staffId: sid, dayIdx: d, decision: "APPROVED", pin: state.authPin }, `Approved ${staff.short} (${code}®)`);
-        } else {
-          toast(`Approved ${staff.short} (${code}®)`);
-        }
-      };
-      $("btnDoDecline").onclick = async () => {
-        wk.overrides[key] = "DECLINED";
-        if (en) en.pending = false;
-        $("apprModal").classList.add("hidden");
-        render();
-        if (isLiveApiConfigured()) {
-          await pushLiveAction({ action: "setOverride", weekLabel: wk.label, staffId: sid, dayIdx: d, decision: "DECLINED", pin: state.authPin }, `Declined ${staff.short} (${code}®)`);
-        } else {
-          toast(`Declined ${staff.short} (${code}®)`);
-        }
-      };
-      $("apprModal").classList.remove("hidden");
+
+      if ($("btnTriggerNativeInstall")) {
+        $("btnTriggerNativeInstall").onclick = async () => {
+          const ev = state.deferredInstallPrompt;
+          if (!ev) return;
+          ev.prompt();
+          try {
+            const choice = await ev.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              toast("Request Book installed on Home Screen!");
+              $("pwaModal").classList.add("hidden");
+            }
+          } catch (e) {}
+          state.deferredInstallPrompt = null;
+        };
+      }
+
+      $("pwaModal").classList.remove("hidden");
     }
 
+    /**
+     * Renders the automatic Install App banner ONLY for users who have not
+     * installed the PWA to their Home Screen yet (and haven't dismissed it).
+     */
+    function renderInstallBanner() {
+      const banner = $("installPromptBanner");
+      if (!banner) return;
+
+      if (state.isInstalled || state.installDismissed) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const tr = L();
+      const iconSrc = state.pwaIcons.i192 || drawPwaIconDataUrl(192);
+      const hasNative = !!state.deferredInstallPrompt;
+
+      banner.innerHTML = `
+        <div class="install-banner-info">
+          ${iconSrc ? `<img src="${iconSrc}" alt="App Icon" class="install-banner-icon" />` : ""}
+          <div>
+            <div style="font-size:14.5px; font-weight:800; color:var(--text-primary);">${esc(tr.installBannerTitle)}</div>
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:1px;">${esc(tr.installBannerDesc)}</div>
+          </div>
+        </div>
+        <div class="install-banner-actions">
+          <button id="btnBannerInstall" type="button" class="btn btn-primary btn-sm">
+            ${esc(hasNative ? tr.pwaNativeBtn : tr.installBtn)}
+          </button>
+          <button id="btnBannerDismiss" type="button" class="btn btn-soft btn-sm">${esc(tr.installLaterBtn)}</button>
+        </div>
+      `;
+
+      banner.classList.remove("hidden");
+
+      $("btnBannerInstall").onclick = async () => {
+        if (state.deferredInstallPrompt) {
+          const ev = state.deferredInstallPrompt;
+          ev.prompt();
+          try {
+            const choice = await ev.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              state.isInstalled = true;
+              $("btnInstallApp").classList.add("hidden");
+              banner.classList.add("hidden");
+              toast("Request Book installed on Home Screen!");
+            }
+          } catch (e) {}
+          state.deferredInstallPrompt = null;
+          renderInstallBanner();
+        } else {
+          openPwaModal();
+        }
+      };
+
+      $("btnBannerDismiss").onclick = () => {
+        state.installDismissed = true;
+        safeSetStorage(INSTALL_DISMISS_KEY, "1");
+        banner.classList.add("hidden");
+      };
+    }
+
+    window.addEventListener("beforeinstallprompt", (ev) => {
+      ev.preventDefault();
+      state.deferredInstallPrompt = ev;
+      renderInstallBanner();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      state.isInstalled = true;
+      state.deferredInstallPrompt = null;
+      $("btnInstallApp").classList.add("hidden");
+      renderInstallBanner();
+      toast("Request Book installed on Home Screen!");
+    });
+
     // =========================================================================
-    // 10. MASTER RENDER & EVENTS
+    // 10. MASTER RENDER & GLOBAL EVENT BINDINGS
     // =========================================================================
     function render() {
-      const wk = WEEKS[state.weekIdx];
+      const wk = curWeek();
       const evalW = evaluateWeek(wk);
       renderHeaderAndNav(wk, evalW);
       if (state.tab === "request") renderRequestTab(wk, evalW);
-      else if (state.tab === "book") renderBookTab(wk, evalW);
+      else if (state.tab === "book") renderLiveBookTab(wk, evalW);
       else if (state.tab === "roster") renderRosterTab(wk, evalW);
       else if (state.tab === "ratio") renderRatioTab();
       else if (state.tab === "guide") renderGuideTab();
     }
 
-    // Theme 3-way pill listeners + live OS system theme listener
-    document.querySelectorAll("[data-theme-mode]").forEach(btn => {
+    // Theme switcher
+    document.querySelectorAll("[data-theme-mode]").forEach((btn) => {
       btn.onclick = () => {
         state.themeMode = btn.dataset.themeMode;
         safeSetStorage(THEME_KEY, state.themeMode);
         applyTheme(state.themeMode);
+        if (state.tab === "ratio") renderRatioTab();
       };
     });
-    if (mediaDark && typeof mediaDark.addEventListener === "function") {
+    if (mediaDark && mediaDark.addEventListener) {
       mediaDark.addEventListener("change", () => {
         if (state.themeMode === "auto") applyTheme("auto");
       });
     }
 
+    // Language toggle
     $("btnLangEn").onclick = () => { state.lang = "en"; render(); };
     $("btnLangBm").onclick = () => { state.lang = "bm"; render(); };
-    $("btnRolePill").onclick = () => openSecModal();
+
+    // Role & Install buttons
+    $("btnRolePill").onclick = () => openSecurityModal();
     $("btnCloseSec").onclick = () => $("secModal").classList.add("hidden");
+    $("btnInstallApp").onclick = () => openPwaModal();
+    $("btnClosePwa").onclick = () => $("pwaModal").classList.add("hidden");
     $("btnCloseRem").onclick = () => $("bookRemModal").classList.add("hidden");
-    $("btnAckBook").onclick = () => $("bookRemModal").classList.add("hidden");
+    $("btnAckBook").onclick  = () => $("bookRemModal").classList.add("hidden");
+    $("btnCopySummary").onclick = () => copyTextSafe(state.lastRemSummary, "Summary copied!");
     $("btnCloseAppr").onclick = () => $("apprModal").classList.add("hidden");
     $("btnRefreshLive").onclick = () => bootstrapFromLiveApi(true);
 
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.onclick = () => { state.tab = b.dataset.tab; render(); };
-    });
-
+    // Week navigation
     $("monthFilter").onchange = (e) => {
       state.monthFilter = e.target.value;
-      const list = state.monthFilter === "ALL" ? WEEKS : WEEKS.filter(w => w.monthKey === state.monthFilter);
-      if (list.length && !list.some(w => w.idx === state.weekIdx)) state.weekIdx = list[0].idx;
+      render();
+    };
+    $("weekSelect").onchange = (e) => {
+      state.weekIdx = parseInt(e.target.value, 10);
       loadStaffDraft();
       render();
     };
-    $("weekSelect").onchange = (e) => { state.weekIdx = Number(e.target.value); loadStaffDraft(); render(); };
-    $("btnPrevWeek").onclick = () => { if (state.weekIdx > 0) { state.weekIdx--; loadStaffDraft(); render(); } };
-    $("btnNextWeek").onclick = () => { if (state.weekIdx < WEEKS.length - 1) { state.weekIdx++; loadStaffDraft(); render(); } };
+    $("btnPrevWeek").onclick = () => {
+      if (state.weekIdx > 0) { state.weekIdx--; loadStaffDraft(); render(); }
+    };
+    $("btnNextWeek").onclick = () => {
+      if (state.weekIdx < WEEKS.length - 1) { state.weekIdx++; loadStaffDraft(); render(); }
+    };
 
-    $("staffSelect").onchange = (e) => { state.staffId = e.target.value; loadStaffDraft(); render(); };
+    // Primary tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => { state.tab = btn.dataset.tab; render(); };
+    });
+
+    // Request tab controls
+    $("staffSelect").onchange = (e) => {
+      state.staffId = e.target.value;
+      loadStaffDraft();
+      renderRequestTab(curWeek(), evaluateWeek(curWeek()));
+    };
     $("remarksInput").oninput = (e) => { state.draftRemarks = e.target.value; };
     $("chkPendingReview").onchange = (e) => { state.draftPending = e.target.checked; };
     $("btnClearWeek").onclick = () => {
-      const staff = STAFF_MAP[state.staffId];
-      state.draftDays = ["", "", "", "", "", "", ""];
-      if (staff.type === "office") { state.draftDays[5] = "HRM"; state.draftDays[6] = "HKM"; }
-      render();
-    };
-
-    $("btnSubmitReq").onclick = async () => {
-      const wk = WEEKS[state.weekIdx];
-      const staff = STAFF_MAP[state.staffId];
-      const submittedDays = [...state.draftDays];
-
-      if (isLiveApiConfigured()) {
-        $("btnSubmitReq").disabled = true;
-        const res = await pushLiveAction({
-          action: "submitRequest",
-          weekLabel: wk.label,
-          cutoffMs: wk.cutoffMs,
-          staffId: state.staffId,
-          days: submittedDays,
-          remarks: state.draftRemarks.trim(),
-          pending: state.draftPending,
-          pin: state.authPin
-        });
-        $("btnSubmitReq").disabled = false;
-        if (!res || !res.ok) return;
-        loadStaffDraft();
-        render();
-        openBookReminderModal(wk, staff, submittedDays);
-        if (res.autoSynced > 0) toast(`Auto-synced ${res.autoSynced} cell(s) to 2027 Roster`);
-        return;
-      }
-
-      const now = new Date();
-      const ts = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-      const disp = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
-      const ex = wk.entries.find(e => e.staffId === state.staffId);
-      if (ex) {
-        ex.days = submittedDays;
-        ex.remarks = state.draftRemarks.trim();
-        ex.pending = state.draftPending;
+      if (!canEditWeek(curWeek())) return;
+      const st = STAFF_MAP[state.staffId];
+      if (st && st.type === "office") {
+        state.draftDays = ["", "", "", "", "", "HRM", "HKM"];
       } else {
-        wk.entries.push({
-          staffId: state.staffId,
-          loggedAt: ts,
-          dispDate: disp,
-          days: submittedDays,
-          remarks: state.draftRemarks.trim(),
-          inBook: false,
-          pending: state.draftPending
-        });
+        state.draftDays = ["", "", "", "", "", "", ""];
       }
-      render();
-      openBookReminderModal(wk, staff, submittedDays);
+      renderRequestTab(curWeek(), evaluateWeek(curWeek()));
     };
+    $("btnSubmitReq").onclick = () => handleSubmitRequest();
 
-    $("periodASel").onchange = (e) => { state.periodA = e.target.value; renderRatioTab(); };
-    $("periodBSel").onchange = (e) => { state.periodB = e.target.value; renderRatioTab(); };
+    // Ratio comparison selects
+    $("periodASel").onchange = (e) => { state.ratioPeriodA = e.target.value; renderRatioTab(); };
+    $("periodBSel").onchange = (e) => { state.ratioPeriodB = e.target.value; renderRatioTab(); };
 
-    // Global Enter & Escape key support for modals
+    // Global Enter & Escape key support across all modals
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!$("secModal").classList.contains("hidden")) $("secModal").classList.add("hidden");
         else if (!$("bookRemModal").classList.contains("hidden")) $("bookRemModal").classList.add("hidden");
         else if (!$("apprModal").classList.contains("hidden")) $("apprModal").classList.add("hidden");
+        else if (!$("pwaModal").classList.contains("hidden")) $("pwaModal").classList.add("hidden");
       } else if (e.key === "Enter") {
-        if (!$("bookRemModal").classList.contains("hidden")) {
-          e.preventDefault();
+        if (!$("secModal").classList.contains("hidden")) {
+          if ($("btnUnlockPin")) $("btnUnlockPin").click();
+          else if (document.activeElement === $("newPinInp") && $("btnChangeOwnPin")) $("btnChangeOwnPin").click();
+          else if (document.activeElement === $("resetHelperInp") && $("btnResetHelperPin")) $("btnResetHelperPin").click();
+        } else if (!$("bookRemModal").classList.contains("hidden")) {
           $("btnAckBook").click();
-        } else if (!$("apprModal").classList.contains("hidden")) {
-          e.preventDefault();
-          if ($("btnDoApprove")) $("btnDoApprove").click();
+        } else if (!$("apprModal").classList.contains("hidden") && $("btnApprOk")) {
+          $("btnApprOk").click();
         }
       }
     });
 
     // Initial boot
     applyTheme(state.themeMode);
+    initPwaSetup();
     loadStaffDraft();
     render();
     if (isLiveApiConfigured()) {
