@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f2952" />
+  <meta name="theme-color" content="#2d3ea8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Request Book" />
@@ -123,17 +123,48 @@
     }
 
     /* =========================================================================
-       2. LOCKED COBALT & CERULEAN HERO HEADER + FLOATING 53-WEEK NAVIGATOR
+       2. HARDCOVER REQUEST BOOK HERO HEADER + FLOATING 53-WEEK NAVIGATOR
        ========================================================================= */
     .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(95deg, #3c47c2 0%, #2468d6 34%, #0d9ee8 68%, #5b31a6 100%);
       color: #ffffff;
-      padding: 18px 18px 52px;
-      border-radius: 0;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+      padding: 18px 18px 54px;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 10px 28px rgba(24, 30, 92, 0.28);
+    }
+
+    /* Subtle hardcover bookbinding spine crease on the left + glossy lamination sheen */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(90deg,
+          rgba(255, 255, 255, 0.30) 0px,
+          rgba(16, 22, 74, 0.26) 5px,
+          rgba(255, 255, 255, 0.22) 10px,
+          rgba(16, 22, 74, 0.10) 15px,
+          transparent 24px),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 42%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-book-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
     }
 
     .hero-inner {
+      position: relative;
+      z-index: 2;
       max-width: 1120px;
       margin: 0 auto;
       display: flex;
@@ -151,11 +182,12 @@
     }
 
     .hero-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.10));
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 4px 14px rgba(15, 23, 72, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.36);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -163,19 +195,34 @@
       backdrop-filter: blur(8px);
     }
 
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      text-shadow: 0 1px 4px rgba(15, 23, 66, 0.35);
+      margin-bottom: 2px;
+    }
+
     .hero-title {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       font-weight: 800;
-      letter-spacing: -0.015em;
-      line-height: 1.2;
+      letter-spacing: -0.018em;
+      line-height: 1.18;
+      text-shadow: 0 1px 6px rgba(15, 23, 66, 0.32);
     }
 
     .hero-sub {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.84);
+      margin: 3px 0 0;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.92);
       font-weight: 500;
+      text-shadow: 0 1px 4px rgba(15, 23, 66, 0.28);
     }
 
     .hero-controls {
@@ -1056,29 +1103,31 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      cursor: pointer;
     }
 
     .photo-thumb-lbl {
       position: absolute;
       bottom: 0;
       inset-inline: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.68);
       color: #fff;
       font-size: 0.62rem;
       font-weight: 700;
       text-align: center;
       padding: 2px 0;
+      cursor: pointer;
     }
 
     .photo-thumb-rm {
       position: absolute;
       top: 3px;
       right: 3px;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 999px;
       border: none;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       color: #ffffff;
       font-size: 0.68rem;
       cursor: pointer;
@@ -1089,7 +1138,7 @@
       top: 3px;
       left: 3px;
       width: 22px;
-      height: 20px;
+      height: 22px;
       border-radius: 999px;
       border: none;
       background: rgba(2, 132, 199, 0.92);
@@ -1100,6 +1149,174 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .photo-thumb-crop {
+      position: absolute;
+      bottom: 22px;
+      right: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 41, 82, 0.88);
+      color: #ffffff;
+      font-size: 0.7rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Interactive Photo Viewer, Zoom & Crop Editor */
+    .pe-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .pe-seg {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .pe-seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .pe-seg button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .pe-stage {
+      position: relative;
+      width: 100%;
+      height: min(52vh, 390px);
+      background: #09111f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .pe-frame-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .pe-frame-box img {
+      display: block;
+      max-width: 100%;
+      max-height: min(50vh, 376px);
+      width: auto;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .pe-crop-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .pe-crop-box {
+      position: absolute;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(9, 17, 31, 0.58);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .pe-crop-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+    }
+
+    .pe-handle {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 -14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      z-index: 3;
+    }
+
+    .pe-handle::after {
+      content: "";
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2.5px solid #0284c7;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .pe-handle[data-dir="nw"] { left: 0%; top: 0%; cursor: nwse-resize; }
+    .pe-handle[data-dir="ne"] { left: 100%; top: 0%; cursor: nesw-resize; }
+    .pe-handle[data-dir="sw"] { left: 0%; top: 100%; cursor: nesw-resize; }
+    .pe-handle[data-dir="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+
+    .pe-zoom-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 9px;
+    }
+
+    .pe-zoom-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .pe-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     .progress-track {
@@ -1215,7 +1432,7 @@
 
       .hero {
         padding: 14px 12px 44px;
-        border-radius: 0;
+        border-radius: 0 0 20px 20px;
       }
 
       .hero-title {
@@ -1297,13 +1514,17 @@
 
       .hero {
         padding: 8px 14px 28px;
-        border-radius: 0;
+        border-radius: 0 0 18px 18px;
       }
 
       .hero-icon {
         width: 34px;
         height: 34px;
         border-radius: 10px;
+      }
+
+      .hero-eyebrow {
+        display: none;
       }
 
       .hero-title {
@@ -1373,9 +1594,93 @@
 </head>
 <body>
   <!-- =========================================================================
-       COBALT & CERULEAN HERO HEADER
+       HARDCOVER REQUEST BOOK HERO HEADER (BLUE FLORAL SCROLL + PURPLE CURVE)
        ========================================================================= -->
   <header class="hero">
+    <!-- Vector Hardcover Book Artwork inspired by the physical Greenhill Request Book -->
+    <svg class="hero-book-art" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="rbCoverBlue" x1="0%" y1="0%" x2="82%" y2="25%">
+          <stop offset="0%" stop-color="#3f4bc9" />
+          <stop offset="32%" stop-color="#2c66d8" />
+          <stop offset="68%" stop-color="#0b9ce8" />
+          <stop offset="100%" stop-color="#1cb2f2" />
+        </linearGradient>
+        <linearGradient id="rbCoverPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6b3fb8" />
+          <stop offset="55%" stop-color="#5a2ea6" />
+          <stop offset="100%" stop-color="#48218a" />
+        </linearGradient>
+        <linearGradient id="rbCurveEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7ce0ff" stop-opacity="0.92" />
+          <stop offset="50%" stop-color="#4fc8ff" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#78dcff" stop-opacity="0.85" />
+        </linearGradient>
+        <clipPath id="rbPurpleClip">
+          <path d="M 855,0 C 925,68 900,152 818,220 L 1200,220 L 1200,0 Z" />
+        </clipPath>
+        <clipPath id="rbBlueClip">
+          <path d="M 0,0 L 855,0 C 925,68 900,152 818,220 L 0,220 Z" />
+        </clipPath>
+      </defs>
+
+      <!-- Main Indigo-to-Cerulean Hardcover Base -->
+      <rect width="1200" height="220" fill="url(#rbCoverBlue)" />
+
+      <!-- Translucent Botanical Floral Scrollwork & Tulips (Blue Area) -->
+      <g clip-path="url(#rbBlueClip)" fill="none" stroke="#8fe3ff" stroke-linecap="round" stroke-linejoin="round" opacity="0.28">
+        <!-- Main sweeping S-vine -->
+        <path d="M 55,215 C 145,175 190,115 268,96 C 355,75 415,152 512,135 C 605,118 655,34 765,42 C 815,46 848,72 868,108" stroke-width="11" />
+        <!-- Upper-left decorative spiral curl -->
+        <path d="M 248,102 C 202,42 128,22 92,56 C 64,82 88,124 128,116 C 154,111 162,88 145,76" stroke-width="9" />
+        <!-- Center curling tendril -->
+        <path d="M 418,124 C 388,60 442,10 502,26 C 544,38 548,84 510,94 C 484,100 470,78 484,62" stroke-width="8.5" />
+        <!-- Lower-middle swirl -->
+        <path d="M 332,120 C 308,176 355,212 414,202 C 452,196 462,164 434,154" stroke-width="8" />
+        <!-- Right-side ascending blossom stem -->
+        <path d="M 622,92 C 672,148 738,185 812,168 C 846,160 858,132 835,114" stroke-width="8" />
+
+        <!-- Stylized Ornamental Leaves & Tulip Blossoms -->
+        <g fill="#8fe3ff" stroke="none">
+          <!-- Large left tulip blossom -->
+          <path d="M 192,154 C 168,132 166,102 186,88 C 194,108 206,110 218,90 C 232,108 232,134 208,154 Z" />
+          <ellipse cx="200" cy="161" rx="14" ry="5" />
+          <!-- Top-center ornamental leaf cluster -->
+          <path d="M 285,84 C 304,44 352,32 372,46 C 344,68 320,86 285,84 Z" />
+          <path d="M 312,102 C 346,86 382,92 396,112 C 364,120 332,118 312,102 Z" />
+          <!-- Center-right fleur tulip -->
+          <path d="M 578,108 C 562,72 574,38 598,28 C 602,54 614,56 628,32 C 646,48 648,80 618,108 Z" />
+          <ellipse cx="600" cy="116" rx="16" ry="5.5" />
+          <!-- Large sweeping right-top blossom (near the purple curve) -->
+          <path d="M 744,82 C 728,44 748,14 774,6 C 776,34 790,38 808,14 C 828,34 824,66 786,88 Z" />
+          <path d="M 678,144 C 712,124 752,128 770,152 C 734,162 700,162 678,144 Z" />
+          <!-- Bottom-left leaf flourish -->
+          <path d="M 86,188 C 118,164 156,166 174,188 C 142,202 108,204 86,188 Z" />
+          <!-- Small accent petals -->
+          <path d="M 484,158 C 510,142 544,148 556,168 C 526,176 500,174 484,158 Z" />
+        </g>
+      </g>
+
+      <!-- Right Sweeping Royal Purple Panel -->
+      <path d="M 855,0 C 925,68 900,152 818,220 L 1200,220 L 1200,0 Z" fill="url(#rbCoverPurple)" />
+
+      <!-- Delicate Organic Cloud / Contour Line Filigree inside Purple Panel -->
+      <g clip-path="url(#rbPurpleClip)" fill="none" stroke="#d8b4fe" stroke-width="1.35" opacity="0.34">
+        <path d="M 850,24 C 885,8 910,36 942,22 C 974,8 996,42 1034,26 C 1072,10 1098,44 1138,24 C 1168,10 1188,28 1212,18" />
+        <path d="M 872,64 C 906,46 926,82 964,62 C 1002,42 1020,86 1062,64 C 1104,42 1126,78 1166,58 C 1186,48 1200,62 1215,54" />
+        <path d="M 880,108 C 918,88 942,126 984,104 C 1026,82 1052,124 1094,102 C 1136,80 1158,122 1205,98" />
+        <path d="M 852,152 C 890,132 916,170 958,148 C 1000,126 1028,168 1072,146 C 1116,124 1142,166 1188,144 C 1202,138 1210,148 1220,142" />
+        <path d="M 816,196 C 858,176 888,214 932,190 C 976,166 1008,212 1054,188 C 1100,164 1130,210 1178,186 C 1196,176 1210,192 1224,184" />
+        <!-- Soft organic loop accents -->
+        <path d="M 946,34 C 962,56 934,74 950,96 C 966,118 938,142 956,168" />
+        <path d="M 1066,22 C 1084,48 1052,74 1072,102 C 1090,128 1062,156 1082,188" />
+        <path d="M 1152,38 C 1168,66 1140,94 1158,124 C 1174,150 1148,176 1164,208" />
+      </g>
+
+      <!-- Crisp Light-Cyan Sweeping Curve Divider Rim -->
+      <path d="M 855,0 C 925,68 900,152 818,220" fill="none" stroke="url(#rbCurveEdge)" stroke-width="6.5" />
+    </svg>
+
     <div class="hero-inner">
       <div class="hero-brand">
         <div class="hero-icon" aria-hidden="true">
@@ -1385,6 +1690,7 @@
           </svg>
         </div>
         <div>
+          <div class="hero-eyebrow">UNIT PORTER / UNIT PPK • HQE II</div>
           <h1 class="hero-title" data-i18n="appTitle">Unit Porter HQE II — Digital Request Book</h1>
           <p class="hero-sub">Hospital Queen Elizabeth II • Ext: 1240</p>
         </div>
@@ -1856,10 +2162,10 @@
         <button type="button" class="btn" onclick="document.getElementById('scanGalleryInput').click()">🖼️ Pick Photos (Bulk)</button>
       </div>
 
-      <!-- Queued Photo Strip (with ↻ Rotate 90° & ✕ Remove) -->
+      <!-- Queued Photo Strip (Tap photo to View/Zoom/Crop, ↻ Rotate 90°, ✕ Remove) -->
       <div id="photoQueueSection" class="hidden" style="margin-top:10px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span style="font-size:0.76rem;font-weight:700;">Queued Pages (<span id="photoQueueCount">0</span>) • Tap ↻ if sideways</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:0.76rem;font-weight:700;">Queued Pages (<span id="photoQueueCount">0</span>) • Tap photo to View, Zoom &amp; Crop</span>
           <button type="button" class="btn btn-sm" onclick="clearPhotoQueue()">Clear Photos</button>
         </div>
         <div id="photoQueueStrip" class="photo-queue-strip"></div>
@@ -1962,6 +2268,79 @@
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" id="saveReqDateBtn" class="btn btn-primary" style="flex:1;" onclick="saveEditedRequestDate()">Save Date</button>
         <button type="button" class="btn" onclick="closeModal('editDateModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 7: PHOTO VIEWER, ZOOM & CROP EDITOR
+       ========================================================================= -->
+  <div id="photoEditorModal" class="modal-backdrop hidden" style="z-index:1060;">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-hdr">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 class="modal-title" id="peTitle">📷 Photo Viewer &amp; Crop</h3>
+          <span id="peDimsBadge" class="pill pill-neutral" style="font-size:0.68rem;">100%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button type="button" id="pePrevBtn" class="btn btn-sm" onclick="stepPhotoEditor(-1)" aria-label="Previous Photo">‹</button>
+          <button type="button" id="peNextBtn" class="btn btn-sm" onclick="stepPhotoEditor(1)" aria-label="Next Photo">›</button>
+          <button class="modal-close" type="button" onclick="closePhotoEditor()">✕</button>
+        </div>
+      </div>
+
+      <div class="pe-mode-bar">
+        <div class="pe-seg" role="group" aria-label="Editor Mode">
+          <button type="button" id="peModeZoomBtn" class="active" onclick="setPhotoEditorMode('zoom')">🔍 View &amp; Zoom</button>
+          <button type="button" id="peModeCropBtn" onclick="setPhotoEditorMode('crop')">✂ Crop Area</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="rotateEditorPhoto()">↻ Rotate 90°</button>
+          <button type="button" class="btn btn-sm" onclick="revertEditorPhoto()">↺ Original</button>
+        </div>
+      </div>
+
+      <!-- Interactive Stage -->
+      <div id="photoEditorStage" class="pe-stage">
+        <div id="photoFrameBox" class="pe-frame-box">
+          <img id="photoEditorImg" alt="Request Book Photo Preview" />
+          <div id="cropOverlay" class="pe-crop-layer hidden">
+            <div id="cropBox" class="pe-crop-box" data-dir="move">
+              <div class="pe-crop-grid"></div>
+              <div class="pe-handle" data-dir="nw"></div>
+              <div class="pe-handle" data-dir="ne"></div>
+              <div class="pe-handle" data-dir="sw"></div>
+              <div class="pe-handle" data-dir="se"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zoom Controls (Visible in View & Zoom Mode) -->
+      <div id="peZoomBar" class="pe-zoom-bar">
+        <button type="button" class="btn btn-sm" onclick="adjustEditorZoom(-0.35)" aria-label="Zoom Out">−</button>
+        <input id="peZoomSlider" type="range" min="1" max="4" step="0.05" value="1" oninput="setEditorZoom(Number(this.value))" aria-label="Zoom Level" />
+        <button type="button" class="btn btn-sm" onclick="adjustEditorZoom(0.35)" aria-label="Zoom In">+</button>
+        <span id="peZoomPct" style="font-size:0.74rem;font-weight:800;min-width:42px;text-align:right;">100%</span>
+        <button type="button" class="btn btn-sm" onclick="resetEditorView()">Reset</button>
+      </div>
+
+      <!-- Crop Quick Controls (Visible in Crop Mode) -->
+      <div id="peCropHintBar" class="pe-zoom-bar hidden" style="justify-content:space-between;flex-wrap:wrap;">
+        <span style="font-size:0.73rem;color:var(--text-sec);font-weight:600;">Drag corners to resize or drag inside to move crop frame.</span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="btn btn-sm" onclick="setCropPreset('full')">Full</button>
+          <button type="button" class="btn btn-sm" onclick="setCropPreset('top')">Top ½</button>
+          <button type="button" class="btn btn-sm" onclick="setCropPreset('bottom')">Bottom ½</button>
+        </div>
+      </div>
+
+      <div class="pe-actions-bar">
+        <span id="peHelperTip" style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">Pinch or drag to pan when zoomed in.</span>
+        <div style="display:flex;gap:7px;">
+          <button type="button" id="peApplyCropBtn" class="btn btn-ok hidden" onclick="applyEditorCrop()">✓ Apply Crop</button>
+          <button type="button" class="btn btn-primary" onclick="closePhotoEditor()">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3651,6 +4030,7 @@
       return {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         name: file.name || "Page",
+        origDataUrl: outUrl,
         dataUrl: outUrl,
         base64: outUrl.split(",")[1],
         mimeType: "image/jpeg"
@@ -3721,12 +4101,371 @@
 
       strip.innerHTML = state.scanPhotos.map((p, i) => `
         <div class="photo-thumb-card">
-          <img src="${p.dataUrl}" alt="Page ${i + 1}" />
+          <img src="${p.dataUrl}" alt="Page ${i + 1}" title="Tap to View, Zoom & Crop" onclick="openPhotoEditor(${i})" />
           <button type="button" class="photo-thumb-rot" title="Rotate 90°" onclick="rotateQueuedPhoto(${i})">↻</button>
           <button type="button" class="photo-thumb-rm" title="Remove" onclick="removeQueuedPhoto(${i})">✕</button>
-          <div class="photo-thumb-lbl">Page ${i + 1}</div>
+          <button type="button" class="photo-thumb-crop" title="View, Zoom & Crop" onclick="openPhotoEditor(${i})">✂</button>
+          <div class="photo-thumb-lbl" onclick="openPhotoEditor(${i})">Page ${i + 1}</div>
         </div>
       `).join("");
+    }
+
+    // =========================================================================
+    // 14B. INTERACTIVE PHOTO VIEWER, PINCH-TO-ZOOM & CROP CONTROLLER
+    // =========================================================================
+    const peState = {
+      idx: -1,
+      mode: "zoom", // "zoom" | "crop"
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      crop: { x: 0.06, y: 0.06, w: 0.88, h: 0.88 },
+      pointers: new Map(),
+      pinchStartDist: 0,
+      pinchStartZoom: 1,
+      dragStartX: 0,
+      dragStartY: 0,
+      panStartX: 0,
+      panStartY: 0,
+      cropDragDir: null,
+      cropStartRect: null,
+      cropStartBox: null,
+      lastTapMs: 0,
+      listenersBound: false
+    };
+
+    function openPhotoEditor(idx) {
+      if (idx < 0 || idx >= state.scanPhotos.length) return;
+      peState.idx = idx;
+      peState.mode = "zoom";
+      peState.zoom = 1;
+      peState.panX = 0;
+      peState.panY = 0;
+      peState.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      bindPhotoEditorListeners();
+      loadPhotoIntoEditor();
+      openModal("photoEditorModal");
+    }
+
+    function closePhotoEditor() {
+      peState.pointers.clear();
+      peState.cropDragDir = null;
+      closeModal("photoEditorModal");
+    }
+
+    function stepPhotoEditor(delta) {
+      if (!state.scanPhotos.length) return;
+      const next = (peState.idx + delta + state.scanPhotos.length) % state.scanPhotos.length;
+      peState.idx = next;
+      peState.zoom = 1;
+      peState.panX = 0;
+      peState.panY = 0;
+      peState.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      loadPhotoIntoEditor();
+    }
+
+    function loadPhotoIntoEditor() {
+      const item = state.scanPhotos[peState.idx];
+      if (!item) return;
+      const total = state.scanPhotos.length;
+      document.getElementById("peTitle").textContent = `📷 Page ${peState.idx + 1} of ${total}`;
+      document.getElementById("pePrevBtn").classList.toggle("hidden", total <= 1);
+      document.getElementById("peNextBtn").classList.toggle("hidden", total <= 1);
+
+      const img = document.getElementById("photoEditorImg");
+      img.onload = () => {
+        document.getElementById("peDimsBadge").textContent = `${img.naturalWidth}×${img.naturalHeight}px`;
+        updatePhotoEditorUi();
+      };
+      img.src = item.dataUrl;
+      updatePhotoEditorUi();
+    }
+
+    function setPhotoEditorMode(mode) {
+      peState.mode = mode === "crop" ? "crop" : "zoom";
+      if (peState.mode === "crop") {
+        // Fit full page cleanly so crop handles align 1:1 with the image
+        peState.zoom = 1;
+        peState.panX = 0;
+        peState.panY = 0;
+      }
+      updatePhotoEditorUi();
+    }
+
+    function clampEditorPan() {
+      const stage = document.getElementById("photoEditorStage");
+      const img = document.getElementById("photoEditorImg");
+      if (!stage || !img) return;
+      const maxX = Math.max(0, (img.clientWidth * peState.zoom - stage.clientWidth) / 2 + 40);
+      const maxY = Math.max(0, (img.clientHeight * peState.zoom - stage.clientHeight) / 2 + 40);
+      if (peState.zoom <= 1) {
+        peState.panX = 0;
+        peState.panY = 0;
+      } else {
+        peState.panX = Math.max(-maxX, Math.min(maxX, peState.panX));
+        peState.panY = Math.max(-maxY, Math.min(maxY, peState.panY));
+      }
+    }
+
+    function setEditorZoom(val) {
+      peState.zoom = Math.max(1, Math.min(4, Number(val) || 1));
+      clampEditorPan();
+      updatePhotoEditorUi();
+    }
+
+    function adjustEditorZoom(delta) {
+      setEditorZoom(Math.round((peState.zoom + delta) * 20) / 20);
+    }
+
+    function resetEditorView() {
+      peState.zoom = 1;
+      peState.panX = 0;
+      peState.panY = 0;
+      updatePhotoEditorUi();
+    }
+
+    function setCropPreset(preset) {
+      if (preset === "full") peState.crop = { x: 0.02, y: 0.02, w: 0.96, h: 0.96 };
+      else if (preset === "top") peState.crop = { x: 0.03, y: 0.02, w: 0.94, h: 0.50 };
+      else if (preset === "bottom") peState.crop = { x: 0.03, y: 0.48, w: 0.94, h: 0.50 };
+      updatePhotoEditorUi();
+    }
+
+    function updatePhotoEditorUi() {
+      const isCrop = peState.mode === "crop";
+      document.getElementById("peModeZoomBtn").classList.toggle("active", !isCrop);
+      document.getElementById("peModeCropBtn").classList.toggle("active", isCrop);
+      document.getElementById("cropOverlay").classList.toggle("hidden", !isCrop);
+      document.getElementById("peZoomBar").classList.toggle("hidden", isCrop);
+      document.getElementById("peCropHintBar").classList.toggle("hidden", !isCrop);
+      document.getElementById("peApplyCropBtn").classList.toggle("hidden", !isCrop);
+
+      document.getElementById("peHelperTip").textContent = isCrop
+        ? "Frame only the Request Book table, then tap Apply Crop."
+        : "Pinch, scroll, or drag to inspect handwritten dates & remarks.";
+
+      const frame = document.getElementById("photoFrameBox");
+      if (frame) {
+        frame.style.transform = isCrop
+          ? "translate(0px, 0px) scale(1)"
+          : `translate(${peState.panX}px, ${peState.panY}px) scale(${peState.zoom})`;
+      }
+
+      const slider = document.getElementById("peZoomSlider");
+      const pct = document.getElementById("peZoomPct");
+      if (slider) slider.value = String(peState.zoom);
+      if (pct) pct.textContent = `${Math.round(peState.zoom * 100)}%`;
+
+      const cBox = document.getElementById("cropBox");
+      if (cBox && isCrop) {
+        const c = peState.crop;
+        cBox.style.left = `${(c.x * 100).toFixed(2)}%`;
+        cBox.style.top = `${(c.y * 100).toFixed(2)}%`;
+        cBox.style.width = `${(c.w * 100).toFixed(2)}%`;
+        cBox.style.height = `${(c.h * 100).toFixed(2)}%`;
+      }
+    }
+
+    async function rotateEditorPhoto() {
+      if (peState.idx < 0 || !state.scanPhotos[peState.idx]) return;
+      await rotateQueuedPhoto(peState.idx);
+      peState.zoom = 1;
+      peState.panX = 0;
+      peState.panY = 0;
+      peState.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      loadPhotoIntoEditor();
+      showToast("Rotated 90° ✓");
+    }
+
+    function revertEditorPhoto() {
+      const item = state.scanPhotos[peState.idx];
+      if (!item || !item.origDataUrl) return;
+      item.dataUrl = item.origDataUrl;
+      item.base64 = item.origDataUrl.split(",")[1];
+      peState.zoom = 1;
+      peState.panX = 0;
+      peState.panY = 0;
+      peState.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      renderPhotoQueue();
+      loadPhotoIntoEditor();
+      showToast("Reverted to original photo ✓");
+    }
+
+    async function applyEditorCrop() {
+      const item = state.scanPhotos[peState.idx];
+      if (!item) return;
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = item.dataUrl;
+        });
+
+        const c = peState.crop;
+        const sx = Math.max(0, Math.round(c.x * img.naturalWidth));
+        const sy = Math.max(0, Math.round(c.y * img.naturalHeight));
+        const sw = Math.max(24, Math.min(img.naturalWidth - sx, Math.round(c.w * img.naturalWidth)));
+        const sh = Math.max(24, Math.min(img.naturalHeight - sy, Math.round(c.h * img.naturalHeight)));
+
+        const maxDim = 1200;
+        const scale = Math.min(1, maxDim / Math.max(sw, sh));
+        const tw = Math.max(24, Math.round(sw * scale));
+        const th = Math.max(24, Math.round(sh * scale));
+
+        const cvs = document.createElement("canvas");
+        cvs.width = tw;
+        cvs.height = th;
+        const ctx = cvs.getContext("2d");
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+
+        const nextUrl = cvs.toDataURL("image/jpeg", 0.82);
+        item.dataUrl = nextUrl;
+        item.base64 = nextUrl.split(",")[1];
+
+        peState.crop = { x: 0.05, y: 0.05, w: 0.90, h: 0.90 };
+        peState.mode = "zoom";
+        peState.zoom = 1;
+        peState.panX = 0;
+        peState.panY = 0;
+
+        renderPhotoQueue();
+        loadPhotoIntoEditor();
+        showToast(`Photo cropped (${tw}×${th}px) ✓`);
+      } catch (err) {
+        logClientError("applyCrop", err.message || String(err));
+        showToast("Could not crop photo.");
+      }
+    }
+
+    function bindPhotoEditorListeners() {
+      if (peState.listenersBound) return;
+      peState.listenersBound = true;
+
+      const stage = document.getElementById("photoEditorStage");
+      const cropOverlay = document.getElementById("cropOverlay");
+
+      // Mouse wheel zoom inside stage
+      stage.addEventListener("wheel", (e) => {
+        if (peState.mode !== "zoom") return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.2 : -0.2;
+        adjustEditorZoom(delta);
+      }, { passive: false });
+
+      // Stage pointer events: 1-finger pan, 2-finger pinch zoom, double-tap toggle zoom
+      stage.addEventListener("pointerdown", (e) => {
+        if (peState.mode !== "zoom") return;
+        stage.setPointerCapture(e.pointerId);
+        peState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (peState.pointers.size === 1) {
+          const now = Date.now();
+          if (now - peState.lastTapMs < 280) {
+            peState.lastTapMs = 0;
+            setEditorZoom(peState.zoom > 1.2 ? 1 : 2.2);
+            return;
+          }
+          peState.lastTapMs = now;
+          peState.dragStartX = e.clientX;
+          peState.dragStartY = e.clientY;
+          peState.panStartX = peState.panX;
+          peState.panStartY = peState.panY;
+        } else if (peState.pointers.size === 2) {
+          const pts = Array.from(peState.pointers.values());
+          peState.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          peState.pinchStartZoom = peState.zoom;
+        }
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (peState.mode !== "zoom" || !peState.pointers.has(e.pointerId)) return;
+        peState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (peState.pointers.size === 2) {
+          const pts = Array.from(peState.pointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          setEditorZoom(peState.pinchStartZoom * (dist / peState.pinchStartDist));
+        } else if (peState.pointers.size === 1 && peState.zoom > 1) {
+          peState.panX = peState.panStartX + (e.clientX - peState.dragStartX);
+          peState.panY = peState.panStartY + (e.clientY - peState.dragStartY);
+          clampEditorPan();
+          updatePhotoEditorUi();
+        }
+      });
+
+      const endStagePtr = (e) => {
+        peState.pointers.delete(e.pointerId);
+        if (peState.pointers.size === 1) {
+          const rem = Array.from(peState.pointers.values())[0];
+          peState.dragStartX = rem.x;
+          peState.dragStartY = rem.y;
+          peState.panStartX = peState.panX;
+          peState.panStartY = peState.panY;
+        }
+      };
+      stage.addEventListener("pointerup", endStagePtr);
+      stage.addEventListener("pointercancel", endStagePtr);
+
+      // Crop Overlay pointer events: resize corners or drag frame
+      cropOverlay.addEventListener("pointerdown", (e) => {
+        if (peState.mode !== "crop") return;
+        const target = e.target.closest("[data-dir]");
+        if (!target) return;
+        e.stopPropagation();
+        cropOverlay.setPointerCapture(e.pointerId);
+        peState.cropDragDir = target.getAttribute("data-dir");
+        peState.dragStartX = e.clientX;
+        peState.dragStartY = e.clientY;
+        peState.cropStartRect = cropOverlay.getBoundingClientRect();
+        peState.cropStartBox = Object.assign({}, peState.crop);
+      });
+
+      cropOverlay.addEventListener("pointermove", (e) => {
+        if (!peState.cropDragDir || !peState.cropStartRect) return;
+        e.stopPropagation();
+        const r = peState.cropStartRect;
+        if (r.width < 10 || r.height < 10) return;
+
+        const dx = (e.clientX - peState.dragStartX) / r.width;
+        const dy = (e.clientY - peState.dragStartY) / r.height;
+        const b = peState.cropStartBox;
+        const minSize = 0.12;
+
+        let nx = b.x, ny = b.y, nw = b.w, nh = b.h;
+        const dir = peState.cropDragDir;
+
+        if (dir === "move") {
+          nx = Math.max(0, Math.min(1 - b.w, b.x + dx));
+          ny = Math.max(0, Math.min(1 - b.h, b.y + dy));
+        } else {
+          if (dir.includes("w")) {
+            const maxLeft = b.x + b.w - minSize;
+            nx = Math.max(0, Math.min(maxLeft, b.x + dx));
+            nw = (b.x + b.w) - nx;
+          }
+          if (dir.includes("e")) {
+            nw = Math.max(minSize, Math.min(1 - b.x, b.w + dx));
+          }
+          if (dir.includes("n")) {
+            const maxTop = b.y + b.h - minSize;
+            ny = Math.max(0, Math.min(maxTop, b.y + dy));
+            nh = (b.y + b.h) - ny;
+          }
+          if (dir.includes("s")) {
+            nh = Math.max(minSize, Math.min(1 - b.y, b.h + dy));
+          }
+        }
+
+        peState.crop = { x: nx, y: ny, w: nw, h: nh };
+        updatePhotoEditorUi();
+      });
+
+      const endCropPtr = () => {
+        peState.cropDragDir = null;
+      };
+      cropOverlay.addEventListener("pointerup", endCropPtr);
+      cropOverlay.addEventListener("pointercancel", endCropPtr);
     }
 
     function formatScannedRemarkClient(raw) {
