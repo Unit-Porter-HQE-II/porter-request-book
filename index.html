@@ -297,8 +297,10 @@
 
     /* Main Shell & Floating Week Card */
     .app-shell {
+      position: relative;
+      z-index: 5;
       max-width: 1120px;
-      margin: -36px auto 0;
+      margin: -30px auto 0;
       padding: 0 14px;
     }
 
@@ -1431,7 +1433,7 @@
       }
 
       .hero {
-        padding: 14px 12px 44px;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 38px;
         border-radius: 0 0 20px 20px;
       }
 
@@ -1444,8 +1446,21 @@
       }
 
       .app-shell {
-        margin-top: -30px;
+        margin-top: -22px;
         padding: 0 10px;
+      }
+
+      .month-select {
+        width: 100%;
+      }
+
+      .week-pills-row {
+        gap: 5px;
+      }
+
+      .week-pills-row .pill {
+        font-size: 0.67rem;
+        padding: 3px 7px;
       }
 
       select, input {
@@ -1536,7 +1551,7 @@
       }
 
       .app-shell {
-        margin-top: -18px;
+        margin-top: -16px;
         padding: 0 12px;
       }
 
@@ -2530,6 +2545,7 @@
       pin: "",
       activeTab: "request",
       weekIdx: 0,
+      userPickedWeek: false,
       monthFilter: "ALL",
       selectedStaffId: "HAZMIL",
       selectedDayIdx: 0,
@@ -2949,9 +2965,12 @@
         state.isOnlineSync = true;
 
         saveLocalCache();
-        if (selectOpenWeekOnBoot) {
+        if (selectOpenWeekOnBoot && !state.userPickedWeek) {
           const openIdx = WEEKS.findIndex((w) => state.serverNowMs <= w.cutoffMs);
-          if (openIdx >= 0) state.weekIdx = openIdx;
+          if (openIdx >= 0) {
+            state.weekIdx = openIdx;
+            populateWeekSelect();
+          }
         }
 
         setSyncPill("● Live 2027 Sync", "pill-ok");
@@ -3025,6 +3044,7 @@
     }
 
     function onMonthFilterChange(val) {
+      state.userPickedWeek = true;
       state.monthFilter = val;
       populateWeekSelect();
       loadDraftForCurrentSelection();
@@ -3033,6 +3053,7 @@
 
     function selectWeek(idx) {
       if (idx < 0 || idx >= WEEKS.length) return;
+      state.userPickedWeek = true;
       state.weekIdx = idx;
       if (state.monthFilter !== "ALL" && WEEKS[idx].monthKey !== state.monthFilter) {
         state.monthFilter = "ALL";
