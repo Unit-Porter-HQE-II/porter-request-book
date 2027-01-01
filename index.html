@@ -1800,9 +1800,26 @@
         </button>
       </div>
 
+      <!-- PIC Quick Role Switcher (shown once unlocked with PIC PIN so you can switch between PIC & Helper anytime) -->
+      <div id="picViewSwitchBox" class="hidden" style="background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:12px;padding:10px;margin-bottom:12px;">
+        <label for="picActiveViewSelect" style="display:block;font-size:0.74rem;font-weight:800;color:var(--ok-text);margin-bottom:5px;">
+          🛡️ PIC Master Access — Switch Active Mode
+        </label>
+        <select id="picActiveViewSelect" class="select-input" onchange="switchPicActiveRole(this.value)">
+          <option value="pic">🛡️ PIC Roster (Full Control — includes all Helper tools)</option>
+          <option value="helper">📗 Book Helper Mode (Helper tools only)</option>
+        </select>
+      </div>
+
       <div id="pinUnlockSection">
-        <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">
-          Enter your 4-digit PIN — role is auto-detected: <strong>PIC Roster</strong> (Full Control) or <strong>Book Helper</strong>.
+        <label for="unlockRoleSelect" style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:4px;">Select Role</label>
+        <select id="unlockRoleSelect" class="select-input" style="margin-bottom:8px;">
+          <option value="pic">🛡️ PIC Roster (Full Control — includes Helper)</option>
+          <option value="helper">📗 Book Helper</option>
+        </select>
+
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:8px;">
+          PIC PIN grants full control and can unlock <strong>both</strong> PIC Roster &amp; Book Helper. Helper PIN unlocks Book Helper only.
         </div>
 
         <label for="pinInput" style="font-size:0.76rem;font-weight:700;">4-Digit PIN</label>
@@ -1814,10 +1831,10 @@
         </div>
       </div>
 
-      <!-- Biometric Security Enrollment / Management -->
-      <div id="bioManageBox" class="hidden" style="margin-top:12px;background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:10px;">
+      <!-- Biometric Security Enrollment / Management (Always Visible) -->
+      <div id="bioManageBox" style="margin-top:12px;background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div>
+          <div style="flex:1;min-width:180px;">
             <div style="font-size:0.79rem;font-weight:800;">👆 Biometric Security (Fingerprint / Face ID)</div>
             <div id="bioStatusText" style="font-size:0.71rem;color:var(--text-muted);margin-top:2px;">Checking device biometric support...</div>
           </div>
@@ -1825,6 +1842,9 @@
             <button type="button" id="bioEnableBtn" class="btn btn-sm btn-primary hidden" onclick="enrollBiometricForCurrentRole()">Enable Biometrics</button>
             <button type="button" id="bioRemoveBtn" class="btn btn-sm btn-danger hidden" onclick="removeBiometricEnrollment()">Remove</button>
           </div>
+        </div>
+        <div style="font-size:0.68rem;color:var(--text-muted);margin-top:7px;padding-top:6px;border-top:1px dashed var(--border-soft);line-height:1.35;">
+          🔒 <strong>Privacy:</strong> Fingerprint / Face ID is verified locally by your phone's security chip only. Zero biometric data is ever collected, stored, or sent to Google Sheets or any server.
         </div>
       </div>
 
@@ -1849,6 +1869,16 @@
           <div style="display:flex;gap:8px;margin-top:8px;">
             <input id="resetHelperPinInput" name="porter_reset_helper" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-lpignore="true" class="remarks-input pin-mask-input" placeholder="New Helper PIN" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" />
             <button type="button" class="btn btn-sm btn-ok" onclick="submitResetHelperPin()">Reset</button>
+          </div>
+        </details>
+        <details style="margin-top:8px;">
+          <summary style="font-size:0.78rem;font-weight:700;cursor:pointer;color:var(--primary);">🌐 PIC: Live Apps Script Web App URL</summary>
+          <div style="display:grid;gap:7px;margin-top:8px;">
+            <input id="picApiUrlInput" name="porter_live_api_url" type="url" autocomplete="off" spellcheck="false" data-lpignore="true" class="remarks-input" style="font-size:0.74rem;" placeholder="https://script.google.com/macros/s/...VG2T2w/exec" />
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" style="flex:1;" onclick="saveLiveApiUrl()">Save &amp; Connect</button>
+              <button type="button" class="btn btn-sm" onclick="clearSavedApiUrl()">Reset</button>
+            </div>
           </div>
         </details>
       </div>
@@ -2064,13 +2094,14 @@
     // Paste your deployed Web App URL (ending in ...VG2T2w/exec) below:
     const API_URL = "https://script.google.com/macros/s/AKfycbz-REPLACE_WITH_YOUR_VG2T2w_DEPLOYMENT_ID/exec";
 
-    const LS_CACHE_KEY   = "up_hqe2_rb_cache_v3";
-    const LS_THEME_KEY   = "up_hqe2_rb_theme_v1";
-    const LS_LANG_KEY    = "up_hqe2_rb_lang_v1";
-    const LS_INST_DISM   = "up_hqe2_rb_inst_dismissed_v1";
-    const LS_BIO_KEY     = "up_hqe2_rb_biometric_v1";
-    const SS_ROLE_KEY    = "up_hqe2_rb_session_role_v1";
-
+    const LS_API_URL_KEY   = "up_hqe2_rb_api_url_v1";
+    const LS_CACHE_KEY     = "up_hqe2_rb_cache_v3";
+    const LS_THEME_KEY     = "up_hqe2_rb_theme_v1";
+    const LS_LANG_KEY      = "up_hqe2_rb_lang_v1";
+    const LS_INST_DISM     = "up_hqe2_rb_inst_dismissed_v1";
+    const LS_INSTALLED_KEY = "up_hqe2_rb_installed_v1";
+    const LS_BIO_KEY       = "up_hqe2_rb_biometric_v1";
+    const SS_ROLE_KEY      = "up_hqe2_rb_session_role_v1";
     // =========================================================================
     // 2. EXACT 12-PORTER LINEUP, SABAH 2027-28 HKA & SHIFT DEFINITIONS
     // =========================================================================
@@ -2247,6 +2278,7 @@
       theme: localStorage.getItem(LS_THEME_KEY) || "auto",
       lang: localStorage.getItem(LS_LANG_KEY) || "en",
       role: "staff", // "staff" | "helper" | "pic"
+      isPicMaster: false,
       pin: "",
       activeTab: "request",
       weekFilter: "all",
@@ -2499,27 +2531,42 @@
     // =========================================================================
     // 6. API LAYER & LOCAL CACHE
     // =========================================================================
+    function isValidAppsScriptUrl(url) {
+      const s = String(url || "").trim().split("?")[0];
+      return /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/|macros\/)s\/[^/]+\/exec$/i.test(s) && !s.includes("REPLACE_WITH");
+    }
+
+    function getActiveApiUrl() {
+      try {
+        const saved = String(localStorage.getItem(LS_API_URL_KEY) || "").trim();
+        if (isValidAppsScriptUrl(saved)) return saved.split("?")[0];
+      } catch (e) {}
+      return isValidAppsScriptUrl(API_URL) ? API_URL.trim().split("?")[0] : "";
+    }
+
     function isApiConfigured() {
-      return API_URL && API_URL.startsWith("https://script.google.com/macros/s/") && !API_URL.includes("REPLACE_WITH");
+      return !!getActiveApiUrl();
     }
 
     async function apiGet(params = {}) {
-      if (!isApiConfigured()) {
-        throw new Error("Configure your live Apps Script URL in API_URL at the top of index.html.");
+      const endpoint = getActiveApiUrl();
+      if (!endpoint) {
+        throw new Error("Live Apps Script URL not set. Paste your ...VG2T2w/exec URL in API_URL (index.html) or PIC Settings.");
       }
       const qs = new URLSearchParams(params).toString();
-      const url = qs ? `${API_URL}?${qs}` : API_URL;
+      const url = qs ? `${endpoint}?${qs}` : endpoint;
       const resp = await fetch(url, { method: "GET", cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       return await resp.json();
     }
 
     async function apiPost(payload) {
-      if (!isApiConfigured()) {
+      const endpoint = getActiveApiUrl();
+      if (!endpoint) {
         // Offline / Preview fallback for non-destructive local testing
         return handlePreviewFallbackPost(payload);
       }
-      const resp = await fetch(API_URL, {
+      const resp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
@@ -2531,8 +2578,16 @@
     function handlePreviewFallbackPost(body) {
       const action = body.action;
       if (action === "verifyPin") {
-        if (body.pin === "5219") return { ok: true, role: "pic" };
-        if (body.pin === "5832") return { ok: true, role: "helper" };
+        const reqRole = String(body.role || "").trim();
+        if (body.pin === "5219") {
+          return { ok: true, role: reqRole === "helper" ? "helper" : "pic", isPicMaster: true };
+        }
+        if (body.pin === "5832") {
+          if (reqRole === "pic") {
+            return { ok: false, error: "That is the Book Helper PIN. Select 'Book Helper' in the drop-down." };
+          }
+          return { ok: true, role: "helper", isPicMaster: false };
+        }
         return { ok: false, error: "Invalid 4-digit PIN (Preview defaults: 5219 PIC, 5832 Helper)." };
       }
       const wkLabel = body.weekLabel || getCurrentWeek().label;
@@ -2602,7 +2657,58 @@
         saveLocalCache();
         return { ok: true, weekLabel: wkLabel, weekData: wk };
       }
-      return { ok: false, error: "Connect your live Apps Script URL in API_URL for server actions." };
+      if (action === "syncWeekToRoster") {
+        const wkMeta = WEEKS.find((w) => w.label === wkLabel) || getCurrentWeek();
+        const ev = evaluateWeek(wk, wkMeta ? wkMeta.phMap : {});
+        const monIso = wkMeta.monIso;
+        const snap = state.rosterSnapshots[monIso] || {
+          tabName: `${wkLabel} (Preview)`,
+          isRevised: false,
+          monIso,
+          rows: {}
+        };
+        let written = 0;
+        let cleared = 0;
+        (wk.entries || []).forEach((ent) => {
+          const meta = getStaffMeta(ent.staffId);
+          const isOffice = !!(meta && meta.type === "office");
+          if (!snap.rows[ent.staffId]) {
+            snap.rows[ent.staffId] = { days: ["", "", "", "", "", "", ""], jjbk: state.jjbkMap[ent.staffId] ?? 0, jjb: 0, bk: 0 };
+          }
+          const row = snap.rows[ent.staffId];
+          for (let d = 0; d < 7; d++) {
+            const code = normalizeCode(ent.days[d]);
+            const st = ev.cellStatus[`${ent.staffId}_${d}`];
+            const okSync = !!(code && st && (st.status === "confirmed" || st.status === "flex" || st.status === "approved"));
+            const existing = String(row.days[d] || "").trim();
+            if (!okSync) {
+              if (existing.includes("®")) { row.days[d] = ""; cleared++; }
+              continue;
+            }
+            const fmt = (code === "HKA" || (isOffice && ((d === 5 && code === "HRM") || (d === 6 && code === "HKM")))) ? code : `${code}®`;
+            if (existing !== fmt && (!existing || existing.includes("®"))) {
+              row.days[d] = fmt;
+              written++;
+            }
+          }
+          row.jjb = row.days.reduce((acc, c) => acc + shiftHours(c), 0);
+          row.bk = (row.jjbk || 0) + (row.jjb - (isOffice ? 45 : 42));
+        });
+        state.rosterSnapshots[monIso] = snap;
+        saveLocalCache();
+        return {
+          ok: true,
+          weekLabel: wkLabel,
+          weekData: wk,
+          rosterSnapshot: snap,
+          syncResult: {
+            written,
+            cleared,
+            skipped: `Preview sync (${written} written). Connect live ...VG2T2w/exec URL in PIC Settings to write to Google Sheets.`
+          }
+        };
+      }
+      return { ok: false, error: "Live Apps Script URL not connected. Open PIC Settings → Live Apps Script Web App URL or paste it into API_URL." };
     }
 
     function saveLocalCache() {
@@ -3422,6 +3528,13 @@
     async function picSyncWeekToRoster() {
       const wk = getCurrentWeek();
       try {
+        if (!isApiConfigured()) {
+          const res = handlePreviewFallbackPost({ action: "syncWeekToRoster", weekLabel: wk.label, pin: state.pin });
+          applyRemoteWeekResponse(res);
+          renderAll();
+          showToast("Live Apps Script URL not set yet — paste your ...VG2T2w/exec URL in PIC Settings.");
+          return;
+        }
         showToast("Syncing ® cells to 2027 Roster Sheet...");
         const res = await apiPost({ action: "syncWeekToRoster", weekLabel: wk.label, pin: state.pin });
         if (!res || !res.ok) throw new Error((res && res.error) || "Sync failed");
@@ -4046,7 +4159,11 @@
     function saveSessionRole() {
       try {
         if (state.role === "pic" || state.role === "helper") {
-          sessionStorage.setItem(SS_ROLE_KEY, JSON.stringify({ role: state.role, pin: state.pin }));
+          sessionStorage.setItem(SS_ROLE_KEY, JSON.stringify({
+            role: state.role,
+            isPicMaster: !!state.isPicMaster,
+            pin: state.pin
+          }));
         } else {
           sessionStorage.removeItem(SS_ROLE_KEY);
         }
@@ -4060,9 +4177,24 @@
         const p = JSON.parse(raw);
         if (p && (p.role === "pic" || p.role === "helper") && /^\d{4}$/.test(String(p.pin || ""))) {
           state.role = p.role;
+          state.isPicMaster = !!p.isPicMaster || p.role === "pic";
           state.pin = String(p.pin);
         }
       } catch (e) {}
+    }
+
+    function switchPicActiveRole(newRole) {
+      if (!state.isPicMaster) return;
+      if (newRole !== "pic" && newRole !== "helper") return;
+      state.role = newRole;
+      saveSessionRole();
+      updateRoleUi();
+      renderBiometricModalUi();
+      loadDraftForCurrentSelection();
+      renderAll();
+      showToast(newRole === "pic"
+        ? "Switched to PIC Roster (Full Control) ✓"
+        : "Switched to Book Helper Mode ✓");
     }
 
     async function checkBiometricAvailability() {
@@ -4084,11 +4216,10 @@
       const bio = getSavedBiometric();
       const unlockCard = document.getElementById("bioUnlockCard");
       const unlockTitle = document.getElementById("bioUnlockTitle");
-      const manageBox = document.getElementById("bioManageBox");
       const statusTxt = document.getElementById("bioStatusText");
       const enableBtn = document.getElementById("bioEnableBtn");
       const removeBtn = document.getElementById("bioRemoveBtn");
-      if (!unlockCard || !manageBox) return;
+      if (!unlockCard || !statusTxt) return;
 
       const canQuickUnlock = !!(bio && state.bioAvailable && state.role === "staff");
       unlockCard.classList.toggle("hidden", !canQuickUnlock);
@@ -4098,11 +4229,8 @@
           : "👆 Quick Unlock: Book Helper";
       }
 
-      const showManage = (state.role !== "staff" || !!bio);
-      manageBox.classList.toggle("hidden", !showManage);
-
       if (!state.bioAvailable) {
-        statusTxt.textContent = "Requires phone Fingerprint / Face ID on HTTPS (installed PWA or Chrome/Safari).";
+        statusTxt.textContent = "Available on phones with Fingerprint / Face ID over HTTPS (installed PWA or Chrome/Safari).";
         enableBtn.classList.add("hidden");
         removeBtn.classList.toggle("hidden", !bio);
         return;
@@ -4110,7 +4238,7 @@
 
       if (bio && bio.role === state.role && state.role !== "staff") {
         const lbl = bio.role === "pic" ? "PIC Roster (Full Control)" : "Book Helper";
-        statusTxt.textContent = `✓ Active on this device for ${lbl}.`;
+        statusTxt.textContent = `✓ Active on this phone for ${lbl}.`;
         enableBtn.classList.add("hidden");
         removeBtn.classList.remove("hidden");
       } else if (state.role !== "staff") {
@@ -4122,9 +4250,13 @@
         enableBtn.classList.remove("hidden");
         removeBtn.classList.toggle("hidden", !bio);
       } else if (bio) {
-        statusTxt.textContent = `Enrolled on this device for ${bio.role === "pic" ? "PIC Roster" : "Book Helper"}.`;
+        statusTxt.textContent = `✓ Ready on this phone for ${bio.role === "pic" ? "PIC Roster" : "Book Helper"}. Tap the blue button above to unlock.`;
         enableBtn.classList.add("hidden");
         removeBtn.classList.remove("hidden");
+      } else {
+        statusTxt.textContent = "Unlock with your 4-digit PIN above first, then tap Enable Biometrics to link this phone.";
+        enableBtn.classList.add("hidden");
+        removeBtn.classList.add("hidden");
       }
     }
 
@@ -4205,7 +4337,7 @@
           removeBiometricEnrollment(true);
           throw new Error("Saved biometric token expired. Please re-enable with PIN.");
         }
-        await verifyAndApplyPin(pin, true);
+        await verifyAndApplyPin(pin, bio.role, true);
       } catch (err) {
         if (err && err.name === "NotAllowedError") showToast("Biometric unlock cancelled.");
         else {
@@ -4245,29 +4377,61 @@
       }
 
       document.getElementById("lockStaffBtn").classList.toggle("hidden", state.role === "staff");
-      document.getElementById("picResetHelperBox").classList.toggle("hidden", state.role !== "pic");
+      document.getElementById("picResetHelperBox").classList.toggle("hidden", !state.isPicMaster);
+
+      const switchBox = document.getElementById("picViewSwitchBox");
+      const switchSel = document.getElementById("picActiveViewSelect");
+      if (switchBox && switchSel) {
+        switchBox.classList.toggle("hidden", !state.isPicMaster);
+        if (state.role === "pic" || state.role === "helper") switchSel.value = state.role;
+      }
+
       updatePicErrorPill();
     }
 
     function openPinModal() {
       document.getElementById("pinInput").value = "";
+      const roleSel = document.getElementById("unlockRoleSelect");
+      if (roleSel) {
+        roleSel.value = (state.role === "helper") ? "helper" : "pic";
+      }
+      const apiInput = document.getElementById("picApiUrlInput");
+      if (apiInput) {
+        apiInput.value = getActiveApiUrl();
+      }
+      updateRoleUi();
       renderBiometricModalUi();
       openModal("pinModal");
     }
 
-    async function verifyAndApplyPin(pin, viaBiometric = false) {
-      let res = await apiPost({ action: "verifyPin", role: "pic", pin });
-      let resolvedRole = (res && res.ok && (res.role === "pic" || res.role === "helper")) ? res.role : "";
+    function saveLiveApiUrl() {
+      const inp = document.getElementById("picApiUrlInput");
+      const val = String((inp && inp.value) || "").trim();
+      if (!isValidAppsScriptUrl(val)) {
+        showToast("URL must start with https://script.google.com/macros/s/ and end with /exec");
+        return;
+      }
+      try {
+        localStorage.setItem(LS_API_URL_KEY, val);
+      } catch (e) {}
+      closeModal("pinModal");
+      showToast("Live Apps Script URL saved — syncing now...");
+      refreshLiveData(true);
+    }
+
+    function clearSavedApiUrl() {
+      try { localStorage.removeItem(LS_API_URL_KEY); } catch (e) {}
+      const inp = document.getElementById("picApiUrlInput");
+      if (inp) inp.value = getActiveApiUrl();
+      showToast("Cleared saved URL override.");
+      refreshLiveData(false);
+    }
+
+    async function verifyAndApplyPin(pin, requestedRole, viaBiometric = false) {
+      const targetRole = requestedRole === "helper" ? "helper" : "pic";
+      const res = await apiPost({ action: "verifyPin", role: targetRole, pin });
 
       if (!res || !res.ok) {
-        const resH = await apiPost({ action: "verifyPin", role: "helper", pin });
-        if (resH && resH.ok) {
-          res = resH;
-          resolvedRole = (resH.role === "pic" || resH.role === "helper") ? resH.role : "helper";
-        }
-      }
-
-      if (!res || !res.ok || !resolvedRole) {
         if (viaBiometric) {
           removeBiometricEnrollment(true);
           showToast("PIN was changed on server — unlock with your new PIN and re-enable biometrics.");
@@ -4277,7 +4441,9 @@
         return false;
       }
 
+      const resolvedRole = (res.role === "pic" || res.role === "helper") ? res.role : targetRole;
       state.role = resolvedRole;
+      state.isPicMaster = (res.isPicMaster === true) || resolvedRole === "pic";
       state.pin = pin;
       saveSessionRole();
       closeModal("pinModal");
@@ -4289,12 +4455,14 @@
       showToast(resolvedRole === "pic"
         ? `PIC Roster Unlocked — Full Control${tag} ✓`
         : `Book Helper Unlocked${tag} ✓`);
-      if (resolvedRole === "pic") refreshServerLogs(true);
+      if (state.isPicMaster) refreshServerLogs(true);
       return true;
     }
 
     async function submitUnlockPin() {
       const pin = document.getElementById("pinInput").value.trim();
+      const roleSel = document.getElementById("unlockRoleSelect");
+      const targetRole = roleSel ? roleSel.value : "pic";
       if (!/^\d{4}$/.test(pin)) {
         showToast("Enter a 4-digit PIN.");
         return;
@@ -4302,7 +4470,7 @@
       const btn = document.getElementById("pinUnlockSubmitBtn");
       if (btn) { btn.disabled = true; btn.textContent = "Checking..."; }
       try {
-        await verifyAndApplyPin(pin, false);
+        await verifyAndApplyPin(pin, targetRole, false);
       } catch (err) {
         logClientError("verifyPin", err.message || String(err));
         showToast("Could not verify PIN.");
@@ -4313,6 +4481,7 @@
 
     function lockToStaffMode() {
       state.role = "staff";
+      state.isPicMaster = false;
       state.pin = "";
       saveSessionRole();
       closeModal("pinModal");
@@ -4432,20 +4601,60 @@
     // 14. PWA INSTALL PROMPT, SERVICE WORKER & SCREEN ORIENTATION UNLOCK
     // =========================================================================
     function isRunningStandalone() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const mql = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+      return mql("(display-mode: standalone)") ||
+        mql("(display-mode: fullscreen)") ||
+        mql("(display-mode: minimal-ui)") ||
+        mql("(display-mode: window-controls-overlay)") ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith("android-app://");
+    }
+
+    function markAppInstalled() {
+      try { localStorage.setItem(LS_INSTALLED_KEY, "1"); } catch (e) {}
+    }
+
+    function isAppAlreadyInstalled() {
+      if (isRunningStandalone()) {
+        markAppInstalled();
+        return true;
+      }
+      try {
+        if (localStorage.getItem(LS_INSTALLED_KEY) === "1") return true;
+      } catch (e) {}
+      return false;
+    }
+
+    async function checkRelatedInstalledApps() {
+      try {
+        if (typeof navigator.getInstalledRelatedApps === "function") {
+          const related = await navigator.getInstalledRelatedApps();
+          if (Array.isArray(related) && related.length > 0) {
+            markAppInstalled();
+            updateInstallUi();
+          }
+        }
+      } catch (e) {}
     }
 
     function updateInstallUi() {
-      const installed = isRunningStandalone();
+      const installed = isAppAlreadyInstalled();
       const dismissed = localStorage.getItem(LS_INST_DISM) === "1";
       document.getElementById("headerInstallBtn").classList.toggle("hidden", installed);
       document.getElementById("installBanner").classList.toggle("hidden", installed || dismissed);
     }
 
     async function triggerInstallPrompt() {
+      if (isAppAlreadyInstalled()) {
+        updateInstallUi();
+        return;
+      }
       if (state.deferredInstallPrompt) {
         state.deferredInstallPrompt.prompt();
-        try { await state.deferredInstallPrompt.userChoice; } catch (e) {}
+        try {
+          const choice = await state.deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") markAppInstalled();
+        } catch (e) {}
         state.deferredInstallPrompt = null;
         updateInstallUi();
       } else {
@@ -4460,7 +4669,18 @@
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
+      if (isAppAlreadyInstalled()) {
+        state.deferredInstallPrompt = null;
+        updateInstallUi();
+        return;
+      }
       state.deferredInstallPrompt = e;
+      updateInstallUi();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      markAppInstalled();
       updateInstallUi();
     });
 
@@ -4499,6 +4719,7 @@
 
       initPhotoEditorGestures();
       updateInstallUi();
+      checkRelatedInstalledApps();
       updateRoleUi();
       checkBiometricAvailability();
       loadDraftForCurrentSelection();
