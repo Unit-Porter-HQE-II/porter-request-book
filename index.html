@@ -2285,7 +2285,7 @@
       weekFilter: "all",
       weekIdx: 0,
       userPickedWeek: false,
-      staffId: "HAZMIL",
+      staffId: "",
       activeDayIdx: 0,
       draftDays: ["", "", "", "", "", "", ""],
       draftRemarks: "",
@@ -2331,6 +2331,10 @@
 
     function getStaffMeta(id) {
       return STAFF.find((s) => s.id === id) || STAFF[0];
+    }
+
+    function findStaffMeta(id) {
+      return STAFF.find((s) => s.id === id) || null;
     }
 
     function getCurrentWeek() {
@@ -2837,6 +2841,7 @@
         const k = el.getAttribute("data-i18n");
         if (dict[k]) el.textContent = dict[k];
       });
+      if (state.activeTab === "request") renderRequestTab();
     }
 
     function switchTab(tabId) {
@@ -2924,13 +2929,15 @@
     // =========================================================================
     function populateStaffSelect() {
       const sel = document.getElementById("staffSelect");
-      sel.innerHTML = STAFF.map((s) => {
+      const blankOpt = `<option value="" ${!state.staffId ? "selected" : ""}></option>`;
+      const staffOpts = STAFF.map((s) => {
         const jjbk = state.jjbkMap[s.id];
         const tag = s.type === "office"
           ? `(${s.sched})`
           : (jjbk != null ? `(JJBK: ${jjbk})` : "(Shift)");
         return `<option value="${s.id}" ${s.id === state.staffId ? "selected" : ""}>${s.name} ${tag}</option>`;
       }).join("");
+      sel.innerHTML = blankOpt + staffOpts;
     }
 
     function onStaffSelectChange() {
@@ -2940,6 +2947,197 @@
     }
 
     function loadDraftForCurrentSelection() {
+      if (!state.staffId) {
+        state.draftDays = ["", "", "", "", "", "", ""];
+        state.draftRemarks = "";
+        state.draftReqDateIso = todayMytIso();
+        const rmkEl = document.getElementById("remarksInput");
+        if (rmkEl) rmkEl.value = "";
+        const dtEl = document.getElementById("reqDateInput");
+        if (dtEl) dtEl.value = state.draftReqDateIso;
+        return;
+      }
+      const wk = getCurrentWeek();
+      const wkData = getWeekData(wk.label);
+      const existing = wkData.entries.find((e) => e.staffId === state.staffId);
+      if (existing) {
+        state.draftDays = existing.days.slice(0, 7);
+        while (state.draftDays.length < 7) state.draftDays.push("");
+        state.draftRemarks = existing.remarks || "";
+        state.draftReqDateIso = dispDateToIso(existing.dispDate) || todayMytIso();
+      } else {
+        state.draftDays = ["", "", "", "", "", "", ""];
+        state.draftRemarks = "";
+        state.draftReqDateIso = todayMytIso();
+      }
+      const rmkEl = document.getElementById("remarksInput");
+      if (rmkEl) rmkEl.value = state.draftRemarks;
+      const dtEl = document.getElementById("reqDateInput");
+      if (dtEl) dtEl.value = state.draftReqDateIso;
+    }
+
+    function selectDay(dayIdx) {
+      state.activeDayIdx = dayIdx;
+      renderRequestTab();
+    }
+
+    function pickShiftCode(code) {
+      if (!state.staffId) {
+        showToast(state.lang === "bm" ? "Sila pilih nama staf terlebih dahulu." : "Please select a staff member first.");
+        const sel = document.getElementById("staffSelect");
+        if (sel) sel.focus();
+        return;
+      }
+      state.draftDays[state.activeDayIdx] = code;
+      const autoNext = document.getElementById("autoNextDayChk");
+      if (autoNext && autoNext.checked && state.activeDayIdx < 6) {
+        state.activeDayIdx++;
+      }
+      renderRequestTab();
+    }
+
+    function clearCurrentWeekDraft() {
+      state.draftDays = ["", "", "", "", "", "", ""];
+      state.activeDayIdx = 0;
+      renderRequestTab();
+    }
+
+    function upgradeKm1ToKm2() {
+      for (let d = 6; d >= 0; d--) {
+        if (state.draftDays[d] === "9-7") {
+          state.draftDays[d] = "9-8";
+          break;
+        }
+      }
+      renderRequestTab();
+      showToast("Upgraded 9-7 → 9-8 (42h SSPA) ✓");
+    }
+
+    function renderRequestTab() {
+      populateStaffSelect();
+      const wk = getCurrentWeek();
+      const wkData = getWeekData(wk.label);
+      const staff = findStaffMeta(state.staffId);
+      const existing = staff ? wkData.entries.find((e) => e.staffId === staff.id) : null;
+      const ev = evaluateWeek(wkData, wk.phMap);
+
+      document.getElementById("staffRolePill").textContent = staff
+        ? (staff.type === "office" ? `Office • ${staff.sched}` : "Shift Porter")
+        : "—";
+      document.getElementById("existingEntryBadge").classList.toggle("hidden", !existing);
+
+      // Hours & SSPA Stats
+      const sspaEl = document.getElementById("statSspa");
+      let jjb = 0;
+      if (!staff) {
+        document.getElementById("statJjbk").textContent = "—";
+        document.getElementById("statJjb").textContent = "—";
+        document.getElementById("statBk").textContent = "—";
+        sspaEl.textContent = "—";
+        sspaEl.style.color = "var(--text-muted)";
+      } else {
+        const jjbk = state.jjbkMap[staff.id] != null ? Number(state.jjbkMap[staff.id]) : 0;
+        jjb = state.draftDays.reduce((acc, c) => acc + shiftHours(c), 0);
+        const target = staff.type === "office" ? 45 : 42;
+        const bk = jjbk + (jjb - target);
+
+        document.getElementById("statJjbk").textContent = `${jjbk}h`;
+        document.getElementById("statJjb").textContent = `${jjb}h`;
+        document.getElementById("statBk").textContent = `${bk}h`;
+        if (jjb === 0) {
+          sspaEl.textContent = "—";
+          sspaEl.style.color = "var(--text-muted)";
+        } else if (jjb === target) {
+          sspaEl.textContent = "✓ Exact";
+          sspaEl.style.color = "var(--ok-text)";
+        } else if (jjb > target) {
+          sspaEl.textContent = `+${jjb - target}h`;
+          sspaEl.style.color = "var(--info-text)";
+        } else {
+          sspaEl.textContent = `${jjb - target}h`;
+          sspaEl.style.color = "var(--warn-text)";
+        }
+      }
+
+      // Helper & PIC Editable Request Date
+      const isHelperOrPic = state.role === "helper" || state.role === "pic";
+      document.getElementById("reqDateWrap").classList.toggle("hidden", !isHelperOrPic);
+
+      // Cutoff Notice
+      const locked = isWeekLocked(wk);
+      const cutoffBar = document.getElementById("cutoffNoticeBar");
+      const submitBtn = document.getElementById("submitReqBtn");
+      if (locked && state.role !== "pic") {
+        cutoffBar.textContent = "🔒 Weekly cutoff passed (Thu 11:59 PM MYT). Unlock PIC Roster to submit or edit locked weeks.";
+        cutoffBar.classList.remove("hidden");
+        submitBtn.disabled = true;
+      } else {
+        cutoffBar.classList.add("hidden");
+        submitBtn.disabled = false;
+      }
+
+      // Step 1: 7-Day Strip
+      const stripEl = document.getElementById("dayStrip");
+      stripEl.innerHTML = DAY_SHORT.map((dn, d) => {
+        const code = state.draftDays[d] || "—";
+        const ds = ev.daySummary[d];
+        const isPh = !!wk.phMap[d];
+        let qCls = "st-confirmed";
+        let qTxt = `${ds.used}/${ds.flexOff}`;
+        if (ds.used >= ds.flexOff) {
+          qCls = "st-waitlist";
+          qTxt = `${ds.used}/${ds.flexOff} Full`;
+        } else if (ds.isFlex) {
+          qCls = "st-flex";
+          qTxt = `${ds.used}/${ds.flexOff} Flex`;
+        }
+        return `
+          <button type="button" class="day-cell ${d === state.activeDayIdx ? "active" : ""} ${isPh ? "is-ph" : ""}" onclick="selectDay(${d})">
+            <span class="day-name">${dn}</span>
+            <span class="day-date">${wk.dispDates[d]}</span>
+            <span class="day-code ${state.draftDays[d] ? "st-approved" : ""}">${escapeHtml(code)}</span>
+            <span class="day-quota ${qCls}">${qTxt}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Step 2: Active Day & Shift Buttons
+      const activePh = wk.phMap[state.activeDayIdx] ? ` • HKA (${wk.phMap[state.activeDayIdx]})` : "";
+      document.getElementById("activeDayTitle").textContent = `${DAY_FULL[state.activeDayIdx]} (${wk.dispDates[state.activeDayIdx]})${activePh}`;
+
+      const curCode = state.draftDays[state.activeDayIdx] || "";
+      const workBtns = (staff && staff.type === "office") ? OFFICE_SHIFT_BTNS : WORK_SHIFT_BTNS;
+
+      document.getElementById("workShiftGrid").innerHTML = workBtns.map((b) => `
+        <button type="button" class="shift-btn ${curCode === b.code ? "selected" : ""}" onclick="pickShiftCode('${b.code}')">
+          <span class="s-code">${b.code}</span>
+          <span class="s-sub">${b.sub}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("offLeaveGrid").innerHTML = OFF_LEAVE_BTNS.map((b) => `
+        <button type="button" class="shift-btn ${curCode === b.code && b.code !== "" ? "selected" : ""}" onclick="pickShiftCode('${b.code}')">
+          <span class="s-code">${b.code || "✕"}</span>
+          <span class="s-sub">${b.sub}</span>
+        </button>
+      `).join("");
+
+      // HRM-only -> HKM warning
+      const hasHrmOnly = state.draftDays.includes("HRM") && !state.draftDays.includes("HKM");
+      document.getElementById("hrmRuleAlert").classList.toggle("hidden", !hasHrmOnly);
+
+      // 41h KM1 -> KM2 upgrade strip
+      const canKmUpgrade = !!(staff && staff.type === "shift" && jjb === 41 && state.draftDays.includes("9-7"));
+      document.getElementById("kmUpgradeStrip").classList.toggle("hidden", !canKmUpgrade);
+    }
+
+    async function submitWeeklyRequest() {
+      if (!state.staffId || !findStaffMeta(state.staffId)) {
+        showToast(state.lang === "bm" ? "Sila pilih nama staf terlebih dahulu." : "Please select a staff member first.");
+        const sel = document.getElementById("staffSelect");
+        if (sel) sel.focus();
+        return;
+      }
       const wk = getCurrentWeek();
       const wkData = getWeekData(wk.label);
       const existing = wkData.entries.find((e) => e.staffId === state.staffId);
