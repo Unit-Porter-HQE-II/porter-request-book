@@ -1417,15 +1417,15 @@
             <tbody id="bookBody"></tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 3: 2027 ROSTER (READ-ONLY SYNC PREVIEW) ================= -->
+    <!-- ================= TAB 3: 2027 ROSTER (LIVE 2-WAY SHEET SYNC) ================= -->
     <section id="pane-roster" class="hidden">
       <div class="card">
         <div class="card-hdr">
           <div>
-            <span id="kickerRoster" class="kicker">READ-ONLY SYNC PREVIEW</span>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span id="kickerRoster" class="kicker">2027 ROSTER LIVE VIEW</span>
+              <span id="rosterTabLinkBadge" class="pill pill-slate">Demo Preview</span>
+            </div>
             <h2 id="rosterHeading" class="card-title">2027 Roster</h2>
           </div>
           <div id="rosterPicActions"></div>
@@ -1898,6 +1898,7 @@
           if (SABAH_PH[iso]) phMap[d] = SABAH_PH[iso];
         }
         const label = `${pad2(monDate.getDate())} ${MON_SHORT[monDate.getMonth()]} - ${pad2(sunDate.getDate())} ${MON_SHORT[sunDate.getMonth()]} ${sunDate.getFullYear()}`;
+        const monIso = `${monDate.getFullYear()}-${pad2(monDate.getMonth() + 1)}-${pad2(monDate.getDate())}`;
         const monthKey = `${sunDate.getFullYear()}-${pad2(sunDate.getMonth() + 1)}`;
         const monthLabel = `${MON_SHORT[sunDate.getMonth()]} ${sunDate.getFullYear()}`;
         const thuCut = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() - 4);
@@ -1907,6 +1908,7 @@
         weeks.push({
           idx: w,
           label,
+          monIso,
           monthKey,
           monthLabel,
           dates,
@@ -1915,7 +1917,8 @@
           cutoffDateDisp,
           cutoffStatus: w === 0 ? "locked" : "open",
           entries: [],
-          overrides: {}
+          overrides: {},
+          rosterSnapshot: null
         });
       }
       return weeks;
@@ -2145,6 +2148,7 @@
       authPin: "",
       syncStatus: isLiveApiConfigured() ? "syncing" : "demo",
       serverTimeOffsetMs: 0,
+      hasLiveBooted: false,
       deferredInstallPrompt: null,
       isInstalled: isAppInstalled(),
       installDismissed: safeGetStorage(INSTALL_DISMISS_KEY) === "1",
@@ -2364,6 +2368,11 @@
             }
           });
         }
+        if (res.rosterSnapshots && typeof res.rosterSnapshots === "object") {
+          WEEKS.forEach((wk) => {
+            wk.rosterSnapshot = res.rosterSnapshots[wk.monIso] || null;
+          });
+        }
         if (res.ytd2027 && typeof res.ytd2027 === "object") {
           PERIOD_DATA.YTD2027 = {
             label: res.ytd2027.label || "2027 YTD (Live Feed)",
@@ -2376,6 +2385,15 @@
           };
         }
 
+        // On first live boot, jump to the first currently OPEN week (e.g. if current week passed Thu cutoff)
+        if (!state.hasLiveBooted) {
+          state.hasLiveBooted = true;
+          if (isWeekLocked(curWeek())) {
+            const firstOpen = WEEKS.find((w) => !isWeekLocked(w));
+            if (firstOpen) state.weekIdx = firstOpen.idx;
+          }
+        }
+
         state.syncStatus = "live";
         loadStaffDraft();
         render();
@@ -2384,6 +2402,32 @@
         state.syncStatus = "offline";
         renderHeaderAndNav(curWeek(), evaluateWeek(curWeek()));
         toast("Live sync failed: " + (err && err.message ? err.message : "Network error"));
+      }
+    }
+
+    function applyRemoteWeekData(weekLabel, weekData, rosterSnapshot) {
+      const target = WEEKS.find((w) => w.label.toUpperCase() === String(weekLabel || "").toUpperCase());
+      if (!target) return;
+      if (weekData) {
+        target.entries = Array.isArray(weekData.entries) ? weekData.entries : [];
+        target.overrides = (weekData.overrides && typeof weekData.overrides === "object") ? weekData.overrides : {};
+      }
+      if (rosterSnapshot !== undefined) {
+        target.rosterSnapshot = rosterSnapshot || null;
+      }
+    }
+
+    function showSyncResultFeedback(syncRes) {
+      if (!syncRes || typeof syncRes !== "object") return;
+      if (syncRes.skipped) {
+        toast("Saved to Request Book • Roster sync: " + syncRes.skipped);
+      } else if (syncRes.tabName) {
+        const parts = [];
+        if (syncRes.written > 0) parts.push(`${syncRes.written} written`);
+        if (syncRes.cleared > 0) parts.push(`${syncRes.cleared} cleared`);
+        toast(parts.length
+          ? `Synced to "${syncRes.tabName}" (${parts.join(", ")}) ✓`
+          : `Roster tab "${syncRes.tabName}" already up to date ✓`);
       }
     }
 
@@ -3034,7 +3078,23 @@
 
     function renderRosterTab(wk, evalW) {
       const tr = L();
+      const snap = wk.rosterSnapshot;
       $("rosterHeading").textContent = `${tr.rosterHeading} — ${wk.label}`;
+
+      const linkBadge = $("rosterTabLinkBadge");
+      if (linkBadge) {
+        if (!isLiveApiConfigured()) {
+          linkBadge.className = "pill pill-slate";
+          linkBadge.textContent = tr.syncDemo;
+        } else if (snap && snap.tabName) {
+          linkBadge.className = "pill pill-green";
+          linkBadge.textContent = `● Sheet Tab: ${snap.tabName}`;
+        } else {
+          linkBadge.className = "pill pill-amber";
+          linkBadge.textContent = state.lang === "bm" ? "○ Tab Jadual Belum Wujud" : "○ Tab Not Created Yet";
+        }
+      }
+
       if ($("rosterSwipeHint")) {
         $("rosterSwipeHint").textContent = state.lang === "bm"
           ? "← Leret jadual ke kiri/kanan untuk lihat Isn–Ahd & JJB/BK →"
@@ -3062,26 +3122,32 @@
 
       const buildRows = (arr, isOffice) => arr.map((st) => {
         const ent = wk.entries.find((e) => e.staffId === st.id);
+        const snapRow = (snap && snap.rows && snap.rows[st.id]) ? snap.rows[st.id] : null;
         const cells = [];
         const syncedDays = [];
 
         for (let d = 0; d < 7; d++) {
           let val = "";
-          if (isOffice) {
-            if (d === 5) val = "HRM";
-            else if (d === 6) val = "HKM";
-            else val = wk.phMap[d] ? "HKA" : st.sched;
-          }
-          if (ent && ent.days[d]) {
-            const cSt = evalW.cellStatus[`${st.id}_${d}`];
-            if (cSt && (cSt.status === "confirmed" || cSt.status === "flex" || cSt.status === "approved")) {
-              const raw = ent.days[d];
-              val = (raw === "HKA" || (isOffice && (d === 5 || d === 6))) ? raw : (raw + "®");
+          if (snapRow) {
+            // Live 2027 Roster Google Sheet value (includes manual shifts, # linen tags & ® synced cells)
+            val = String(snapRow.days[d] || "").trim();
+          } else {
+            if (isOffice) {
+              if (d === 5) val = "HRM";
+              else if (d === 6) val = "HKM";
+              else val = wk.phMap[d] ? "HKA" : st.sched;
+            }
+            if (ent && ent.days[d]) {
+              const cSt = evalW.cellStatus[`${st.id}_${d}`];
+              if (cSt && (cSt.status === "confirmed" || cSt.status === "flex" || cSt.status === "approved")) {
+                const raw = ent.days[d];
+                val = (raw === "HKA" || (isOffice && (d === 5 || d === 6))) ? raw : (raw + "®");
+              }
             }
           }
-          syncedDays.push(val.replace("®", ""));
+          syncedDays.push(val.replace(/[®#]/g, ""));
           if (!isOffice) {
-            const clean = val.replace(/[®#]/g, "");
+            const clean = val.replace(/[®#]/g, "").toUpperCase();
             if (clean === "7-2") amCnt[d]++;
             else if (clean === "2-9") pmCnt[d]++;
             else if (clean === "9-7" || clean === "9-8") kmCnt[d]++;
@@ -3090,19 +3156,23 @@
 
           let cls = "pill-slate";
           if (!val) cls = "";
-          else if (val.includes("®")) cls = OFF_CODES.has(val.replace("®", "")) ? "pill-green" : "pill-blue";
-          else if (val === "HKA") cls = "pill-purple";
+          else if (val.includes("®")) cls = OFF_CODES.has(val.replace(/[®#]/g, "").toUpperCase()) ? "pill-green" : "pill-blue";
+          else if (val.includes("#")) cls = "pill-teal";
+          else if (val.toUpperCase() === "HKA") cls = "pill-purple";
+          else if (OFF_CODES.has(val.toUpperCase())) cls = "pill-green";
+          else if (!isOffice) cls = "pill-indigo";
 
           cells.push(`<td>${val ? `<span class="pill ${cls} tabular" style="padding:2px 8px; font-size:12px;">${esc(val)}</span>` : `<span style="color:var(--text-muted);">—</span>`}</td>`);
         }
 
-        const jjb = isOffice ? 45 : calcJJB(syncedDays);
-        const bk = isOffice ? 0 : (st.jjbk + jjb - 42);
+        const jjbkDisp = isOffice ? 0 : (snapRow && snapRow.jjbk !== null ? snapRow.jjbk : st.jjbk);
+        const jjb  = isOffice ? (snapRow && snapRow.jjb !== null ? snapRow.jjb : 45) : (snapRow && snapRow.jjb !== null ? snapRow.jjb : calcJJB(syncedDays));
+        const bk   = isOffice ? 0 : (snapRow && snapRow.bk !== null ? snapRow.bk : (jjbkDisp + jjb - 42));
         return `
           <tr>
             <td class="left" style="font-weight:800;">${esc(st.short)}</td>
             ${cells.join("")}
-            <td class="tabular" style="font-weight:700;">${isOffice ? 0 : st.jjbk}</td>
+            <td class="tabular" style="font-weight:700;">${jjbkDisp}</td>
             <td class="tabular" style="font-weight:800;">${jjb}</td>
             <td class="tabular" style="font-weight:800; color:${bk < 0 ? "var(--rose-text)" : "var(--text-primary)"};">${isOffice ? 0 : (bk >= 0 ? "+" + bk : bk)}</td>
           </tr>
@@ -3125,7 +3195,7 @@
               <span class="pill ${traffic} tabular" style="font-size:10.5px; padding:1px 6px; margin-top:2px;">Off: ${offCnt[d]}/${dm.quota.flexOff}</span>
             </td>`;
           }).join("")}
-          <td colspan="3" style="font-size:11.5px; color:var(--text-muted);">Synced ® Only</td>
+          <td colspan="3" style="font-size:11.5px; color:var(--text-muted);">${snap ? "Live Sheet Tab" : "Request Preview"}</td>
         </tr>
       `;
     }
@@ -3396,8 +3466,9 @@
             pin: state.authPin
           });
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Save failed");
-          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
           state.syncStatus = "live";
+          showSyncResultFeedback(res.syncResult);
         } catch (err) {
           toast("Save failed: " + (err && err.message ? err.message : "Error"));
           render();
@@ -3485,7 +3556,8 @@
         try {
           const res = await apiPost({ action: "approveAllPending", weekLabel: wk.label, pin: state.authPin });
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
-          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
+          showSyncResultFeedback(res.syncResult);
         } catch (err) {
           toast("Approval failed: " + (err && err.message ? err.message : "Error"));
           return;
@@ -3513,8 +3585,9 @@
         try {
           const res = await apiPost({ action: "syncWeekToRoster", weekLabel: wk.label, pin: state.authPin });
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
-          const sr = res.syncResult || {};
-          toast(sr.tabName ? `Synced ${sr.written || 0} cell(s) to ${sr.tabName}` : (sr.skipped || "Sync complete"));
+          applyRemoteWeekData(wk.label, null, res.rosterSnapshot);
+          render();
+          showSyncResultFeedback(res.syncResult);
         } catch (err) {
           toast("Sync failed: " + (err && err.message ? err.message : "Error"));
         }
@@ -3555,7 +3628,8 @@
               pin: state.authPin
             });
             if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
-            applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
+            applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
+            showSyncResultFeedback(res.syncResult);
           } catch (err) {
             toast("Review failed: " + (err && err.message ? err.message : "Error"));
             return;
