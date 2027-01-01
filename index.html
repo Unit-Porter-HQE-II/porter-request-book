@@ -151,7 +151,7 @@
     .app-shell {
       max-width: 1020px;
       margin: 0 auto;
-      padding: 14px 16px 40px;
+      padding: 14px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
     }
 
     .hero-header {
@@ -461,6 +461,33 @@
     .pill-teal   { background: var(--teal-bg);   color: var(--teal-text);   border-color: var(--teal-border); }
     .pill-indigo { background: var(--indigo-bg); color: var(--indigo-text); border-color: var(--indigo-border); }
     .pill-slate  { background: var(--surface-elev); color: var(--text-secondary); border-color: var(--border); }
+
+    .err-log-pill {
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .err-log-pill:hover { filter: brightness(0.96); }
+    .err-log-pill:active { transform: scale(0.96); }
+    .err-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .err-log-item {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+    .err-log-item.is-error { border-color: var(--rose-border); background: var(--rose-bg); }
+    .err-log-item.is-warn  { border-color: var(--amber-border); background: var(--amber-bg); }
 
     .alert {
       display: flex;
@@ -1023,7 +1050,7 @@
     /* ================= ULTRA-COMPACT MOBILE PHONE LAYOUT (<= 720px) ================= */
     @media (max-width: 720px) {
       .app-shell {
-        padding: 6px 8px calc(76px + env(safe-area-inset-bottom));
+        padding: 6px max(8px, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
       }
 
       /* Slim Hero Header */
@@ -1240,6 +1267,127 @@
       /* Float Toast Above Bottom Nav Bar */
       .toast { bottom: calc(64px + env(safe-area-inset-bottom)); font-size: 13px; padding: 9px 15px; }
     }
+
+    /* ================= AUTO-ROTATION / LANDSCAPE SUPPORT ================= */
+    .scan-preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elev);
+    }
+    .scan-row-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scan-row-card.is-dup { opacity: 0.72; }
+    .scan-day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .scan-day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .scan-day-pill.is-changed {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+    .scan-day-pill.is-new {
+      border-color: var(--green-border);
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+    .err-log-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid #e11d48;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .err-log-item.is-warn { border-left-color: #d97706; }
+
+    /* Mobile Phone & Small Tablet Landscape (Auto-Rotation) */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app-shell {
+        padding: 6px max(12px, env(safe-area-inset-right)) calc(58px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      .hero-header {
+        border-radius: 14px;
+        padding: 8px 14px 22px;
+      }
+      .hero-row { flex-wrap: nowrap; gap: 10px; }
+      .hero-brand { width: auto; flex: 1; min-width: 0; }
+      .hero-controls { width: auto; flex-wrap: nowrap; justify-content: flex-end; }
+      .hero-title { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hero-sub { font-size: 10.5px; }
+      .tm-lbl { display: none; }
+      .week-nav-card {
+        margin: -14px 4px 10px;
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .week-row-1 { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+      #monthFilter { width: 170px; flex-shrink: 0; min-height: 36px; padding: 5px 8px; font-size: 12.5px; }
+      .week-select-group { order: 0; flex: 1; min-width: 0; }
+      .week-select-group select { min-height: 36px; padding: 5px 8px; font-size: 13px; }
+      .icon-btn { min-width: 36px; min-height: 36px; }
+
+      /* Slim landscape bottom bar so screen keeps maximum vertical space */
+      .tab-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        margin: 0;
+        border-radius: 12px 12px 0 0;
+        padding: 4px max(12px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        gap: 6px;
+        box-shadow: 0 -4px 16px rgba(11, 30, 78, 0.2);
+      }
+      .tab-btn {
+        min-height: 38px;
+        padding: 4px 8px;
+        font-size: 12px;
+        flex-direction: row;
+        gap: 5px;
+      }
+      .tab-badge { position: static; }
+
+      /* Full 7-day strip & 4-col shifts stay compact in landscape */
+      .card { padding: 10px 12px; margin-bottom: 10px; }
+      .sspa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .kpi-box { padding: 7px 8px; }
+      .kpi-val { font-size: 15px; }
+      .day-tile { min-height: 76px; padding: 6px 4px; gap: 3px; }
+      .shift-btn { min-height: 44px; padding: 5px 4px; font-size: 13px; }
+      .book-desktop-table { display: block; }
+      .mobile-book-cards { display: none; }
+      .modal-bg { align-items: center; padding: 10px; }
+      .modal-box { max-width: 580px; max-height: 92vh; border-radius: 16px; padding: 14px 16px; }
+      .toast { bottom: calc(52px + env(safe-area-inset-bottom)); }
+    }
   </style>
 </head>
 <body>
@@ -1316,6 +1464,7 @@
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
           <span id="cutoffBadge" class="pill pill-green">Open • Locks Thu 11:59 PM</span>
           <span id="syncStatusBadge" class="pill pill-slate">Demo Preview</span>
+          <button id="btnPicErrorPill" type="button" class="pill pill-slate hidden" title="PIC Error Log" style="cursor:pointer;">🐞 Log Error (0)</button>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
           <span id="weekPhBadge" class="pill pill-slate tabular">HKA: 0</span>
@@ -1373,7 +1522,10 @@
             <span class="kicker">STEP 1</span>
             <h2 id="lblStep1" class="card-title">Select a Day</h2>
           </div>
-          <button id="btnClearWeek" type="button" class="btn btn-soft btn-sm">Clear Week</button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button id="btnOpenScanFromReq" type="button" class="btn btn-soft btn-sm">📷 Scan Book</button>
+            <button id="btnClearWeek" type="button" class="btn btn-soft btn-sm">Clear Week</button>
+          </div>
         </div>
 
         <div id="dayGrid" class="day-strip"></div>
@@ -1559,6 +1711,36 @@
     </div>
   </div>
 
+  <!-- ================= PIC ERROR LOG MODAL ================= -->
+  <div id="errLogModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <span class="kicker">PIC DIAGNOSTICS</span>
+          <h3 id="errLogModalTitle" class="card-title" style="margin-top:6px;">Error Log</h3>
+        </div>
+        <button id="btnCloseErrLog" type="button" class="icon-btn">✕</button>
+      </div>
+      <div id="errLogModalBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= SCAN PHYSICAL REQUEST BOOK MODAL ================= -->
+  <div id="scanModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:620px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <span class="kicker">CAMERA / GALLERY OCR</span>
+          <h3 id="scanModalTitle" class="card-title" style="margin-top:6px;">Scan Physical Request Book</h3>
+        </div>
+        <button id="btnCloseScan" type="button" class="icon-btn">✕</button>
+      </div>
+      <input id="scanCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+      <input id="scanGalleryInput" type="file" accept="image/*" class="hidden" />
+      <div id="scanModalBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1566,10 +1748,8 @@
     "use strict";
 
     // =========================================================================
-    // 0. PRODUCTION BACKEND ENDPOINT (PASTE YOUR APPS SCRIPT WEB APP URL HERE)
+    // 0. PRODUCTION BACKEND ENDPOINT (LIVE APPS SCRIPT WEB APP URL)
     // =========================================================================
-    // Leave empty ("") for offline Preview / Demo mode.
-    // After deploying RequestBookAndDraft.gs, paste the .../exec URL below:
     const API_URL = "https://script.google.com/macros/s/AKfycbzlL2CIjpVhbU1rX6wtXlS7KTBJXN86516HE2zMySadYc0YrUNztGiTCZmCeSW2VG2T2w/exec";
 
     // =========================================================================
@@ -1579,6 +1759,7 @@
     const SEC_KEY             = "UP_HQE2_REQBOOK_SEC_V3";
     const BIO_CRED_KEY        = "UP_HQE2_WEBAUTHN_CRED_V2";
     const INSTALL_DISMISS_KEY = "UP_HQE2_PWA_DISMISS_V1";
+    const CLIENT_ERR_KEY      = "UP_HQE2_CLIENT_ERRORS_V1";
     const DEFAULT_SEC         = {
       picPin: "5219",
       helperPin: "5832",
@@ -1666,6 +1847,35 @@
     }
     function safeSaveBioMap(map) {
       try { safeSetStorage(BIO_CRED_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    function safeLoadClientErrors() {
+      try {
+        const arr = JSON.parse(safeGetStorage(CLIENT_ERR_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function safeSaveClientErrors(arr) {
+      try { safeSetStorage(CLIENT_ERR_KEY, JSON.stringify((arr || []).slice(0, 35))); } catch (e) {}
+    }
+
+    function recordAppError(source, action, message, detail, level) {
+      const now = new Date();
+      const ts = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const entry = {
+        id: `${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        ts,
+        source: String(source || "Client"),
+        action: String(action || "app"),
+        message: String(message || "Unknown error"),
+        detail: String(detail || ""),
+        level: level || "error"
+      };
+      state.clientErrors.unshift(entry);
+      if (state.clientErrors.length > 35) state.clientErrors.length = 35;
+      safeSaveClientErrors(state.clientErrors);
+      if (state.role === "pic") updatePicErrorPill();
     }
 
     function bufToB64Url(buf) {
@@ -2021,6 +2231,14 @@
         syncSyncing: "Syncing...",
         syncDemo: "Demo Preview",
         syncOffline: "Offline / Retry",
+        errPillOk: "Logs: 0",
+        errPillCount: "Errors",
+        errPillWarn: "Warnings",
+        errModalTitle: "PIC Error & Sync Log",
+        errEmpty: "No sync or runtime errors logged. Everything is running cleanly.",
+        errCopyBtn: "Copy Diagnostic Log",
+        errRetryBtn: "Retry Live Sync",
+        errClearBtn: "Clear Log",
         ratioCompTitle: "Yearly & Period Workload Comparison",
         monthlyTitle: "Monthly Tasks & OT Trend (Jan–Dec 2026)",
         hourlyTitle: "Average Tasks per Hour (07:00–22:00)",
@@ -2056,7 +2274,10 @@
         pwaIosSteps: [
           "Tap the <strong>Share (↑)</strong> button at the bottom of Safari.",
           "Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>."
-        ]
+        ],
+        scanBookBtn: "Scan Book",
+        scanTitle: "Scan Physical Request Book",
+        errLogTitle: "PIC Error Log"
       },
       bm: {
         appTitle: "Unit Porter HQE II — Buku Permohonan Digital",
@@ -2101,6 +2322,14 @@
         syncSyncing: "Menyegerak...",
         syncDemo: "Mod Pratonton",
         syncOffline: "Luar Talian / Cuba Lagi",
+        errPillOk: "Log: 0",
+        errPillCount: "Ralat",
+        errPillWarn: "Amaran",
+        errModalTitle: "Log Ralat & Segerak PIC",
+        errEmpty: "Tiada ralat segerak atau sistem direkodkan. Semuanya berjalan lancar.",
+        errCopyBtn: "Salin Log Diagnostik",
+        errRetryBtn: "Cuba Segerak Semula",
+        errClearBtn: "Padam Log",
         ratioCompTitle: "Perbandingan Beban Kerja Tahunan & Tempoh",
         monthlyTitle: "Trend Tugasan & OT Bulanan (Jan–Dis 2026)",
         hourlyTitle: "Purata Tugasan Sejam (07:00–22:00)",
@@ -2136,7 +2365,10 @@
         pwaIosSteps: [
           "Tekan butang <strong>Kongsi / Share (↑)</strong> di bahagian bawah Safari.",
           "Skrol ke bawah dan pilih <strong>Tambah ke Skrin Utama (Add to Home Screen)</strong> → <strong>Tambah</strong>."
-        ]
+        ],
+        scanBookBtn: "Imbas Buku",
+        scanTitle: "Imbas Buku Permohonan Fizikal",
+        errLogTitle: "Log Ralat PIC"
       }
     };
 
@@ -2152,6 +2384,20 @@
       syncStatus: isLiveApiConfigured() ? "syncing" : "demo",
       serverTimeOffsetMs: 0,
       hasLiveBooted: false,
+      hasAiScanner: false,
+      clientErrors: safeLoadClientErrors(),
+      serverErrors: [],
+      serverErrorCount: 0,
+      scan: {
+        previewUrl: "",
+        base64: "",
+        mimeType: "image/jpeg",
+        busy: false,
+        statusText: "",
+        items: [],
+        mergeMode: "fillBlanks",
+        showKeyBox: false
+      },
       deferredInstallPrompt: null,
       isInstalled: isAppInstalled(),
       installDismissed: safeGetStorage(INSTALL_DISMISS_KEY) === "1",
@@ -2352,6 +2598,10 @@
         if (typeof res.serverNowMs === "number") {
           state.serverTimeOffsetMs = res.serverNowMs - Date.now();
         }
+        state.hasAiScanner = !!res.hasAiScanner;
+        if (typeof res.serverErrorCount === "number") {
+          state.serverErrorCount = res.serverErrorCount;
+        }
         if (res.jjbkMap && typeof res.jjbkMap === "object") {
           SHIFT_STAFF.forEach((s) => {
             if (typeof res.jjbkMap[s.id] === "number" && !isNaN(res.jjbkMap[s.id])) {
@@ -2403,8 +2653,10 @@
         if (forceYtd) toast("Live data refreshed from 2027 Roster!");
       } catch (err) {
         state.syncStatus = "offline";
+        const errMsg = err && err.message ? err.message : "Network error";
+        recordAppError("Client", "bootstrap", errMsg, API_URL);
         renderHeaderAndNav(curWeek(), evaluateWeek(curWeek()));
-        toast("Live sync failed: " + (err && err.message ? err.message : "Network error"));
+        toast("Live sync failed: " + errMsg);
       }
     }
 
@@ -2423,6 +2675,7 @@
     function showSyncResultFeedback(syncRes) {
       if (!syncRes || typeof syncRes !== "object") return;
       if (syncRes.skipped) {
+        recordAppError("Sync", "rosterSync", syncRes.skipped, syncRes.tabName || curWeek().label, "warn");
         toast("Saved to Request Book • Roster sync: " + syncRes.skipped);
       } else if (syncRes.tabName) {
         const parts = [];
@@ -2432,6 +2685,95 @@
           ? `Synced to "${syncRes.tabName}" (${parts.join(", ")}) ✓`
           : `Roster tab "${syncRes.tabName}" already up to date ✓`);
       }
+    }
+
+    function updatePicErrorPill() {
+      const btn = $("btnPicErrorLog");
+      if (!btn) return;
+      if (state.role !== "pic") {
+        btn.classList.add("hidden");
+        return;
+      }
+      const tr = L();
+      const errCount = state.errorLogs.filter((x) => x.level === "error").length;
+      const warnCount = state.errorLogs.filter((x) => x.level === "warn").length;
+      btn.classList.remove("hidden");
+      if (errCount > 0) {
+        btn.className = "pill pill-rose err-log-pill tabular";
+        btn.textContent = `⚠ ${tr.errPillCount}: ${errCount}`;
+      } else if (warnCount > 0) {
+        btn.className = "pill pill-amber err-log-pill tabular";
+        btn.textContent = `⚠ ${tr.errPillWarn}: ${warnCount}`;
+      } else {
+        btn.className = "pill pill-green err-log-pill tabular";
+        btn.textContent = `✓ ${tr.errPillOk}`;
+      }
+    }
+
+    function openErrorLogModal() {
+      if (state.role !== "pic") return;
+      const tr = L();
+      $("errLogModalTitle").textContent = tr.errModalTitle;
+      const logs = state.errorLogs;
+      const orient = window.innerWidth > window.innerHeight ? "Landscape" : "Portrait";
+      const statusSummary = `${state.syncStatus.toUpperCase()} • ${window.innerWidth}×${window.innerHeight} (${orient}) • Week: ${curWeek().label}`;
+
+      let listHtml = "";
+      if (!logs.length) {
+        listHtml = `<div class="alert alert-green"><span>✓ ${esc(tr.errEmpty)}</span></div>`;
+      } else {
+        listHtml = `<div class="err-log-list">` + logs.map((item) => `
+          <div class="err-log-item ${item.level === "warn" ? "is-warn" : "is-error"}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="color:${item.level === "warn" ? "var(--amber-text)" : "var(--rose-text)"};">${item.level === "warn" ? "⚠" : "✕"} ${esc(item.source)}</strong>
+              <span class="tabular" style="font-size:11.5px; color:var(--text-muted); font-weight:700;">${esc(item.time)}</span>
+            </div>
+            <div style="color:var(--text-primary); font-weight:600; word-break:break-word;">${esc(item.message)}</div>
+            ${item.meta ? `<div style="font-size:11.5px; color:var(--text-muted);">${esc(item.meta)}</div>` : ""}
+          </div>
+        `).join("") + `</div>`;
+      }
+
+      $("errLogModalBody").innerHTML = `
+        <div class="pill pill-slate tabular" style="justify-content:center; white-space:normal; text-align:center;">${esc(statusSummary)}</div>
+        ${listHtml}
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnCopyErrLogs" type="button" class="btn btn-soft btn-sm" style="flex:1;">📋 ${esc(tr.errCopyBtn)}</button>
+          <button id="btnRetryErrSync" type="button" class="btn btn-primary btn-sm" style="flex:1;">↻ ${esc(tr.errRetryBtn)}</button>
+          ${logs.length ? `<button id="btnClearErrLogs" type="button" class="btn btn-rose btn-sm">🗑️ ${esc(tr.errClearBtn)}</button>` : ""}
+        </div>
+      `;
+
+      $("btnCopyErrLogs").onclick = () => {
+        const lines = [
+          "=== UNIT PORTER HQE II — PIC ERROR LOG ===",
+          `Status: ${statusSummary}`,
+          `API Configured: ${isLiveApiConfigured() ? "YES" : "NO"}`,
+          `Entries: ${logs.length}`,
+          ""
+        ];
+        logs.forEach((it, idx) => {
+          lines.push(`${idx + 1}. [${it.time}] [${it.level.toUpperCase()}] ${it.source}: ${it.message}${it.meta ? ` (${it.meta})` : ""}`);
+        });
+        copyTextSafe(lines.join("\n"), "Diagnostic log copied!");
+      };
+
+      $("btnRetryErrSync").onclick = () => {
+        $("errLogModal").classList.add("hidden");
+        bootstrapFromLiveApi(true);
+      };
+
+      if ($("btnClearErrLogs")) {
+        $("btnClearErrLogs").onclick = () => {
+          state.errorLogs = [];
+          safeSaveErrorLogs([]);
+          updatePicErrorPill();
+          openErrorLogModal();
+          toast("Error log cleared ✓");
+        };
+      }
+
+      $("errLogModal").classList.remove("hidden");
     }
 
     // =========================================================================
@@ -2531,6 +2873,8 @@
         syncEl.textContent = tr.syncDemo;
         refBtn.classList.add("hidden");
       }
+
+      updatePicErrorPill();
 
       // PH badge
       const phCount = Object.keys(wk.phMap).length;
@@ -2681,6 +3025,9 @@
       $("lblStep1").textContent = tr.step1;
       $("btnClearWeek").textContent = tr.clearWeek;
       $("btnClearWeek").disabled = !editable;
+      if ($("btnOpenScanFromReq")) {
+        $("btnOpenScanFromReq").textContent = "📷 " + tr.scanBookBtn;
+      }
 
       const dayTiles = [];
       for (let d = 0; d < 7; d++) {
@@ -2847,17 +3194,17 @@
 
     function renderLiveBookTab(wk, evalW) {
       const tr = L();
-      $("bookHeading").textContent = `${tr.bookHeading} — ${wk.label}`;
-      $("lblFilterStatus").textContent = tr.filterLbl;
-      $("lblSortOrder").textContent = tr.sortLbl;
-
-      // Toolbar (Approve All Pending for PIC)
+      // Toolbar (Scan Book + Approve All Pending for PIC)
       const tbBtns = [];
+      tbBtns.push(`<button id="btnOpenScanFromBook" type="button" class="btn btn-soft btn-sm">📷 ${esc(tr.scanBookBtn)}</button>`);
       if (state.role === "pic" && evalW.totalPendingOrWl > 0) {
         tbBtns.push(`<button id="btnApproveAll" type="button" class="btn btn-green btn-sm">✓ Approve All Pending (${evalW.totalPendingOrWl})</button>`);
       }
       $("bookToolbar").innerHTML = tbBtns.join("");
 
+      if ($("btnOpenScanFromBook")) {
+        $("btnOpenScanFromBook").onclick = () => openScanModal();
+      }
       if ($("btnApproveAll")) {
         $("btnApproveAll").onclick = () => handleApproveAllPending();
       }
@@ -3466,7 +3813,9 @@
           state.syncStatus = "live";
           showSyncResultFeedback(res.syncResult);
         } catch (err) {
-          toast("Save failed: " + (err && err.message ? err.message : "Error"));
+          const msg = err && err.message ? err.message : "Error";
+          recordAppError("Client", "submitRequest", msg, `${wk.label} / ${state.staffId}`);
+          toast("Save failed: " + msg);
           render();
           return;
         }
@@ -3535,7 +3884,9 @@
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Error");
           applyRemoteWeekData(res.weekLabel || wk.label, res.weekData);
         } catch (err) {
-          toast("Update failed: " + (err && err.message ? err.message : "Error"));
+          const msg = err && err.message ? err.message : "Error";
+          recordAppError("Client", "toggleInBook", msg, `${wk.label} / ${staffId}`);
+          toast("Update failed: " + msg);
           return;
         }
       } else {
@@ -3555,7 +3906,9 @@
           applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
           showSyncResultFeedback(res.syncResult);
         } catch (err) {
-          toast("Approval failed: " + (err && err.message ? err.message : "Error"));
+          const msg = err && err.message ? err.message : "Error";
+          recordAppError("Client", "approveAllPending", msg, wk.label);
+          toast("Approval failed: " + msg);
           return;
         }
       } else {
@@ -3585,7 +3938,9 @@
           render();
           showSyncResultFeedback(res.syncResult);
         } catch (err) {
-          toast("Sync failed: " + (err && err.message ? err.message : "Error"));
+          const msg = err && err.message ? err.message : "Error";
+          recordAppError("Client", "syncWeekToRoster", msg, wk.label);
+          toast("Sync failed: " + msg);
         }
       } else {
         toast("Demo Preview: Connect API_URL to sync directly into 2027 Roster Google Sheet.");
@@ -3627,7 +3982,9 @@
             applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
             showSyncResultFeedback(res.syncResult);
           } catch (err) {
-            toast("Review failed: " + (err && err.message ? err.message : "Error"));
+            const msg = err && err.message ? err.message : "Error";
+            recordAppError("Client", "setOverride", msg, `${wk.label} / ${staffId}`);
+            toast("Review failed: " + msg);
             return;
           }
         } else {
@@ -3682,7 +4039,11 @@
             try {
               const res = await apiPost({ action: "verifyPin", role: state.secTargetRole, pin });
               if (!res || !res.ok) { toast("Incorrect PIN."); return; }
-            } catch (e) { toast("Verification error."); return; }
+            } catch (e) {
+              logAppError("verifyPin", e && e.message ? e.message : "Network error", "error", state.secTargetRole);
+              toast("Verification error.");
+              return;
+            }
           } else {
             const expected = state.secTargetRole === "pic" ? state.sec.picPin : state.sec.helperPin;
             if (pin !== expected) { toast("Incorrect PIN."); return; }
@@ -3692,6 +4053,7 @@
           state.authPin = pin;
           $("secModal").classList.add("hidden");
           render();
+          if (state.role === "pic") fetchServerErrorLog(false);
           toast(state.role === "pic" ? "PIC Roster mode unlocked" : "Helper mode unlocked");
         };
 
@@ -3703,6 +4065,7 @@
             state.authPin = res.storedPin || (state.secTargetRole === "pic" ? state.sec.picPin : state.sec.helperPin);
             $("secModal").classList.add("hidden");
             render();
+            if (state.role === "pic") fetchServerErrorLog(false);
             toast("Unlocked via Biometrics ✓");
           };
         }
@@ -3967,6 +4330,7 @@
             short_name: "Request Book",
             start_url: window.location ? window.location.href : "./",
             display: "standalone",
+            orientation: "any",
             background_color: "#0b1e4e",
             theme_color: "#0b1e4e",
             icons: [
@@ -3977,6 +4341,660 @@
           const blob = new Blob([JSON.stringify(dynManifest)], { type: "application/manifest+json" });
           manifestEl.setAttribute("href", URL.createObjectURL(blob));
         } catch (eBlob) {}
+      }
+    }
+
+    // =========================================================================
+    // 9C. PIC ERROR LOG PILL & DIAGNOSTIC MODAL
+    // =========================================================================
+    function updatePicErrorPill() {
+      const btn = $("btnPicErrorPill");
+      if (!btn) return;
+      if (state.role !== "pic") {
+        btn.classList.add("hidden");
+        return;
+      }
+      const total = state.clientErrors.length + Math.max(state.serverErrors.length, state.serverErrorCount);
+      btn.classList.remove("hidden");
+      btn.className = total > 0 ? "pill pill-rose tabular" : "pill pill-slate tabular";
+      btn.textContent = `🐞 ${state.lang === "bm" ? "Log Ralat" : "Log Error"} (${total})`;
+    }
+
+    async function fetchServerErrorLog(rerenderModal) {
+      if (state.role !== "pic" || !isLiveApiConfigured()) return;
+      try {
+        const res = await apiPost({ action: "getErrorLog", pin: state.authPin });
+        if (res && res.ok && Array.isArray(res.logs)) {
+          state.serverErrors = res.logs;
+          state.serverErrorCount = res.logs.length;
+          updatePicErrorPill();
+          if (rerenderModal && !$("errLogModal").classList.contains("hidden")) {
+            renderErrorLogModal();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function openErrorLogModal() {
+      if (state.role !== "pic") return;
+      $("errLogModalTitle").textContent = L().errLogTitle;
+      $("errLogModal").classList.remove("hidden");
+      renderErrorLogModal();
+      fetchServerErrorLog(true);
+    }
+
+    function renderErrorLogModal() {
+      const combined = [
+        ...state.serverErrors.map((e) => Object.assign({ source: "Server", level: "error" }, e)),
+        ...state.clientErrors
+      ].sort((a, b) => String(b.ts || "").localeCompare(String(a.ts || "")));
+
+      const body = $("errLogModalBody");
+      const toolbar = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnErrRefresh" type="button" class="btn btn-soft btn-sm">↻ Refresh</button>
+          <button id="btnErrCopy" type="button" class="btn btn-soft btn-sm" ${combined.length ? "" : "disabled"}>📋 Copy Log</button>
+          <button id="btnErrClear" type="button" class="btn btn-rose btn-sm" style="margin-left:auto;" ${combined.length ? "" : "disabled"}>🗑️ Clear Log</button>
+        </div>
+      `;
+
+      if (!combined.length) {
+        body.innerHTML = toolbar + `<div class="alert alert-green"><span>✓ No errors logged. Everything is running cleanly.</span></div>`;
+      } else {
+        body.innerHTML = toolbar + `<div style="display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto;">` +
+          combined.map((it) => `
+            <div class="err-log-item ${it.level === "warn" ? "is-warn" : ""}">
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                <span class="pill ${it.source === "Server" ? "pill-purple" : (it.level === "warn" ? "pill-amber" : "pill-rose")}" style="font-size:10.5px; padding:1px 7px;">${esc(it.source)} • ${esc(it.action)}</span>
+                <span class="tabular" style="font-size:11px; color:var(--text-muted); font-weight:700;">${esc(it.ts)}</span>
+              </div>
+              <div style="font-weight:700; color:var(--text-primary); word-break:break-word;">${esc(it.message)}</div>
+              ${it.detail ? `<div style="font-size:11.5px; color:var(--text-muted); word-break:break-word;">${esc(it.detail)}</div>` : ""}
+            </div>
+          `).join("") + `</div>`;
+      }
+
+      $("btnErrRefresh").onclick = () => fetchServerErrorLog(true);
+      $("btnErrCopy").onclick = () => {
+        const dump = combined.map((it) => `[${it.ts}] [${it.source}/${it.action}] ${it.message}${it.detail ? " | " + it.detail : ""}`).join("\n");
+        copyTextSafe(dump, "Error log copied!");
+      };
+      $("btnErrClear").onclick = async () => {
+        state.clientErrors = [];
+        state.serverErrors = [];
+        state.serverErrorCount = 0;
+        safeSaveClientErrors([]);
+        if (isLiveApiConfigured()) {
+          try { await apiPost({ action: "clearErrorLog", pin: state.authPin }); } catch (e) {}
+        }
+        updatePicErrorPill();
+        renderErrorLogModal();
+        toast("Error log cleared ✓");
+      };
+    }
+
+    // =========================================================================
+    // 9D. CAMERA / GALLERY PHYSICAL REQUEST BOOK SCANNER + ANTI-DUPLICATION
+    // =========================================================================
+    const SCAN_CYCLE_CODES = ["", "7-2", "2-9", "9-7", "9-8", "HKM", "HRM", "CR", "CS", "CK", "HKA", "8-5K"];
+
+    function compressPhotoFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image file."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Unsupported image format."));
+          img.onload = () => {
+            try {
+              const maxDim = 1400;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const cv = document.createElement("canvas");
+              cv.width = w;
+              cv.height = h;
+              const ctx = cv.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = cv.toDataURL("image/jpeg", 0.84);
+              resolve({ dataUrl, base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function matchStaffFromOcrLine(text) {
+      const s = String(text || "").toUpperCase();
+      const patterns = [
+        { id: "NURAIN",            re: /NURAIN|AIN\b/ },
+        { id: "JUSTINE",           re: /JUSTIN/ },
+        { id: "MOHD NAZREN",       re: /NAZREN|NAZREEN/ },
+        { id: "MOHD. ZAIDY",       re: /ZAID[YI]/ },
+        { id: "MUHD SANI",         re: /\bSANI\b/ },
+        { id: "GEORGE",            re: /GEORGE/ },
+        { id: "MAURICE",           re: /MAURICE/ },
+        { id: "MOHD ROSLIE",       re: /ROSLI/ },
+        { id: "MUHAMMAD RUHAIZAD", re: /RUHAIZAD|RUHAIZAT|IZAD/ },
+        { id: "KENEDEY",           re: /KENED[EY]/ },
+        { id: "JONATHAN",          re: /JONAT/ },
+        { id: "HAZMIL",            re: /HAZMIL|HASMIL/ }
+      ];
+      for (let i = 0; i < patterns.length; i++) {
+        if (patterns[i].re.test(s)) return patterns[i].id;
+      }
+      return "";
+    }
+
+    function normalizeScannedCodeClient(tok) {
+      const t = String(tok || "").trim().toUpperCase().replace(/[®©*.,:;()]/g, "");
+      if (t === "7-2" || t === "7/2" || t === "AM") return "7-2";
+      if (t === "2-9" || t === "2/9" || t === "PM") return "2-9";
+      if (t === "9-7" || t === "9/7" || t === "KM" || t === "KM1") return "9-7";
+      if (t === "9-8" || t === "9/8" || t === "KM2") return "9-8";
+      if (t === "8-5K" || t === "KURSUS") return "8-5K";
+      if (t === "HKM" || t === "HR" || t === "OFF") return "HKM";
+      if (t === "HRM") return "HRM";
+      if (t === "CR" || t === "AL") return "CR";
+      if (t === "CS" || t === "MC") return "CS";
+      if (t === "CK" || t === "EL") return "CK";
+      if (t === "HKA" || t === "PH") return "HKA";
+      if (t === "WBF" || t === "8-5" || t === "7:30-4:30") return t;
+      return "";
+    }
+
+    function parseOcrTextToEntries(rawText, wk) {
+      const lines = String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const dayRegexes = [
+        /\b(MON|ISN|ISNIN)\b/i,
+        /\b(TUE|SEL|SELASA)\b/i,
+        /\b(WED|RAB|RABU)\b/i,
+        /\b(THU|KHA|KHAMIS)\b/i,
+        /\b(FRI|JUM|JUMAAT)\b/i,
+        /\b(SAT|SAB|SABTU)\b/i,
+        /\b(SUN|AHD|AHAD)\b/i
+      ];
+      const byStaff = {};
+      let activeStaff = "";
+
+      lines.forEach((line) => {
+        const foundSt = matchStaffFromOcrLine(line);
+        if (foundSt) activeStaff = foundSt;
+        if (!activeStaff) return;
+
+        if (!byStaff[activeStaff]) {
+          byStaff[activeStaff] = { staffId: activeStaff, days: ["", "", "", "", "", "", ""], remarks: "", dispDate: "" };
+        }
+        const rec = byStaff[activeStaff];
+
+        // Check if line references specific dates from current week (e.g. "04/01" or "4/1")
+        const tokens = line.split(/\s+/);
+        let mappedByDateOrDay = false;
+
+        for (let d = 0; d < 7; d++) {
+          const [dd, mm] = wk.dates[d].split("/");
+          const dInt = parseInt(dd, 10), mInt = parseInt(mm, 10);
+          const dtRe = new RegExp(`\\b0?${dInt}[/.-]0?${mInt}\\b`);
+          if (dtRe.test(line) || dayRegexes[d].test(line)) {
+            for (let t = 0; t < tokens.length; t++) {
+              const code = normalizeScannedCodeClient(tokens[t]);
+              if (code) {
+                rec.days[d] = code;
+                mappedByDateOrDay = true;
+                break;
+              }
+            }
+          }
+        }
+
+        // Otherwise, if the line has 2-7 sequential shift/leave codes (table row format), map left-to-right
+        if (!mappedByDateOrDay) {
+          const seqCodes = tokens.map(normalizeScannedCodeClient).filter(Boolean);
+          if (seqCodes.length >= 1 && seqCodes.length <= 7) {
+            for (let i = 0; i < seqCodes.length && i < 7; i++) {
+              if (!rec.days[i]) rec.days[i] = seqCodes[i];
+            }
+          }
+        }
+      });
+
+      return Object.keys(byStaff)
+        .map((k) => byStaff[k])
+        .filter((e) => e.days.some((c) => c !== ""));
+    }
+
+    function loadTesseractScript() {
+      return new Promise((resolve, reject) => {
+        if (window.Tesseract) { resolve(window.Tesseract); return; }
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        sc.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR library unavailable"));
+        sc.onerror = () => reject(new Error("Could not load Basic OCR engine (check internet)."));
+        document.head.appendChild(sc);
+      });
+    }
+
+    function classifyScannedEntries(rawEntries, wk, mergeMode) {
+      const mergedMap = {};
+      (rawEntries || []).forEach((it) => {
+        if (!it || !it.staffId || !STAFF_MAP[it.staffId]) return;
+        if (!mergedMap[it.staffId]) {
+          mergedMap[it.staffId] = {
+            staffId: it.staffId,
+            days: (it.days || ["","","","","","",""]).slice(0, 7),
+            remarks: String(it.remarks || "").trim(),
+            dispDate: String(it.dispDate || "").trim()
+          };
+        } else {
+          for (let d = 0; d < 7; d++) {
+            if (it.days && it.days[d]) mergedMap[it.staffId].days[d] = it.days[d];
+          }
+        }
+      });
+
+      return Object.keys(mergedMap).map((stId) => {
+        const it = mergedMap[stId];
+        const existing = wk.entries.find((e) => e.staffId === stId);
+        let status = "new"; // "new" | "update" | "duplicate"
+        const diffs = [];
+
+        if (existing) {
+          let anyChange = false;
+          for (let d = 0; d < 7; d++) {
+            const sc = it.days[d] || "";
+            const ex = existing.days[d] || "";
+            if (!sc) continue;
+            if (mergeMode === "fillBlanks") {
+              if (!ex) { anyChange = true; diffs.push({ d, from: "—", to: sc }); }
+            } else {
+              if (ex !== sc) { anyChange = true; diffs.push({ d, from: ex || "—", to: sc }); }
+            }
+          }
+          if (!anyChange && existing.inBook) {
+            status = "duplicate";
+          } else {
+            status = "update";
+          }
+        }
+
+        return {
+          staffId: stId,
+          days: it.days,
+          remarks: it.remarks,
+          dispDate: it.dispDate,
+          status,
+          diffs,
+          selected: status !== "duplicate"
+        };
+      });
+    }
+
+    function openScanModal() {
+      $("scanModalTitle").textContent = L().scanTitle;
+      $("scanModal").classList.remove("hidden");
+      renderScanModal();
+    }
+
+    function renderScanModal() {
+      const wk = curWeek();
+      const tr = L();
+      const sc = state.scan;
+      const canImport = state.role === "helper" || state.role === "pic";
+      const isPic = state.role === "pic";
+
+      let html = `
+        <div class="alert alert-blue" style="padding:9px 12px;">
+          <span>📅 Target Week: <strong>${esc(wk.label)}</strong></span>
+          <span class="pill ${state.hasAiScanner ? "pill-green" : "pill-amber"}" style="font-size:11px;">
+            ${state.hasAiScanner ? "✨ AI Vision Ready" : "⚡ Basic OCR Mode"}
+          </span>
+        </div>
+      `;
+
+      if (!canImport) {
+        html += `
+          <div class="alert alert-purple">
+            <span>🔒 Unlock <strong>Helper (Nurain)</strong> or <strong>PIC Roster</strong> mode to scan &amp; import directly into the Request Book.</span>
+            <button id="btnScanUnlockNow" type="button" class="btn btn-primary btn-sm">🔓 Unlock</button>
+          </div>
+        `;
+      }
+
+      // Camera & Gallery Picker Row
+      html += `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button id="btnPickCamera" type="button" class="btn btn-primary" ${sc.busy ? "disabled" : ""}>📷 Take Photo</button>
+          <button id="btnPickGallery" type="button" class="btn btn-soft" ${sc.busy ? "disabled" : ""}>🖼️ From Gallery</button>
+        </div>
+      `;
+
+      // PIC AI Handwriting Key Setup (optional toggle)
+      if (isPic) {
+        html += `
+          <div class="pwa-step-box" style="padding:9px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:12.5px;">✨ AI Handwriting Vision (Gemini)</strong>
+              <button id="btnToggleAiKeyBox" type="button" class="btn btn-soft btn-sm" style="min-height:30px; padding:3px 9px; font-size:11.5px;">${sc.showKeyBox ? "Hide" : (state.hasAiScanner ? "Change Key" : "Setup Key")}</button>
+            </div>
+            ${sc.showKeyBox ? `
+              <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:11.5px; color:var(--text-muted);">Paste a free Google AI Studio Gemini API Key (stored securely inside your Apps Script, never in HTML) for accurate handwritten Buku Request reading.</div>
+                <div style="display:flex; gap:6px;">
+                  <input id="inpGeminiKey" type="password" class="input-ctl" style="flex:1; min-height:36px; font-size:13px;" placeholder="AIza..." />
+                  <button id="btnSaveGeminiKey" type="button" class="btn btn-primary btn-sm">Save</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      if (sc.previewUrl) {
+        html += `<img src="${sc.previewUrl}" alt="Scanned Request Book Page" class="scan-preview-img" />`;
+        html += `
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${state.hasAiScanner && isLiveApiConfigured() && canImport
+              ? `<button id="btnRunAiScan" type="button" class="btn btn-primary btn-sm" style="flex:1;" ${sc.busy ? "disabled" : ""}>✨ Scan with AI Vision</button>`
+              : ""}
+            <button id="btnRunBasicOcr" type="button" class="btn btn-soft btn-sm" style="flex:1;" ${sc.busy ? "disabled" : ""}>⚡ Scan with Basic OCR</button>
+          </div>
+        `;
+      }
+
+      if (sc.statusText) {
+        html += `<div class="alert ${sc.busy ? "alert-amber" : "alert-teal"}" style="padding:8px 11px; font-size:12.5px;"><span>${esc(sc.statusText)}</span></div>`;
+      }
+
+      // Detected Entries with Anti-Duplication Review
+      if (sc.items.length > 0) {
+        const selectedCount = sc.items.filter((x) => x.selected).length;
+        const dupCount = sc.items.filter((x) => x.status === "duplicate").length;
+
+        html += `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:4px; border-top:1px solid var(--border);">
+            <div style="font-size:13px; font-weight:800;">Detected Entries (${sc.items.length}) • <span style="color:var(--text-muted);">${dupCount} Duplicate(s) auto-skipped</span></div>
+            <select id="selScanMergeMode" class="select-ctl" style="min-height:34px; padding:4px 8px; font-size:12px;">
+              <option value="fillBlanks" ${sc.mergeMode === "fillBlanks" ? "selected" : ""}>Safe Merge: Fill Blank Days Only</option>
+              <option value="overwrite" ${sc.mergeMode === "overwrite" ? "selected" : ""}>Overwrite Changed Days</option>
+            </select>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted);">Tap any day chip below to correct a misread shift before importing.</div>
+          <div style="display:flex; flex-direction:column; gap:8px; max-height:38vh; overflow-y:auto;">
+            ${sc.items.map((it, idx) => {
+              const meta = STAFF_MAP[it.staffId] || { short: it.staffId };
+              const badge = it.status === "duplicate"
+                ? `<span class="pill pill-slate" style="font-size:10.5px;">Duplicate • Skipped</span>`
+                : (it.status === "update"
+                  ? `<span class="pill pill-amber" style="font-size:10.5px;">Merge Update</span>`
+                  : `<span class="pill pill-green" style="font-size:10.5px;">New Entry</span>`);
+              return `
+                <div class="scan-row-card ${it.status === "duplicate" ? "is-dup" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <label style="display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:13.5px; cursor:pointer;">
+                      <input type="checkbox" data-scan-chk="${idx}" ${it.selected ? "checked" : ""} style="width:18px; height:18px; accent-color:#1d4ed8;" />
+                      <span>${esc(meta.short)}</span>
+                    </label>
+                    ${badge}
+                  </div>
+                  <div class="scan-day-grid">
+                    ${tr.daysShort.map((dLbl, d) => {
+                      const val = it.days[d] || "";
+                      const isDiff = it.diffs.some((df) => df.d === d);
+                      const cls = !val ? "" : (it.status === "new" ? "is-new" : (isDiff ? "is-changed" : ""));
+                      return `
+                        <button type="button" class="scan-day-pill ${cls}" data-scan-idx="${idx}" data-scan-day="${d}" title="Tap to edit">
+                          <span style="font-size:9.5px; color:var(--text-muted);">${esc(dLbl)}</span>
+                          <span class="tabular">${esc(val || "—")}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <button id="btnApplyScanned" type="button" class="btn btn-primary" ${(!canImport || !selectedCount || sc.busy) ? "disabled" : ""}>
+            ✓ Import Selected (${selectedCount}) &amp; Auto-Skip Duplicates
+          </button>
+        `;
+      }
+
+      $("scanModalBody").innerHTML = html;
+
+      if ($("btnScanUnlockNow")) {
+        $("btnScanUnlockNow").onclick = () => {
+          $("scanModal").classList.add("hidden");
+          openSecurityModal();
+        };
+      }
+      $("btnPickCamera").onclick = () => $("scanCameraInput").click();
+      $("btnPickGallery").onclick = () => $("scanGalleryInput").click();
+
+      if ($("btnToggleAiKeyBox")) {
+        $("btnToggleAiKeyBox").onclick = () => { sc.showKeyBox = !sc.showKeyBox; renderScanModal(); };
+      }
+      if ($("btnSaveGeminiKey")) {
+        $("btnSaveGeminiKey").onclick = async () => {
+          const k = ($("inpGeminiKey").value || "").trim();
+          if (!isLiveApiConfigured()) { toast("Connect live Apps Script first."); return; }
+          try {
+            const res = await apiPost({ action: "setAiScannerKey", pin: state.authPin, apiKey: k });
+            if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Save failed");
+            state.hasAiScanner = !!res.hasAiScanner;
+            sc.showKeyBox = false;
+            renderScanModal();
+            toast(state.hasAiScanner ? "AI Vision Scanner key saved ✓" : "AI Vision key cleared");
+          } catch (err) {
+            recordAppError("Client", "setAiScannerKey", err.message || "Error", "");
+            toast("Failed to save key: " + (err.message || "Error"));
+          }
+        };
+      }
+
+      if ($("btnRunAiScan")) $("btnRunAiScan").onclick = () => runScanPhoto("ai");
+      if ($("btnRunBasicOcr")) $("btnRunBasicOcr").onclick = () => runScanPhoto("ocr");
+
+      if ($("selScanMergeMode")) {
+        $("selScanMergeMode").onchange = (e) => {
+          sc.mergeMode = e.target.value;
+          sc.items = classifyScannedEntries(sc.items, curWeek(), sc.mergeMode);
+          renderScanModal();
+        };
+      }
+
+      document.querySelectorAll("[data-scan-chk]").forEach((cb) => {
+        cb.onchange = () => {
+          const idx = parseInt(cb.dataset.scanChk, 10);
+          if (sc.items[idx]) sc.items[idx].selected = cb.checked;
+          renderScanModal();
+        };
+      });
+
+      document.querySelectorAll("[data-scan-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          const idx = parseInt(btn.dataset.scanIdx, 10);
+          const d = parseInt(btn.dataset.scanDay, 10);
+          const item = sc.items[idx];
+          if (!item) return;
+          const pos = SCAN_CYCLE_CODES.indexOf(item.days[d] || "");
+          item.days[d] = SCAN_CYCLE_CODES[(pos + 1) % SCAN_CYCLE_CODES.length];
+          sc.items = classifyScannedEntries(sc.items, curWeek(), sc.mergeMode);
+          renderScanModal();
+        };
+      });
+
+      if ($("btnApplyScanned")) {
+        $("btnApplyScanned").onclick = () => applyScannedEntries();
+      }
+    }
+
+    async function handleScanFileSelected(file) {
+      if (!file) return;
+      const sc = state.scan;
+      sc.busy = true;
+      sc.statusText = "Preparing photo...";
+      sc.items = [];
+      renderScanModal();
+
+      try {
+        const comp = await compressPhotoFile(file);
+        sc.previewUrl = comp.dataUrl;
+        sc.base64 = comp.base64;
+        sc.mimeType = comp.mimeType;
+        sc.busy = false;
+        sc.statusText = "";
+        renderScanModal();
+        // Auto-start scan with AI Vision if configured & unlocked, else Basic OCR
+        const canAi = state.hasAiScanner && isLiveApiConfigured() && (state.role === "helper" || state.role === "pic");
+        await runScanPhoto(canAi ? "ai" : "ocr");
+      } catch (err) {
+        sc.busy = false;
+        const msg = err && err.message ? err.message : "Could not process photo";
+        sc.statusText = "Error: " + msg;
+        recordAppError("Client", "photoPrep", msg, "");
+        renderScanModal();
+      }
+    }
+
+    async function runScanPhoto(mode) {
+      const wk = curWeek();
+      const sc = state.scan;
+      if (!sc.base64) return;
+
+      sc.busy = true;
+      sc.items = [];
+      sc.statusText = mode === "ai"
+        ? "✨ Reading handwritten Request Book with AI Vision..."
+        : "⚡ Running Basic On-Device OCR (first load may take a few seconds)...";
+      renderScanModal();
+
+      try {
+        let rawEntries = [];
+        if (mode === "ai") {
+          const res = await apiPost({
+            action: "scanBookImage",
+            pin: state.authPin,
+            imageBase64: sc.base64,
+            mimeType: sc.mimeType,
+            weekLabel: wk.label,
+            weekDates: wk.dates
+          });
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "AI Vision scan failed");
+          rawEntries = Array.isArray(res.entries) ? res.entries : [];
+        } else {
+          const Tess = await loadTesseractScript();
+          const out = await Tess.recognize(sc.previewUrl, "eng");
+          const txt = (out && out.data && out.data.text) ? out.data.text : "";
+          rawEntries = parseOcrTextToEntries(txt, wk);
+        }
+
+        sc.items = classifyScannedEntries(rawEntries, wk, sc.mergeMode);
+        sc.busy = false;
+        sc.statusText = sc.items.length
+          ? `Found ${sc.items.length} porter entry(ies). Review below & tap Import.`
+          : "No porter entries detected clearly. Try a closer, brighter photo (or configure PIC AI Vision Key for handwriting).";
+        renderScanModal();
+      } catch (err) {
+        sc.busy = false;
+        const msg = err && err.message ? err.message : "Scan failed";
+        sc.statusText = "Scan error: " + msg;
+        recordAppError("Client", "scanPhoto_" + mode, msg, wk.label);
+        renderScanModal();
+      }
+    }
+
+    async function applyScannedEntries() {
+      const wk = curWeek();
+      const sc = state.scan;
+      const chosen = sc.items.filter((it) => it.selected);
+      if (!chosen.length) return;
+
+      sc.busy = true;
+      sc.statusText = "Saving & syncing to Request Book (de-duplicating)...";
+      renderScanModal();
+
+      const payloadItems = chosen.map((it) => ({
+        staffId: it.staffId,
+        days: it.days,
+        remarks: it.remarks,
+        dispDate: it.dispDate,
+        mergeMode: sc.mergeMode
+      }));
+
+      try {
+        if (isLiveApiConfigured()) {
+          const res = await apiPost({
+            action: "batchImportScanned",
+            pin: state.authPin,
+            weekLabel: wk.label,
+            items: payloadItems
+          });
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Batch import failed");
+          applyRemoteWeekData(res.weekLabel || wk.label, res.weekData, res.rosterSnapshot);
+          showSyncResultFeedback(res.syncResult);
+          toast(`Imported: ${res.added} new, ${res.updated} updated, ${res.skippedDuplicates} duplicate(s) skipped ✓`);
+        } else {
+          // Local demo fallback
+          const now = new Date();
+          const isoNow = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+          const dispNow = `${pad2(now.getDate())}/${pad2(now.getMonth()+1)}/${now.getFullYear()}`;
+          let added = 0, updated = 0, skipped = 0;
+
+          payloadItems.forEach((it) => {
+            const ex = wk.entries.find((e) => e.staffId === it.staffId);
+            if (ex) {
+              let chg = false;
+              for (let d = 0; d < 7; d++) {
+                if (!it.days[d]) continue;
+                if (it.mergeMode === "fillBlanks") {
+                  if (!ex.days[d]) { ex.days[d] = it.days[d]; chg = true; }
+                } else if (ex.days[d] !== it.days[d]) {
+                  ex.days[d] = it.days[d]; chg = true;
+                }
+              }
+              if (!chg && ex.inBook) { skipped++; return; }
+              ex.inBook = true;
+              updated++;
+            } else {
+              wk.entries.push({
+                staffId: it.staffId,
+                loggedAt: isoNow,
+                dispDate: it.dispDate || dispNow,
+                days: it.days.slice(),
+                remarks: it.remarks || "",
+                inBook: true,
+                pending: false
+              });
+              added++;
+            }
+          });
+          toast(`Imported: ${added} new, ${updated} updated, ${skipped} duplicate(s) skipped ✓`);
+        }
+
+        sc.busy = false;
+        sc.items = [];
+        sc.previewUrl = "";
+        sc.base64 = "";
+        sc.statusText = "";
+        $("scanModal").classList.add("hidden");
+        loadStaffDraft();
+        render();
+      } catch (err) {
+        sc.busy = false;
+        const msg = err && err.message ? err.message : "Import error";
+        sc.statusText = "Import failed: " + msg;
+        recordAppError("Client", "batchImportScanned", msg, wk.label);
+        renderScanModal();
       }
     }
 
@@ -4154,6 +5172,40 @@
     $("btnCopySummary").onclick = () => copyTextSafe(state.lastRemSummary, "Summary copied!");
     $("btnCloseAppr").onclick = () => $("apprModal").classList.add("hidden");
     $("btnRefreshLive").onclick = () => bootstrapFromLiveApi(true);
+    $("btnPicErrorPill").onclick = () => openErrorLogModal();
+    $("btnCloseErrLog").onclick = () => $("errLogModal").classList.add("hidden");
+    $("btnOpenScanFromReq").onclick = () => openScanModal();
+    $("btnCloseScan").onclick = () => $("scanModal").classList.add("hidden");
+    $("scanCameraInput").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      handleScanFileSelected(f);
+    };
+    $("scanGalleryInput").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      handleScanFileSelected(f);
+    };
+
+    // Capture unexpected browser runtime errors into PIC Log Error
+    window.addEventListener("error", (ev) => {
+      recordAppError("Client", "runtimeError", ev.message || "Script error", `${ev.filename || ""}:${ev.lineno || ""}`);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const r = ev && ev.reason;
+      recordAppError("Client", "promiseRejection", (r && r.message) ? r.message : String(r || "Unhandled rejection"), "");
+    });
+
+    // Smooth auto-rotation & viewport resize handling
+    let rotTimer = null;
+    const handleViewportRotate = () => {
+      if (rotTimer) clearTimeout(rotTimer);
+      rotTimer = setTimeout(() => {
+        if (state.tab === "ratio") renderRatioTab();
+      }, 150);
+    };
+    window.addEventListener("orientationchange", handleViewportRotate);
+    window.addEventListener("resize", handleViewportRotate);
 
     // Week navigation
     $("monthFilter").onchange = (e) => {
@@ -4214,6 +5266,8 @@
         else if (!$("bookRemModal").classList.contains("hidden")) $("bookRemModal").classList.add("hidden");
         else if (!$("apprModal").classList.contains("hidden")) $("apprModal").classList.add("hidden");
         else if (!$("pwaModal").classList.contains("hidden")) $("pwaModal").classList.add("hidden");
+        else if (!$("errLogModal").classList.contains("hidden")) $("errLogModal").classList.add("hidden");
+        else if (!$("scanModal").classList.contains("hidden")) $("scanModal").classList.add("hidden");
       } else if (e.key === "Enter") {
         if (!$("secModal").classList.contains("hidden")) {
           if ($("btnUnlockPin")) $("btnUnlockPin").click();
