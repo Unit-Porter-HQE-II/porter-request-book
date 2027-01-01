@@ -9,7 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Request Book" />
   <title>Unit Porter HQE II — Digital Request Book</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b55c5'/%3E%3Cstop offset='65%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%236d3dc4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cline x1='24' y1='24' x2='40' y2='24' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='24' y1='32' x2='40' y2='32' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='24' y1='40' x2='34' y2='40' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2091,8 +2093,7 @@
     // =========================================================================
     // 1. LIVE GOOGLE APPS SCRIPT WEB APP URL & STORAGE KEYS
     // =========================================================================
-    // Paste your deployed Web App URL (ending in ...VG2T2w/exec) below:
-    const API_URL = "https://script.google.com/macros/s/AKfycbz-REPLACE_WITH_YOUR_VG2T2w_DEPLOYMENT_ID/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzlL2CIjpVhbU1rX6wtXlS7KTBJXN86516HE2zMySadYc0YrUNztGiTCZmCeSW2VG2T2w/exec";
 
     const LS_API_URL_KEY   = "up_hqe2_rb_api_url_v1";
     const LS_CACHE_KEY     = "up_hqe2_rb_cache_v3";
@@ -4637,11 +4638,21 @@
       } catch (e) {}
     }
 
+    function isIosSafariBrowser() {
+      const ua = navigator.userAgent || "";
+      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      return isIos && isSafari;
+    }
+
     function updateInstallUi() {
       const installed = isAppAlreadyInstalled();
       const dismissed = localStorage.getItem(LS_INST_DISM) === "1";
-      document.getElementById("headerInstallBtn").classList.toggle("hidden", installed);
-      document.getElementById("installBanner").classList.toggle("hidden", installed || dismissed);
+      // Chrome/Edge only fires beforeinstallprompt when the PWA is NOT already installed;
+      // on iOS Safari (no beforeinstallprompt), show only when not already in standalone mode.
+      const canOfferInstall = !installed && (!!state.deferredInstallPrompt || isIosSafariBrowser());
+      document.getElementById("headerInstallBtn").classList.toggle("hidden", !canOfferInstall);
+      document.getElementById("installBanner").classList.toggle("hidden", !canOfferInstall || dismissed);
     }
 
     async function triggerInstallPrompt() {
@@ -4681,11 +4692,6 @@
     window.addEventListener("appinstalled", () => {
       state.deferredInstallPrompt = null;
       markAppInstalled();
-      updateInstallUi();
-    });
-
-    window.addEventListener("appinstalled", () => {
-      state.deferredInstallPrompt = null;
       updateInstallUi();
     });
 
