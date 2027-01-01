@@ -1242,6 +1242,75 @@
       background: linear-gradient(90deg, #2563eb, #0ea5e9);
     }
 
+    .bar-fill-am {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .bar-fill-pm {
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+    }
+
+    .bar-fill-km {
+      background: linear-gradient(90deg, #7c3aed, #a855f7);
+    }
+
+    .wl-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      margin-bottom: 10px;
+    }
+
+    .wl-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .wl-day-group {
+      display: grid;
+      grid-template-columns: 38px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .wl-stack-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .wl-mini-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 34px;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    .wl-mini-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+    }
+
     /* =========================================================================
        7. ADAPTIVE RESPONSIVE LAYOUTS — PORTRAIT PHONE vs LANDSCAPE & DESKTOP
        ========================================================================= */
@@ -1692,8 +1761,40 @@
 
         <div id="dataKpiGrid" class="kpi-grid"></div>
 
-        <h4 style="margin:12px 0 8px;font-size:0.84rem;">PM Shift Regular Floor Workload (Mean Tasks / Day)</h4>
-        <div id="pmWorkloadBars"></div>
+        <div class="section-hdr" style="margin-top:12px;margin-bottom:8px;">
+          <h4 id="workloadChartTitle" style="margin:0;font-size:0.84rem;">Floor Workload by Shift — AM, PM &amp; KM (Mean Tasks / Day)</h4>
+          <div class="chip-row" style="padding-bottom:0;">
+            <button type="button" id="shiftDataBtn_all" class="chip-btn active" onclick="setDataShiftMode('all')">All (AM/PM/KM)</button>
+            <button type="button" id="shiftDataBtn_am" class="chip-btn" onclick="setDataShiftMode('am')">AM (7-2)</button>
+            <button type="button" id="shiftDataBtn_pm" class="chip-btn" onclick="setDataShiftMode('pm')">PM (2-9)</button>
+            <button type="button" id="shiftDataBtn_km" class="chip-btn" onclick="setDataShiftMode('km')">KM (9-7/9-8)</button>
+          </div>
+        </div>
+        <div id="workloadLegend" class="wl-legend">
+          <span class="wl-legend-item"><span class="wl-dot" style="background:#f59e0b;"></span>AM (7-2)</span>
+          <span class="wl-legend-item"><span class="wl-dot" style="background:#2563eb;"></span>PM (2-9)</span>
+          <span class="wl-legend-item"><span class="wl-dot" style="background:#7c3aed;"></span>KM (9-7 / 9-8)</span>
+        </div>
+        <div id="workloadBars"></div>
+
+        <h4 style="margin:16px 0 8px;font-size:0.84rem;">AM / PM / KM Daily Workload &amp; Tasks-per-Porter Ratio</h4>
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="left">Day</th>
+                <th>AM (7-2)</th>
+                <th>PM (2-9)</th>
+                <th>KM (Night)</th>
+                <th>Total / Day</th>
+                <th>AM / Porter</th>
+                <th>PM / Porter</th>
+                <th>KM / Porter</th>
+              </tr>
+            </thead>
+            <tbody id="workloadBreakdownBody"></tbody>
+          </table>
+        </div>
 
         <h4 style="margin:16px 0 8px;font-size:0.84rem;">Daily Off-Quota &amp; Floor Headcount Rules (8 Shift Porters)</h4>
         <div class="table-wrap">
@@ -2295,6 +2396,7 @@
       jjbkMap: {},
       ytd2027: null,
       dataYearMode: "2026",
+      dataShiftMode: "all",
       lbFilter: "all",
       lbSort: "fcfs",
       serverNowMs: Date.now(),
@@ -2558,11 +2660,21 @@
       if (!endpoint) {
         throw new Error("Live Apps Script URL not set. Paste your ...VG2T2w/exec URL in API_URL (index.html) or PIC Settings.");
       }
-      const qs = new URLSearchParams(params).toString();
-      const url = qs ? `${endpoint}?${qs}` : endpoint;
-      const resp = await fetch(url, { method: "GET", cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      return await resp.json();
+      // Use cache-busting query param + CORS-simple GET (no custom headers / no preflight) with 1 auto-retry
+      const q = Object.assign({ _t: String(Date.now()) }, params || {});
+      const url = `${endpoint}?${new URLSearchParams(q).toString()}`;
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const resp = await fetch(url, { method: "GET", redirect: "follow" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return await resp.json();
+        } catch (err) {
+          lastErr = err;
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 450));
+        }
+      }
+      throw lastErr || new Error("Failed to fetch");
     }
 
     async function apiPost(payload) {
@@ -2573,6 +2685,7 @@
       }
       const resp = await fetch(endpoint, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -3139,164 +3252,6 @@
         return;
       }
       const wk = getCurrentWeek();
-      const wkData = getWeekData(wk.label);
-      const existing = wkData.entries.find((e) => e.staffId === state.staffId);
-      if (existing) {
-        state.draftDays = existing.days.slice(0, 7);
-        while (state.draftDays.length < 7) state.draftDays.push("");
-        state.draftRemarks = existing.remarks || "";
-        state.draftReqDateIso = dispDateToIso(existing.dispDate) || todayMytIso();
-      } else {
-        state.draftDays = ["", "", "", "", "", "", ""];
-        state.draftRemarks = "";
-        state.draftReqDateIso = todayMytIso();
-      }
-      const rmkEl = document.getElementById("remarksInput");
-      if (rmkEl) rmkEl.value = state.draftRemarks;
-      const dtEl = document.getElementById("reqDateInput");
-      if (dtEl) dtEl.value = state.draftReqDateIso;
-    }
-
-    function selectDay(dayIdx) {
-      state.activeDayIdx = dayIdx;
-      renderRequestTab();
-    }
-
-    function pickShiftCode(code) {
-      state.draftDays[state.activeDayIdx] = code;
-      const autoNext = document.getElementById("autoNextDayChk");
-      if (autoNext && autoNext.checked && state.activeDayIdx < 6) {
-        state.activeDayIdx++;
-      }
-      renderRequestTab();
-    }
-
-    function clearCurrentWeekDraft() {
-      state.draftDays = ["", "", "", "", "", "", ""];
-      state.activeDayIdx = 0;
-      renderRequestTab();
-    }
-
-    function upgradeKm1ToKm2() {
-      for (let d = 6; d >= 0; d--) {
-        if (state.draftDays[d] === "9-7") {
-          state.draftDays[d] = "9-8";
-          break;
-        }
-      }
-      renderRequestTab();
-      showToast("Upgraded 9-7 → 9-8 (42h SSPA) ✓");
-    }
-
-    function renderRequestTab() {
-      populateStaffSelect();
-      const wk = getCurrentWeek();
-      const wkData = getWeekData(wk.label);
-      const staff = getStaffMeta(state.staffId);
-      const existing = wkData.entries.find((e) => e.staffId === state.staffId);
-      const ev = evaluateWeek(wkData, wk.phMap);
-
-      document.getElementById("staffRolePill").textContent = staff.type === "office" ? `Office • ${staff.sched}` : "Shift Porter";
-      document.getElementById("existingEntryBadge").classList.toggle("hidden", !existing);
-
-      // Hours & SSPA Stats
-      const jjbk = state.jjbkMap[staff.id] != null ? Number(state.jjbkMap[staff.id]) : 0;
-      const jjb = state.draftDays.reduce((acc, c) => acc + shiftHours(c), 0);
-      const target = staff.type === "office" ? 45 : 42;
-      const bk = jjbk + (jjb - target);
-
-      document.getElementById("statJjbk").textContent = `${jjbk}h`;
-      document.getElementById("statJjb").textContent = `${jjb}h`;
-      document.getElementById("statBk").textContent = `${bk}h`;
-      const sspaEl = document.getElementById("statSspa");
-      if (jjb === 0) {
-        sspaEl.textContent = "—";
-        sspaEl.style.color = "var(--text-muted)";
-      } else if (jjb === target) {
-        sspaEl.textContent = "✓ Exact";
-        sspaEl.style.color = "var(--ok-text)";
-      } else if (jjb > target) {
-        sspaEl.textContent = `+${jjb - target}h`;
-        sspaEl.style.color = "var(--info-text)";
-      } else {
-        sspaEl.textContent = `${jjb - target}h`;
-        sspaEl.style.color = "var(--warn-text)";
-      }
-
-      // Helper & PIC Editable Request Date
-      const isHelperOrPic = state.role === "helper" || state.role === "pic";
-      document.getElementById("reqDateWrap").classList.toggle("hidden", !isHelperOrPic);
-
-      // Cutoff Notice
-      const locked = isWeekLocked(wk);
-      const cutoffBar = document.getElementById("cutoffNoticeBar");
-      const submitBtn = document.getElementById("submitReqBtn");
-      if (locked && state.role !== "pic") {
-        cutoffBar.textContent = "🔒 Weekly cutoff passed (Thu 11:59 PM MYT). Unlock PIC Roster to submit or edit locked weeks.";
-        cutoffBar.classList.remove("hidden");
-        submitBtn.disabled = true;
-      } else {
-        cutoffBar.classList.add("hidden");
-        submitBtn.disabled = false;
-      }
-
-      // Step 1: 7-Day Strip
-      const stripEl = document.getElementById("dayStrip");
-      stripEl.innerHTML = DAY_SHORT.map((dn, d) => {
-        const code = state.draftDays[d] || "—";
-        const ds = ev.daySummary[d];
-        const isPh = !!wk.phMap[d];
-        let qCls = "st-confirmed";
-        let qTxt = `${ds.used}/${ds.flexOff}`;
-        if (ds.used >= ds.flexOff) {
-          qCls = "st-waitlist";
-          qTxt = `${ds.used}/${ds.flexOff} Full`;
-        } else if (ds.isFlex) {
-          qCls = "st-flex";
-          qTxt = `${ds.used}/${ds.flexOff} Flex`;
-        }
-        return `
-          <button type="button" class="day-cell ${d === state.activeDayIdx ? "active" : ""} ${isPh ? "is-ph" : ""}" onclick="selectDay(${d})">
-            <span class="day-name">${dn}</span>
-            <span class="day-date">${wk.dispDates[d]}</span>
-            <span class="day-code ${state.draftDays[d] ? "st-approved" : ""}">${escapeHtml(code)}</span>
-            <span class="day-quota ${qCls}">${qTxt}</span>
-          </button>
-        `;
-      }).join("");
-
-      // Step 2: Active Day & Shift Buttons
-      const activePh = wk.phMap[state.activeDayIdx] ? ` • HKA (${wk.phMap[state.activeDayIdx]})` : "";
-      document.getElementById("activeDayTitle").textContent = `${DAY_FULL[state.activeDayIdx]} (${wk.dispDates[state.activeDayIdx]})${activePh}`;
-
-      const curCode = state.draftDays[state.activeDayIdx] || "";
-      const workBtns = staff.type === "office" ? OFFICE_SHIFT_BTNS : WORK_SHIFT_BTNS;
-
-      document.getElementById("workShiftGrid").innerHTML = workBtns.map((b) => `
-        <button type="button" class="shift-btn ${curCode === b.code ? "selected" : ""}" onclick="pickShiftCode('${b.code}')">
-          <span class="s-code">${b.code}</span>
-          <span class="s-sub">${b.sub}</span>
-        </button>
-      `).join("");
-
-      document.getElementById("offLeaveGrid").innerHTML = OFF_LEAVE_BTNS.map((b) => `
-        <button type="button" class="shift-btn ${curCode === b.code && b.code !== "" ? "selected" : ""}" onclick="pickShiftCode('${b.code}')">
-          <span class="s-code">${b.code || "✕"}</span>
-          <span class="s-sub">${b.sub}</span>
-        </button>
-      `).join("");
-
-      // HRM-only -> HKM warning
-      const hasHrmOnly = state.draftDays.includes("HRM") && !state.draftDays.includes("HKM");
-      document.getElementById("hrmRuleAlert").classList.toggle("hidden", !hasHrmOnly);
-
-      // 41h KM1 -> KM2 upgrade strip
-      const canKmUpgrade = staff.type === "shift" && jjb === 41 && state.draftDays.includes("9-7");
-      document.getElementById("kmUpgradeStrip").classList.toggle("hidden", !canKmUpgrade);
-    }
-
-    async function submitWeeklyRequest() {
-      const wk = getCurrentWeek();
       if (isWeekLocked(wk) && state.role !== "pic") {
         showToast("Cutoff passed. PIC Roster unlock required.");
         return;
@@ -3757,201 +3712,117 @@
       renderDataTab();
     }
 
+    function setDataShiftMode(mode) {
+      state.dataShiftMode = mode;
+      ["all", "am", "pm", "km"].forEach((k) => {
+        const b = document.getElementById(`shiftDataBtn_${k}`);
+        if (b) b.classList.toggle("active", k === mode);
+      });
+      renderDataTab();
+    }
+
     function renderDataTab() {
       const ds = (state.dataYearMode === "2027" && state.ytd2027) ? state.ytd2027 : BASELINE_2026;
+      const amArr = Array.isArray(ds.am) ? ds.am : BASELINE_2026.am;
+      const pmArr = Array.isArray(ds.pm) ? ds.pm : BASELINE_2026.pm;
+      const kmArr = Array.isArray(ds.km) ? ds.km : BASELINE_2026.km;
+
+      const avgOf = (arr) => arr.reduce((a, b) => a + Number(b || 0), 0) / Math.max(1, arr.length);
+
       document.getElementById("dataKpiGrid").innerHTML = `
         <div class="stat-tile"><div class="stat-lbl">Dataset</div><div class="stat-val" style="font-size:0.78rem;">${escapeHtml(ds.label)}</div></div>
         <div class="stat-tile"><div class="stat-lbl">Logged Tasks</div><div class="stat-val">${Number(ds.tasks || 0).toLocaleString()}</div></div>
-        <div class="stat-tile"><div class="stat-lbl">Total OT Shifts</div><div class="stat-val">${Number(ds.ot || 0).toLocaleString()}</div></div>
-        <div class="stat-tile"><div class="stat-lbl">Linen OT (#)</div><div class="stat-val">${Number(ds.linenOt || 0).toLocaleString()}</div></div>
+        <div class="stat-tile"><div class="stat-lbl">Avg AM / PM / KM</div><div class="stat-val" style="font-size:0.82rem;">${avgOf(amArr).toFixed(1)} / ${avgOf(pmArr).toFixed(1)} / ${avgOf(kmArr).toFixed(1)}</div></div>
+        <div class="stat-tile"><div class="stat-lbl">Total OT / Linen #</div><div class="stat-val" style="font-size:0.84rem;">${Number(ds.ot || 0).toLocaleString()} / ${Number(ds.linenOt || 0).toLocaleString()}</div></div>
       `;
 
-      const pmArr = Array.isArray(ds.pm) ? ds.pm : BASELINE_2026.pm;
-      const maxVal = Math.max(1, ...pmArr);
-      document.getElementById("pmWorkloadBars").innerHTML = DAY_SHORT.map((dn, i) => {
-        const val = Number(pmArr[i] || 0);
-        const pct = Math.round((val / maxVal) * 100);
-        return `
-          <div class="bar-row">
-            <span>${dn}</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
-            <span style="text-align:right;">${val.toFixed(1)}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // =========================================================================
-    // 12. BULK PHYSICAL BOOK SCANNER + PHOTO VIEWER, ZOOM & CROPPER
-    // =========================================================================
-    function openScanModal() {
-      renderScanQueue();
-      renderScanEntries();
-      openModal("scanModal");
-    }
-
-    async function compressAndOrientImage(file) {
-      let bmp = null;
-      if (typeof createImageBitmap === "function") {
-        try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
-      }
-      const img = bmp || await new Promise((resolve, reject) => {
-        const u = URL.createObjectURL(file);
-        const im = new Image();
-        im.onload = () => { URL.revokeObjectURL(u); resolve(im); };
-        im.onerror = reject;
-        im.src = u;
-      });
-      const maxDim = 1200;
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      const w = Math.round(img.width * scale);
-      const h = Math.round(img.height * scale);
-      const cvs = document.createElement("canvas");
-      cvs.width = w;
-      cvs.height = h;
-      const ctx = cvs.getContext("2d");
-      ctx.drawImage(img, 0, 0, w, h);
-      if (bmp && typeof bmp.close === "function") bmp.close();
-      return cvs.toDataURL("image/jpeg", 0.78);
-    }
-
-    async function onScanFilesPicked(fileList) {
-      const files = Array.from(fileList || []).slice(0, 8);
-      if (!files.length) return;
-      showToast(`Preparing ${files.length} photo(s)...`);
-      for (const f of files) {
-        try {
-          const dataUrl = await compressAndOrientImage(f);
-          state.scanPhotos.push({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            dataUrl,
-            origDataUrl: dataUrl
-          });
-        } catch (err) {
-          logClientError("scanImagePrep", err.message || String(err));
-        }
-      }
-      renderScanQueue();
-    }
-
-    function renderScanQueue() {
-      const sec = document.getElementById("scanQueueSection");
-      const cnt = document.getElementById("scanPhotoCount");
-      const grid = document.getElementById("scanThumbGrid");
-      sec.classList.toggle("hidden", state.scanPhotos.length === 0);
-      cnt.textContent = String(state.scanPhotos.length);
-      grid.innerHTML = state.scanPhotos.map((p, idx) => `
-        <div class="scan-thumb-card">
-          <img class="scan-thumb-img" src="${p.dataUrl}" alt="Book page ${idx + 1}" onclick="openPhotoEditor(${idx})" />
-          <div class="scan-thumb-bar">
-            <button type="button" title="Zoom & Crop" onclick="openPhotoEditor(${idx})">✂</button>
-            <button type="button" title="Rotate 90°" onclick="rotateScanPhoto(${idx})">↻</button>
-            <button type="button" title="Remove" onclick="removeScanPhoto(${idx})">✕</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function rotateDataUrl90(dataUrl) {
-      const im = await new Promise((res, rej) => {
-        const i = new Image();
-        i.onload = () => res(i);
-        i.onerror = rej;
-        i.src = dataUrl;
-      });
-      const cvs = document.createElement("canvas");
-      cvs.width = im.height;
-      cvs.height = im.width;
-      const ctx = cvs.getContext("2d");
-      ctx.translate(cvs.width / 2, cvs.height / 2);
-      ctx.rotate(Math.PI / 2);
-      ctx.drawImage(im, -im.width / 2, -im.height / 2);
-      return cvs.toDataURL("image/jpeg", 0.8);
-    }
-
-    async function rotateScanPhoto(idx) {
-      if (!state.scanPhotos[idx]) return;
-      state.scanPhotos[idx].dataUrl = await rotateDataUrl90(state.scanPhotos[idx].dataUrl);
-      renderScanQueue();
-    }
-
-    function removeScanPhoto(idx) {
-      state.scanPhotos.splice(idx, 1);
-      renderScanQueue();
-    }
-
-    function clearScanQueue() {
-      state.scanPhotos = [];
-      state.scanEntries = [];
-      renderScanQueue();
-      renderScanEntries();
-    }
-
-    async function runBulkBookScan() {
-      if (!state.scanPhotos.length) return;
-      const btn = document.getElementById("runScanBtn");
-      const prog = document.getElementById("scanProgressBar");
-      const wk = getCurrentWeek();
-      btn.disabled = true;
-      prog.classList.remove("hidden");
-      prog.textContent = `Reading ${state.scanPhotos.length} page(s)...`;
-
-      const collected = [];
-      const queue = state.scanPhotos.slice();
-      const concurrency = 2;
-      let done = 0;
-
-      const worker = async () => {
-        while (queue.length) {
-          const photo = queue.shift();
-          try {
-            const res = await apiPost({
-              action: "scanBookImage",
-              imageBase64: photo.dataUrl,
-              mimeType: "image/jpeg",
-              weekLabel: wk.label,
-              weekDates: wk.dates
-            });
-            if (res && res.ok && Array.isArray(res.entries)) {
-              res.entries.forEach((e) => collected.push(e));
-            } else if (res && res.error) {
-              logClientError("scanBookImage", res.error);
-            }
-          } catch (err) {
-            logClientError("scanBookImage", err.message || String(err));
-          }
-          done++;
-          prog.textContent = `Scanned ${done} / ${state.scanPhotos.length} page(s)...`;
-        }
+      const mode = state.dataShiftMode || "all";
+      const titleMap = {
+        all: "Floor Workload by Shift — AM, PM & KM (Mean Tasks / Day)",
+        am: "AM Shift (7-2) Regular Floor Workload (Mean Tasks / Day)",
+        pm: "PM Shift (2-9) Regular Floor Workload (Mean Tasks / Day)",
+        km: "KM Night Shift (9-7 / 9-8) Floor Workload (Mean Tasks / Day)"
       };
+      const titleEl = document.getElementById("workloadChartTitle");
+      if (titleEl) titleEl.textContent = titleMap[mode] || titleMap.all;
 
-      await Promise.all(Array.from({ length: Math.min(concurrency, state.scanPhotos.length) }, worker));
+      const legendEl = document.getElementById("workloadLegend");
+      if (legendEl) legendEl.classList.toggle("hidden", mode !== "all");
 
-      btn.disabled = false;
-      prog.classList.add("hidden");
-
-      state.scanEntries = collected.map((e) => {
-        const enforced = enforceHkmBeforeHrm(e.days || ["", "", "", "", "", "", ""]);
-        const cleanRem = String(e.remarks || "").trim();
-        const autoRemark = cleanRem
-          ? (/scanned from book/i.test(cleanRem) ? cleanRem : `Scanned from Book: ${cleanRem}`)
-          : "Scanned from Book";
-        return {
-          checked: true,
-          staffId: e.staffId || STAFF[0].id,
-          weekLabel: e.weekLabel || wk.label,
-          days: enforced.days,
-          dispDate: e.dispDate || isoToDispDate(todayMytIso()),
-          reqDateIso: dispDateToIso(e.dispDate) || todayMytIso(),
-          remarks: autoRemark
-        };
-      });
-
-      renderScanEntries();
-      if (!state.scanEntries.length) {
-        showToast("No readable entries detected. Try zooming/cropping the page.");
+      const barsEl = document.getElementById("workloadBars");
+      if (mode === "all") {
+        const globalMax = Math.max(1, ...amArr, ...pmArr, ...kmArr);
+        barsEl.innerHTML = DAY_SHORT.map((dn, i) => {
+          const amV = Number(amArr[i] || 0);
+          const pmV = Number(pmArr[i] || 0);
+          const kmV = Number(kmArr[i] || 0);
+          const tot = amV + pmV + kmV;
+          return `
+            <div class="wl-day-group">
+              <span>${dn}</span>
+              <div class="wl-stack-bars">
+                <div class="wl-mini-row">
+                  <span>AM</span>
+                  <div class="wl-mini-track"><div class="bar-fill bar-fill-am" style="width:${Math.round((amV / globalMax) * 100)}%;"></div></div>
+                  <span style="text-align:right;font-weight:700;color:var(--text-sec);">${amV.toFixed(1)}</span>
+                </div>
+                <div class="wl-mini-row">
+                  <span>PM</span>
+                  <div class="wl-mini-track"><div class="bar-fill bar-fill-pm" style="width:${Math.round((pmV / globalMax) * 100)}%;"></div></div>
+                  <span style="text-align:right;font-weight:700;color:var(--text-sec);">${pmV.toFixed(1)}</span>
+                </div>
+                <div class="wl-mini-row">
+                  <span>KM</span>
+                  <div class="wl-mini-track"><div class="bar-fill bar-fill-km" style="width:${Math.round((kmV / globalMax) * 100)}%;"></div></div>
+                  <span style="text-align:right;font-weight:700;color:var(--text-sec);">${kmV.toFixed(1)}</span>
+                </div>
+              </div>
+              <span style="text-align:right;font-size:0.74rem;color:var(--text-main);">${tot.toFixed(1)}</span>
+            </div>
+          `;
+        }).join("");
       } else {
-        showToast(`Detected ${state.scanEntries.length} entry(s) ✓`);
+        const arr = mode === "am" ? amArr : (mode === "km" ? kmArr : pmArr);
+        const fillCls = mode === "am" ? "bar-fill-am" : (mode === "km" ? "bar-fill-km" : "bar-fill-pm");
+        const maxVal = Math.max(1, ...arr);
+        barsEl.innerHTML = DAY_SHORT.map((dn, i) => {
+          const val = Number(arr[i] || 0);
+          const pct = Math.round((val / maxVal) * 100);
+          return `
+            <div class="bar-row">
+              <span>${dn}</span>
+              <div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${pct}%;"></div></div>
+              <span style="text-align:right;">${val.toFixed(1)}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // AM / PM / KM Daily Breakdown & Tasks-per-Porter Table
+      const breakdownBody = document.getElementById("workloadBreakdownBody");
+      if (breakdownBody) {
+        breakdownBody.innerHTML = DAY_SHORT.map((dn, i) => {
+          const amV = Number(amArr[i] || 0);
+          const pmV = Number(pmArr[i] || 0);
+          const kmV = Number(kmArr[i] || 0);
+          const tot = amV + pmV + kmV;
+          const q = getDayQuota(i, false, 0);
+          const amRatio = q.am > 0 ? (amV / q.am).toFixed(1) : "—";
+          const pmRatio = q.pm > 0 ? (pmV / q.pm).toFixed(1) : "—";
+          const kmRatio = q.km > 0 ? (kmV / q.km).toFixed(1) : "—";
+          return `
+            <tr>
+              <td class="left"><strong>${dn}</strong></td>
+              <td><span class="pill pill-warn">${amV.toFixed(1)}</span></td>
+              <td><span class="pill pill-info">${pmV.toFixed(1)}</span></td>
+              <td><span class="pill pill-purple">${kmV.toFixed(1)}</span></td>
+              <td><strong>${tot.toFixed(1)}</strong></td>
+              <td>${amRatio} <span style="font-size:0.65rem;color:var(--text-muted);">(${q.am}p)</span></td>
+              <td>${pmRatio} <span style="font-size:0.65rem;color:var(--text-muted);">(${q.pm}p)</span></td>
+              <td>${kmRatio} <span style="font-size:0.65rem;color:var(--text-muted);">(${q.km}p)</span></td>
+            </tr>
+          `;
+        }).join("");
       }
     }
 
