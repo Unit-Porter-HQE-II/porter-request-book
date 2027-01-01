@@ -1990,7 +1990,7 @@
     // 2. EXACT 12-PORTER LINEUP, SABAH 2027-28 HKA & SHIFT DEFINITIONS
     // =========================================================================
     const STAFF = [
-      { id: "NURAIN",            name: "NURAIN BINTI SABIH",                 type: "office", sched: "WBF",       floorMonFri: false },
+      { id: "NURAIN",            name: "NURAIN BINTI SABIH",                 nickname: "Princess", type: "office", sched: "WBF",       floorMonFri: false },
       { id: "JUSTINE",           name: "JUSTINE DYONINSIUS",                 type: "office", sched: "7:30-4:30", floorMonFri: false },
       { id: "MOHD NAZREN",       name: "MOHD NAZREN SAAH BIN OSMAN",         type: "office", sched: "8-5",       floorMonFri: true  },
       { id: "MOHD. ZAIDY",       name: "MOHD. ZAIDY BIN AZIZ",               type: "office", sched: "WBF",       floorMonFri: true  },
@@ -2665,7 +2665,7 @@
 
       const sSel = document.getElementById("staffSelect");
       const officeOpts = STAFF.filter((s) => s.type === "office")
-        .map((s) => `<option value="${s.id}">${s.name} (${s.sched})</option>`).join("");
+        .map((s) => `<option value="${s.id}">${s.name}${s.nickname ? ` "${s.nickname}"` : ""} (${s.sched})</option>`).join("");
       const shiftOpts = STAFF.filter((s) => s.type === "shift")
         .map((s) => {
           const jjbk = state.jjbkMap[s.id];
@@ -4010,7 +4010,7 @@
 
         const staffSelectHtml = `
           <select class="month-select" style="padding:4px 7px;font-size:0.78rem;font-weight:800;" onchange="onScanStaffSelect(${idx}, this.value)">
-            ${STAFF.map((s) => `<option value="${s.id}" ${s.id === it.staffId ? "selected" : ""}>${s.id}</option>`).join("")}
+            ${STAFF.map((s) => `<option value="${s.id}" ${s.id === it.staffId ? "selected" : ""}>${s.id}${s.nickname ? ` (${s.nickname})` : ""}</option>`).join("")}
           </select>
         `;
 
