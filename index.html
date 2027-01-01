@@ -1578,6 +1578,7 @@
         <div style="display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" onclick="openScanModal()">📷 <span data-i18n="scanBookBtn">Scan Book</span></button>
           <span id="existingEntryBadge" class="pill pill-ok hidden">✓ Existing Entry Loaded</span>
+          <span id="scannedFromBookBadge" class="pill pill-info hidden">📷 Scanned from Book</span>
         </div>
 
         <select id="staffSelect" class="select-input" onchange="onStaffSelectChange()"></select>
@@ -2028,10 +2029,13 @@
       </div>
 
       <div id="scanQueueSection" class="hidden" style="margin-top:12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span style="font-size:0.76rem;font-weight:800;color:var(--text-sec);">
-            Queued Photos (<span id="scanPhotoCount">0</span>) — Tap any photo to Zoom &amp; Crop
-          </span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:0.76rem;font-weight:800;color:var(--text-sec);">
+              Queued Photos (<span id="scanPhotoCount">0</span>) — Tap any photo to Zoom &amp; Crop
+            </span>
+            <span class="pill pill-info">📷 Scanned from Book</span>
+          </div>
           <button type="button" class="btn btn-sm" onclick="clearScanQueue()">Clear</button>
         </div>
         <div id="scanThumbGrid" class="scan-thumb-grid"></div>
@@ -2515,6 +2519,18 @@
       return now.toISOString().slice(0, 10);
     }
 
+    function stripLegacyScanTag(rawRemark) {
+      return String(rawRemark || "")
+        .replace(/\s*[•|-]\s*Scanned from Book\b/ig, "")
+        .replace(/^Scanned from Book\s*[:•-]?\s*/i, "")
+        .replace(/\s*\(Scanned from Book\)\s*$/i, "")
+        .trim();
+    }
+
+    function isEntryFromScan(ent) {
+      return !!(ent && (ent.fromScan || /scanned from book/i.test(String(ent.remarks || ""))));
+    }
+
     function getDayQuota(dayIdx, isPh, officeOffCount) {
       if (isPh || dayIdx === 5 || dayIdx === 6) {
         return { idealOff: 3, flexOff: 3, am: 2, pm: 2, pmFlex: 2, km: 1 };
@@ -2721,9 +2737,10 @@
           loggedAt: idx >= 0 && !body.reqDateIso ? wk.entries[idx].loggedAt : loggedAt,
           dispDate: idx >= 0 && !body.reqDateIso ? wk.entries[idx].dispDate : dispDate,
           days: resHkm.days,
-          remarks: String(body.remarks || "").trim(),
+          remarks: stripLegacyScanTag(body.remarks),
           inBook: idx >= 0 ? wk.entries[idx].inBook : false,
-          pending: !!body.pending
+          pending: !!body.pending,
+          fromScan: idx >= 0 ? !!wk.entries[idx].fromScan : false
         };
         if (idx >= 0) wk.entries[idx] = obj;
         else wk.entries.push(obj);
@@ -2911,7 +2928,7 @@
         renderAll();
 
         if (data.ytdPending) {
-          apiGet({ action: "ytd" }).then((yRes) => {
+          apiGet(data.ytdForce ? { action: "ytd", force: "1" } : { action: "ytd" }).then((yRes) => {
             if (yRes && yRes.ok && yRes.ytd2027) {
               state.ytd2027 = yRes.ytd2027;
               saveLocalCache();
@@ -3077,7 +3094,7 @@
       if (existing) {
         state.draftDays = existing.days.slice(0, 7);
         while (state.draftDays.length < 7) state.draftDays.push("");
-        state.draftRemarks = existing.remarks || "";
+        state.draftRemarks = stripLegacyScanTag(existing.remarks || "");
         state.draftReqDateIso = dispDateToIso(existing.dispDate) || todayMytIso();
       } else {
         state.draftDays = ["", "", "", "", "", "", ""];
@@ -3139,8 +3156,8 @@
         ? (staff.type === "office" ? `Office • ${staff.sched}` : "Shift Porter")
         : "—";
       document.getElementById("existingEntryBadge").classList.toggle("hidden", !existing);
-
-      // Hours & SSPA Stats
+      const scanBadgeEl = document.getElementById("scannedFromBookBadge");
+      if (scanBadgeEl) scanBadgeEl.classList.toggle("hidden", !(existing && isEntryFromScan(existing)));
       const sspaEl = document.getElementById("statSspa");
       let jjb = 0;
       if (!staff) {
@@ -3419,6 +3436,11 @@
       }
 
       tbody.innerHTML = filtered.map((ent) => {
+        const fromScan = isEntryFromScan(ent);
+        const cleanRemark = stripLegacyScanTag(ent.remarks || "");
+        const scanPill = fromScan
+          ? `<span class="pill pill-info" style="font-size:0.63rem;padding:2px 6px;margin-top:3px;">📷 Scanned from Book</span>`
+          : "";
         const dateBtn = isHelperOrPic
           ? `<button type="button" class="date-edit-btn" onclick="openEditDateModal('${ent.staffId}', '${escapeHtml(ent.dispDate || "")}')">📅 ${escapeHtml(ent.dispDate || "Set Date")} ✎</button>`
           : `<span style="font-size:0.7rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate || "—")}</span>`;
@@ -3432,9 +3454,10 @@
             <td class="left">
               <div style="font-weight:800;">${escapeHtml(ent.staffId)}</div>
               <div style="margin-top:3px;">${dateBtn}</div>
+              ${scanPill ? `<div>${scanPill}</div>` : ""}
             </td>
             ${DAY_SHORT.map((_, d) => `<td>${renderDayBadge(ent, d)}</td>`).join("")}
-            <td class="left" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ent.remarks || "—")}</td>
+            <td class="left" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(cleanRemark || "—")}</td>
             <td>${inBookCell}</td>
             <td>
               <div style="display:inline-flex;gap:4px;">
@@ -3448,6 +3471,8 @@
 
       // Mobile Portrait Zero-Scroll Cards
       mobileList.innerHTML = filtered.map((ent) => {
+        const fromScan = isEntryFromScan(ent);
+        const cleanRemark = stripLegacyScanTag(ent.remarks || "");
         const dateBtn = isHelperOrPic
           ? `<button type="button" class="date-edit-btn" onclick="openEditDateModal('${ent.staffId}', '${escapeHtml(ent.dispDate || "")}')">📅 ${escapeHtml(ent.dispDate || "Set Date")} ✎</button>`
           : `<span style="font-size:0.7rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate || "—")}</span>`;
@@ -3460,7 +3485,10 @@
           <div class="lb-mcard">
             <div class="lb-mcard-top">
               <div>
-                <div style="font-weight:800;font-size:0.86rem;">${escapeHtml(ent.staffId)}</div>
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span style="font-weight:800;font-size:0.86rem;">${escapeHtml(ent.staffId)}</span>
+                  ${fromScan ? `<span class="pill pill-info" style="font-size:0.62rem;padding:2px 6px;">📷 Scanned from Book</span>` : ""}
+                </div>
                 <div style="margin-top:3px;">${dateBtn}</div>
               </div>
               <div style="display:flex;gap:5px;align-items:center;">
@@ -3477,7 +3505,7 @@
                 </div>
               `).join("")}
             </div>
-            ${ent.remarks ? `<div style="margin-top:7px;font-size:0.73rem;color:var(--text-sec);">📝 ${escapeHtml(ent.remarks)}</div>` : ""}
+            ${cleanRemark ? `<div style="margin-top:7px;font-size:0.73rem;color:var(--text-sec);">📝 ${escapeHtml(cleanRemark)}</div>` : ""}
           </div>
         `;
       }).join("");
@@ -4027,10 +4055,11 @@
             const cleanDays = enforceHkmBeforeHrm(ent.days || ["", "", "", "", "", "", ""]).days;
             const dispDate = ent.dispDate || isoToDispDate(todayMytIso());
             const reqDateIso = dispDateToIso(dispDate) || todayMytIso();
-            const rmk = String(ent.remarks || "Scanned from Book").trim();
+            const rmk = stripLegacyScanTag(ent.remarks || "");
             if (!mergedByPair[pairKey]) {
               mergedByPair[pairKey] = {
                 checked: true,
+                fromScan: true,
                 weekLabel: targetWk,
                 staffId: ent.staffId,
                 days: cleanDays,
@@ -4130,13 +4159,17 @@
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <span class="pill pill-info" style="white-space:normal;">📝 ${escapeHtml(ent.remarks)}</span>
+              <span class="pill pill-info">📷 Scanned from Book</span>
               ${isHelperOrPic ? `
                 <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;">
                   📅 Booked:
                   <input type="date" autocomplete="off" class="date-input" style="width:auto;padding:4px 7px;font-size:0.73rem;" value="${escapeHtml(ent.reqDateIso)}" onchange="updateScanEntryField(${idx}, 'reqDateIso', this.value)" />
                 </label>
               ` : `<span style="font-size:0.71rem;color:var(--text-muted);">📅 ${escapeHtml(ent.dispDate)}</span>`}
+            </div>
+
+            <div style="margin-top:7px;">
+              <input type="text" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="remarks-input" style="padding:7px 9px;font-size:0.76rem;" placeholder="Remark / Reason (e.g. Balik kampung, temujanji klinik...)" value="${escapeHtml(ent.remarks)}" oninput="updateScanEntryField(${idx}, 'remarks', this.value)" />
             </div>
           </div>
         `;
@@ -4167,7 +4200,8 @@
           weekLabel: e.weekLabel,
           staffId: e.staffId,
           days: enforceHkmBeforeHrm(e.days).days,
-          remarks: e.remarks,
+          remarks: stripLegacyScanTag(e.remarks),
+          fromScan: true,
           dispDate: e.dispDate,
           reqDateIso: e.reqDateIso,
           mergeMode
