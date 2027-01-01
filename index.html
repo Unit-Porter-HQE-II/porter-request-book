@@ -1133,13 +1133,13 @@
 
       <!-- AI Vision Status & PIC 1-Tap Test (Key stored securely inside RequestBookAndDraft.gs) -->
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:9px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
+      <!-- AI Vision Status (Key stored securely inside RequestBookAndDraft.gs) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:9px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
         <div class="pill-group">
           <span id="aiEnginePill" class="pill pill-warn">✨ Gemini AI: Checking...</span>
           <span class="pill pill-neutral">Free Tier: 4-Hydrogen → 3.8-Flash → 3.5-Lite</span>
         </div>
-        <button id="testAiKeyBtn" class="btn btn-ok btn-sm hidden" type="button" onclick="testAiApiKey()">⚡ Test AI</button>
       </div>
-      <div id="aiTestResult" class="hidden" style="margin:-4px 0 10px;font-size:0.8rem;font-weight:700;padding:0 4px;"></div>
 
       <!-- Hidden File Inputs: Camera & Gallery (Bulk Multi-Select) -->
       <input id="scanCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanFilesAdded(this.files)" />
@@ -1389,7 +1389,7 @@
           "<strong>Two-Tier Daily Quota:</strong> Mon / Wed / Thu allow <strong>1 Ideal Off</strong> (2 AM / 4 PM / 1 KM) and unlock <strong>2 Flex Off</strong> (2 AM / 3 PM / 1 KM) only when both weekday floor Office Porters (Nazren &amp; Zaidy) are working. Tuesday allows <strong>2 Off</strong> (tightens to 1 if both office floor porters are off). Friday allows <strong>1 Off</strong> (3 AM / 3 PM / 1 KM for Linen + Solat Jumaat). Sat / Sun / Public Holidays allow <strong>3 Off</strong> (2 AM / 2 PM / 1 KM).",
           "<strong>Unified Pending Review:</strong> Waitlisted days (above quota) and special requests appear together under the <strong>Pending</strong> pill in Live Book for quick PIC approval or decline.",
           "<strong>2-Way 2027 Roster Sync:</strong> Confirmed, Flex, and PIC-Approved requests automatically sync with an <code>®</code> tag into the matching 2027 Roster tab while protecting all manual entries.",
-          "<strong>Bulk AI Photo Scanner:</strong> Helper and PIC can snap or pick multiple physical Request Book photos at once. AI reads handwritten dates, routes each entry to its matching 2027–28 week, skips duplicates, and marks <code>Book ✓</code>."
+          "<strong>Bulk AI Photo Scanner:</strong> Anyone can snap or pick multiple physical Request Book photos at once. AI reads handwritten dates, routes each entry to its matching 2027–28 week, skips duplicates, and marks <code>Book ✓</code>."
         ]
       },
       bm: {
@@ -1451,7 +1451,7 @@
           "<strong>Kuota Harian Dua Peringkat:</strong> Isn / Rab / Kha membenarkan <strong>1 Cuti Ideal</strong> (2 AM / 4 PM / 1 KM) dan membuka <strong>2 Cuti Fleksibel</strong> (2 AM / 3 PM / 1 KM) hanya apabila kedua-dua Porter Pejabat lantai (Nazren &amp; Zaidy) bertugas. Selasa membenarkan <strong>2 Cuti</strong> (ketat kepada 1 jika kedua-duanya cuti). Jumaat membenarkan <strong>1 Cuti</strong> (3 AM / 3 PM / 1 KM untuk Linen + Solat Jumaat). Sab / Aha / Cuti Umum membenarkan <strong>3 Cuti</strong> (2 AM / 2 PM / 1 KM).",
           "<strong>Semakan Pending Bersepadu:</strong> Hari senarai menunggu (Waitlist) dan permohonan khas digabungkan di bawah pil <strong>Pending</strong> di Buku Langsung untuk kelulusan pantas PIC.",
           "<strong>Sinkronisasi 2-Hala Jadual 2027:</strong> Permohonan Disahkan, Fleksibel, dan Diluluskan PIC disinkronkan secara automatik dengan tanda <code>®</code> ke tab Jadual 2027 tanpa menindih entri manual.",
-          "<strong>Pengimbas Foto AI Pukal:</strong> Pembantu dan PIC boleh mengambil atau memilih beberapa foto halaman Buku Request sekaligus. AI mengesan tarikh tulisan tangan, menghantar ke minggu 2027–28 yang tepat, mengelak pendua, dan menandakan <code>Book ✓</code>."
+          "<strong>Pengimbas Foto AI Pukal:</strong> Semua staf boleh mengambil atau memilih beberapa foto halaman Buku Request sekaligus. AI mengesan tarikh tulisan tangan, menghantar ke minggu 2027–28 yang tepat, mengelak pendua, dan menandakan <code>Book ✓</code>."
         ]
       }
     };
@@ -3135,8 +3135,6 @@
       } else {
         lbl.textContent = "Staff Mode • Unlock";
       }
-      const testBtn = document.getElementById("testAiKeyBtn");
-      if (testBtn) testBtn.classList.toggle("hidden", state.role !== "pic");
       updateErrorLogPill();
       renderAll();
     }
@@ -3314,42 +3312,10 @@
     }
 
     function openScanModal() {
-      if (state.role === "staff") {
-        showToast("Unlock Helper or PIC Roster first to scan the Request Book.");
-        openPinModal();
-        return;
-      }
       updateAiEngineBadge();
-      const testBtn = document.getElementById("testAiKeyBtn");
-      if (testBtn) testBtn.classList.toggle("hidden", state.role !== "pic");
-      const out = document.getElementById("aiTestResult");
-      if (out) { out.textContent = ""; out.classList.add("hidden"); }
       renderPhotoQueue();
       renderScanReview();
       openModal("scanModal");
-    }
-
-    async function testAiApiKey() {
-      const btn = document.getElementById("testAiKeyBtn");
-      const out = document.getElementById("aiTestResult");
-      if (btn) btn.disabled = true;
-      out.classList.remove("hidden");
-      out.style.color = "var(--accent-text)";
-      out.textContent = "Testing Gemini Vision key in RequestBookAndDraft.gs (4-Hydrogen → 3.8-Flash → 3.5-Lite)...";
-      try {
-        const res = await apiPost({ action: "testAiScanner", pin: state.rolePin });
-        if (!res || !res.ok) throw new Error((res && res.error) || "Connection failed");
-        state.hasAiScanner = true;
-        updateAiEngineBadge();
-        out.style.color = "var(--ok-text)";
-        out.textContent = "✅ " + (res.message || ("Connected via " + res.model));
-      } catch (err) {
-        out.style.color = "var(--err-text)";
-        out.textContent = "✕ " + (err.message || err);
-        logClientError("testAiScanner", err.message || String(err), "");
-      } finally {
-        if (btn) btn.disabled = false;
-      }
     }
 
     function compressImageToBase64(file) {
