@@ -1922,7 +1922,11 @@
           </div>
           <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
             <strong>3. SSPA 42-Hour Standard &amp; HRM Rule</strong><br />
-            Regular shifts are <code>7-2</code> (7h), <code>2-9</code> (7h), <code>9-7</code> (10h), and <code>9-8</code> (11h). <strong>HRM is not eligible without HKM</strong> in the same week — requesting HRM alone automatically converts to <strong>HKM</strong>.
+            Regular shifts are <code>7-2</code> (7h), <code>2-9</code> (7h), <code>9-7</code> (10h), and <code>9-8</code> (11h). Annual Leave <code>CR</code> (7h) automatically includes <code>7-2(CR)</code>. <strong>HRM is not eligible without HKM</strong> in the same week — requesting HRM alone automatically converts to <strong>HKM</strong>.
+          </div>
+          <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
+            <strong>4. Physical Book Scanner (📷 Scan Book)</strong><br />
+            Open to all staff. Snap or upload photos of handwritten notebooks or printed sheets (even if curved near the spine or creased), zoom/crop/enhance if needed, review the auto-detected drop-downs, and import directly into the Live Book.
           </div>
           <div style="background:var(--bg-subtle);border:1px solid var(--border-soft);border-radius:12px;padding:11px;">
             <strong>4. Physical Book Scanner (📷 Scan Book)</strong><br />
@@ -2066,7 +2070,7 @@
       <div class="modal-hdr">
         <div>
           <h3 class="modal-title">📷 Scan Physical or Printed Request Book</h3>
-          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Reads handwritten notebooks, computer-typed/printed tables &amp; hybrid sheets.</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Reads handwritten notebooks, printed tables &amp; curved, warped, or creased pages.</div>
         </div>
         <button class="modal-close" type="button" onclick="closeModal('scanModal')">✕</button>
       </div>
@@ -2093,7 +2097,11 @@
           <button type="button" class="btn btn-sm" onclick="clearScanQueue()">Clear</button>
         </div>
         <div id="scanThumbGrid" class="scan-thumb-grid"></div>
-        <button type="button" id="runScanBtn" class="btn btn-primary" style="width:100%;margin-top:10px;padding:11px;" onclick="runBulkBookScan()">
+        <label style="display:flex;align-items:center;gap:6px;margin-top:9px;font-size:0.74rem;font-weight:700;color:var(--text-sec);cursor:pointer;">
+          <input type="checkbox" id="scanAutoFlattenChk" checked />
+          <span>✨ Auto-clean shadows on curved, warped, or crumpled paper</span>
+        </label>
+        <button type="button" id="runScanBtn" class="btn btn-primary" style="width:100%;margin-top:8px;padding:11px;" onclick="runBulkBookScan()">
           ✨ Read Book Pages Now
         </button>
       </div>
@@ -2343,7 +2351,7 @@
     const OFF_LEAVE_BTNS = [
       { code: "HKM",  sub: "Rest • 0h" },
       { code: "HRM",  sub: "Off • 0h"  },
-      { code: "CR",   sub: "AL • 7h"   },
+      { code: "CR",   sub: "AL • 7-2(CR)" },
       { code: "CS",   sub: "MC • 7h"   },
       { code: "CK",   sub: "EL • 7h"   },
       { code: "HKA",  sub: "PH • 7h"   },
@@ -2546,6 +2554,8 @@
 
     function normalizeCode(raw) {
       let s = String(raw || "").trim().toUpperCase().replace(/[®©*]/g, "").replace(/\s+/g, "");
+      if (!s) return "";
+      if (/^(?:7[-.:]?2|AM)[\/(\[-]*CR[\])\]]*$/.test(s) || /^CR[\/(\[-]*(?:7[-.:]?2|AM)[\])\]]*$/.test(s)) return "CR";
       if (s === "AM") return "7-2";
       if (s === "PM") return "2-9";
       if (s === "KM" || s === "KM1") return "9-7";
@@ -4326,7 +4336,7 @@
       const data = imgData.data;
       const totalPx = w * h;
 
-      // Step 2: Sample luminance histogram (2nd to 98th percentile) for adaptive contrast stretch
+      // Step 2A: Local Illumination Flattening (removes spine-curve & crumpled-crease shadows on paper)
       const hist = new Uint32Array(256);
       const lum = new Float32Array(totalPx);
       for (let i = 0, p = 0; i < data.length; i += 4, p++) {
@@ -4335,6 +4345,94 @@
         hist[l < 0 ? 0 : (l > 255 ? 255 : (l | 0))]++;
       }
 
+      let medAcc = 0, medianL = 128;
+      for (let b = 0; b < 256; b++) {
+        medAcc += hist[b];
+        if (medAcc >= totalPx * 0.5) { medianL = b; break; }
+      }
+
+      // Apply local paper background division only on light-paper photos (skips dark-mode screenshots)
+      const deShadowBlend = opts.deShadowBlend != null ? opts.deShadowBlend : 0.76;
+      if (medianL > 105 && deShadowBlend > 0) {
+        const tileSize = Math.max(32, Math.round(Math.max(w, h) / 34));
+        const gCols = Math.max(2, Math.ceil(w / tileSize));
+        const gRows = Math.max(2, Math.ceil(h / tileSize));
+        const rawBg = new Float32Array(gCols * gRows);
+        const tileBins = new Uint32Array(32);
+
+        for (let gy = 0; gy < gRows; gy++) {
+          const y0 = gy * tileSize;
+          const y1 = Math.min(h, y0 + tileSize);
+          for (let gx = 0; gx < gCols; gx++) {
+            const x0 = gx * tileSize;
+            const x1 = Math.min(w, x0 + tileSize);
+            tileBins.fill(0);
+            let cnt = 0;
+            for (let yy = y0; yy < y1; yy += 2) {
+              const rOff = yy * w;
+              for (let xx = x0; xx < x1; xx += 2) {
+                tileBins[Math.min(31, (lum[rOff + xx] >> 3))]++;
+                cnt++;
+              }
+            }
+            // 85th-percentile luminance estimates local paper brightness ignoring dark ink strokes
+            const target = cnt * 0.85;
+            let cAcc = 0, bgVal = medianL;
+            for (let b = 0; b < 32; b++) {
+              cAcc += tileBins[b];
+              if (cAcc >= target) { bgVal = b * 8 + 4; break; }
+            }
+            rawBg[gy * gCols + gx] = Math.max(60, bgVal);
+          }
+        }
+
+        // 3x3 smooth the illumination grid so paper folds lift seamlessly without block edges
+        const smoothBg = new Float32Array(gCols * gRows);
+        for (let gy = 0; gy < gRows; gy++) {
+          for (let gx = 0; gx < gCols; gx++) {
+            let sum = 0, n = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = gy + dy;
+              if (ny < 0 || ny >= gRows) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = gx + dx;
+                if (nx < 0 || nx >= gCols) continue;
+                sum += rawBg[ny * gCols + nx];
+                n++;
+              }
+            }
+            smoothBg[gy * gCols + gx] = sum / Math.max(1, n);
+          }
+        }
+
+        hist.fill(0);
+        for (let y = 0; y < h; y++) {
+          const fy = Math.max(0, Math.min(gRows - 1.001, (y + 0.5) / tileSize - 0.5));
+          const gy0 = fy | 0;
+          const gy1 = Math.min(gRows - 1, gy0 + 1);
+          const wy = fy - gy0;
+          const rOff = y * w;
+
+          for (let x = 0; x < w; x++) {
+            const fx = Math.max(0, Math.min(gCols - 1.001, (x + 0.5) / tileSize - 0.5));
+            const gx0 = fx | 0;
+            const gx1 = Math.min(gCols - 1, gx0 + 1);
+            const wx = fx - gx0;
+
+            const topBg = smoothBg[gy0 * gCols + gx0] * (1 - wx) + smoothBg[gy0 * gCols + gx1] * wx;
+            const botBg = smoothBg[gy1 * gCols + gx0] * (1 - wx) + smoothBg[gy1 * gCols + gx1] * wx;
+            const localBg = Math.max(55, topBg * (1 - wy) + botBg * wy);
+
+            const p = rOff + x;
+            const flatL = Math.min(255, (lum[p] / localBg) * 242);
+            const mixed = lum[p] * (1 - deShadowBlend) + flatL * deShadowBlend;
+            lum[p] = mixed;
+            hist[mixed < 0 ? 0 : (mixed > 255 ? 255 : (mixed | 0))]++;
+          }
+        }
+      }
+
+      // Step 2B: Sample luminance histogram (1.5th to 98.5th percentile) for adaptive contrast stretch
       const lowCut = totalPx * 0.015;
       const highCut = totalPx * 0.985;
       let acc = 0, minL = 0, maxL = 255;
@@ -4547,12 +4645,34 @@
       const mergedByPair = {};
       let done = 0;
       let errCount = 0;
+      const autoFlatten = !!(document.getElementById("scanAutoFlattenChk") && document.getElementById("scanAutoFlattenChk").checked);
+
+      const preparePhotoForScan = async (photo) => {
+        if (!autoFlatten || photo.enhanced) return photo.dataUrl;
+        try {
+          const im = await loadImageElement(photo.dataUrl);
+          const cvs = document.createElement("canvas");
+          cvs.width = im.width;
+          cvs.height = im.height;
+          cvs.getContext("2d").drawImage(im, 0, 0);
+          const cleaned = enhanceCanvasForText(cvs, {
+            targetLongSide: Math.max(im.width, im.height),
+            deShadowBlend: 0.68,
+            contrastBlend: 0.55,
+            sharpAmount: 0.9
+          });
+          return cleaned.toDataURL("image/jpeg", 0.86);
+        } catch (ePrep) {
+          return photo.dataUrl;
+        }
+      };
 
       const scanOne = async (photo) => {
         try {
+          const payloadB64 = await preparePhotoForScan(photo);
           const res = await apiPost({
             action: "scanBookImage",
-            imageBase64: photo.dataUrl,
+            imageBase64: payloadB64,
             mimeType: "image/jpeg",
             weekLabel: wk.label,
             weekDates: wk.dates,
@@ -4631,7 +4751,10 @@
       ];
       return codes.map((g) => `
         <optgroup label="${g.grp}">
-          ${g.items.map((c) => `<option value="${c}" ${c === selectedCode ? "selected" : ""}>${c || "—"}</option>`).join("")}
+          ${g.items.map((c) => {
+            const lbl = c === "CR" ? "CR / 7-2(CR)" : (c || "—");
+            return `<option value="${c}" ${c === selectedCode ? "selected" : ""}>${lbl}</option>`;
+          }).join("")}
         </optgroup>
       `).join("");
     }
