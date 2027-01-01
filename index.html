@@ -2393,6 +2393,7 @@
       draftReqDateIso: "",
       weeksData: {},
       rosterSnapshots: {},
+      fetchedWeekSnaps: {},
       jjbkMap: {},
       ytd2027: null,
       dataYearMode: "2026",
@@ -3643,6 +3644,13 @@
 
       if (!snap || !snap.rows) {
         document.getElementById("rosterTabTitle").textContent = `2027 Roster — ${wk.label}`;
+        if (isApiConfigured() && !state.fetchedWeekSnaps[wk.monIso]) {
+          emptyEl.textContent = `Loading 2027 Roster tab for ${wk.label}...`;
+          emptyEl.classList.remove("hidden");
+          wrapEl.classList.add("hidden");
+          fetchSingleWeekSnapshot(wk);
+          return;
+        }
         emptyEl.textContent = `Weekly tab for ${wk.label} has not been created yet in your Roster Unit Porter 2027 Google Sheet (or press ↻ Refresh to sync).`;
         emptyEl.classList.remove("hidden");
         wrapEl.classList.add("hidden");
@@ -3677,6 +3685,24 @@
           </tr>
         `;
       }).join("");
+    }
+
+    async function fetchSingleWeekSnapshot(wk) {
+      if (!wk || !wk.monIso || state.fetchedWeekSnaps[wk.monIso]) return;
+      state.fetchedWeekSnaps[wk.monIso] = true;
+      try {
+        const res = await apiGet({ action: "weekSnapshot", weekLabel: wk.label });
+        if (res && res.ok && res.rosterSnapshot && res.rosterSnapshot.monIso) {
+          state.rosterSnapshots[res.rosterSnapshot.monIso] = res.rosterSnapshot;
+          saveLocalCache();
+        }
+      } catch (err) {
+        // Allow retry if user navigates back later
+        delete state.fetchedWeekSnaps[wk.monIso];
+      }
+      if (state.activeTab === "roster" && getCurrentWeek().monIso === wk.monIso) {
+        renderRosterTab();
+      }
     }
 
     async function picSyncWeekToRoster() {
@@ -3823,6 +3849,236 @@
             </tr>
           `;
         }).join("");
+      }
+    }
+
+    // =========================================================================
+    // 12. BULK PHYSICAL REQUEST BOOK SCANNER + PHOTO VIEWER, ZOOM & CROPPER
+    // =========================================================================
+    function openScanModal() {
+      renderScanQueue();
+      renderScanEntries();
+      const prog = document.getElementById("scanProgressBar");
+      if (prog) prog.classList.add("hidden");
+      openModal("scanModal");
+    }
+
+    async function compressImageFile(file) {
+      const maxDim = 1200;
+      const quality = 0.78;
+      let bmp = null;
+      try {
+        if (typeof createImageBitmap === "function") {
+          bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+        }
+      } catch (eBmp) {
+        bmp = null;
+      }
+
+      if (bmp) {
+        const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const cvs = document.createElement("canvas");
+        cvs.width = w;
+        cvs.height = h;
+        cvs.getContext("2d").drawImage(bmp, 0, 0, w, h);
+        try { bmp.close(); } catch (eC) {}
+        return cvs.toDataURL("image/jpeg", quality);
+      }
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = dataUrl;
+      });
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const cvs = document.createElement("canvas");
+      cvs.width = w;
+      cvs.height = h;
+      cvs.getContext("2d").drawImage(img, 0, 0, w, h);
+      return cvs.toDataURL("image/jpeg", quality);
+    }
+
+    async function rotateDataUrl90(dataUrl) {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = dataUrl;
+      });
+      const cvs = document.createElement("canvas");
+      cvs.width = img.height;
+      cvs.height = img.width;
+      const ctx = cvs.getContext("2d");
+      ctx.translate(cvs.width / 2, cvs.height / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      return cvs.toDataURL("image/jpeg", 0.8);
+    }
+
+    async function onScanFilesPicked(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f && /^image\//i.test(f.type || "image/"));
+      if (!files.length) return;
+      showToast(`Loading ${files.length} photo(s)...`);
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const dataUrl = await compressImageFile(files[i]);
+          state.scanPhotos.push({
+            id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+            name: files[i].name || `Page ${state.scanPhotos.length + 1}`,
+            dataUrl,
+            origDataUrl: dataUrl
+          });
+        } catch (err) {
+          logClientError("scanPhotoLoad", err.message || String(err));
+        }
+      }
+      renderScanQueue();
+    }
+
+    async function rotateQueuedPhoto(idx) {
+      const p = state.scanPhotos[idx];
+      if (!p) return;
+      try {
+        p.dataUrl = await rotateDataUrl90(p.dataUrl);
+        renderScanQueue();
+      } catch (err) {
+        showToast("Could not rotate photo.");
+      }
+    }
+
+    function removeScanPhoto(idx) {
+      state.scanPhotos.splice(idx, 1);
+      renderScanQueue();
+    }
+
+    function clearScanQueue() {
+      state.scanPhotos = [];
+      state.scanEntries = [];
+      renderScanQueue();
+      renderScanEntries();
+      const prog = document.getElementById("scanProgressBar");
+      if (prog) prog.classList.add("hidden");
+    }
+
+    function renderScanQueue() {
+      const sec = document.getElementById("scanQueueSection");
+      const cnt = document.getElementById("scanPhotoCount");
+      const grid = document.getElementById("scanThumbGrid");
+      if (!sec || !grid) return;
+
+      sec.classList.toggle("hidden", state.scanPhotos.length === 0);
+      if (cnt) cnt.textContent = String(state.scanPhotos.length);
+
+      grid.innerHTML = state.scanPhotos.map((p, idx) => `
+        <div class="scan-thumb-card">
+          <img class="scan-thumb-img" src="${p.dataUrl}" alt="${escapeHtml(p.name)}" onclick="openPhotoEditor(${idx})" />
+          <div class="scan-thumb-bar">
+            <button type="button" title="Zoom & Crop" onclick="openPhotoEditor(${idx})">✂</button>
+            <button type="button" title="Rotate 90°" onclick="rotateQueuedPhoto(${idx})">↻</button>
+            <button type="button" title="Remove" onclick="removeScanPhoto(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function runBulkBookScan() {
+      if (!state.scanPhotos.length) {
+        showToast("Add at least one Request Book photo first.");
+        return;
+      }
+      const btn = document.getElementById("runScanBtn");
+      const prog = document.getElementById("scanProgressBar");
+      const wk = getCurrentWeek();
+      btn.disabled = true;
+      btn.textContent = "Reading pages...";
+      prog.classList.remove("hidden");
+      prog.textContent = `Reading 0 / ${state.scanPhotos.length} page(s)...`;
+
+      const mergedByPair = {};
+      let done = 0;
+      let errCount = 0;
+
+      const scanOne = async (photo) => {
+        try {
+          const res = await apiPost({
+            action: "scanBookImage",
+            imageBase64: photo.dataUrl,
+            mimeType: "image/jpeg",
+            weekLabel: wk.label,
+            weekDates: wk.dates,
+            pin: state.pin
+          });
+          if (!res || !res.ok) throw new Error((res && res.error) || "Scan failed");
+          const list = Array.isArray(res.entries) ? res.entries : [];
+          list.forEach((ent) => {
+            const targetWk = ent.weekLabel || wk.label;
+            const pairKey = `${targetWk}||${ent.staffId}`;
+            const cleanDays = enforceHkmBeforeHrm(ent.days || ["", "", "", "", "", "", ""]).days;
+            const dispDate = ent.dispDate || isoToDispDate(todayMytIso());
+            const reqDateIso = dispDateToIso(dispDate) || todayMytIso();
+            const rmk = String(ent.remarks || "Scanned from Book").trim();
+            if (!mergedByPair[pairKey]) {
+              mergedByPair[pairKey] = {
+                checked: true,
+                weekLabel: targetWk,
+                staffId: ent.staffId,
+                days: cleanDays,
+                remarks: rmk,
+                dispDate,
+                reqDateIso
+              };
+            } else {
+              const ex = mergedByPair[pairKey];
+              for (let d = 0; d < 7; d++) {
+                if (cleanDays[d] && !ex.days[d]) ex.days[d] = cleanDays[d];
+              }
+              ex.days = enforceHkmBeforeHrm(ex.days).days;
+              if (rmk && ex.remarks.toLowerCase().indexOf(rmk.toLowerCase()) === -1) {
+                ex.remarks = ex.remarks ? `${ex.remarks}; ${rmk}` : rmk;
+              }
+            }
+          });
+        } catch (err) {
+          errCount++;
+          logClientError("scanBookImage", err.message || String(err));
+        } finally {
+          done++;
+          prog.textContent = `Reading ${done} / ${state.scanPhotos.length} page(s)...`;
+        }
+      };
+
+      // Run 2 photos in parallel for speed without triggering API rate limits
+      const queue = state.scanPhotos.slice();
+      const workers = [0, 1].map(async () => {
+        while (queue.length) {
+          const next = queue.shift();
+          if (next) await scanOne(next);
+        }
+      });
+      await Promise.all(workers);
+
+      state.scanEntries = Object.values(mergedByPair);
+      renderScanEntries();
+
+      btn.disabled = false;
+      btn.textContent = "✨ Read Book Pages Now";
+      if (state.scanEntries.length) {
+        prog.textContent = `✓ Found ${state.scanEntries.length} entry(s) across ${new Set(state.scanEntries.map((e) => e.weekLabel)).size} week(s)${errCount ? ` (${errCount} photo error)` : ""}. Review drop-downs below and import.`;
+      } else {
+        prog.textContent = errCount
+          ? "Could not read photo(s). Check 🐞 Log Error or crop closer to the table and retry."
+          : "No porter rows detected. Try cropping closer to the handwritten table and scan again.";
       }
     }
 
