@@ -2340,6 +2340,7 @@
     const LS_ROLE_KEY     = "up_hqe2_role_sess_v1";
     const LS_BIO_KEY      = "up_hqe2_bio_cred_v1";
     const LS_DEMO_DATA    = "up_hqe2_demo_weeks_v1";
+    const SS_VIEW_STATE   = "up_hqe2_view_state_v1";
 
     function getApiUrl() {
       try {
@@ -3371,6 +3372,9 @@
         }
         updateErrorPill();
         renderAll();
+        if (state.activeTab === "roster") {
+          refreshActiveRosterMirror(true);
+        }
         if (isManual) showToast(t("toastSynced"));
 
         // Non-blocking background YTD refresh
@@ -3470,14 +3474,62 @@
       refreshBiometricModalUi();
     }
 
+    function isPageReloadNav() {
+      try {
+        const navs = performance.getEntriesByType && performance.getEntriesByType("navigation");
+        if (navs && navs.length && navs[0].type) return navs[0].type === "reload";
+        if (performance.navigation && typeof performance.navigation.type === "number") {
+          return performance.navigation.type === 1;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function saveSessionViewState() {
+      try {
+        sessionStorage.setItem(SS_VIEW_STATE, JSON.stringify({
+          tab: state.activeTab,
+          weekLabel: state.selectedWeekLabel,
+          userPickedWeek: !!state.userPickedWeek
+        }));
+      } catch (e) {}
+    }
+
+    function restoreSessionViewStateOnReload() {
+      try {
+        if (!isPageReloadNav()) {
+          sessionStorage.removeItem(SS_VIEW_STATE);
+          return;
+        }
+        const raw = sessionStorage.getItem(SS_VIEW_STATE);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return;
+
+        const validTabs = ["request", "liveBook", "roster", "data", "guide"];
+        if (validTabs.indexOf(saved.tab) !== -1) {
+          state.activeTab = saved.tab;
+        }
+        if (saved.weekLabel && WEEKS.some((w) => w.label === saved.weekLabel)) {
+          state.selectedWeekLabel = saved.weekLabel;
+          state.userPickedWeek = !!saved.userPickedWeek;
+        }
+      } catch (e) {}
+    }
+
+    function applyActiveTabUi(tab) {
+      ["request", "liveBook", "roster", "data", "guide"].forEach((tKey) => {
+        const btn = document.getElementById("tabBtn_" + tKey);
+        const panel = document.getElementById("tabPanel_" + tKey);
+        if (btn) btn.classList.toggle("active", tKey === tab);
+        if (panel) panel.classList.toggle("hidden", tKey !== tab);
+      });
+    }
+
     function switchTab(tab) {
       state.activeTab = tab;
-      ["request", "liveBook", "roster", "data", "guide"].forEach((t) => {
-        const btn = document.getElementById("tabBtn_" + t);
-        const panel = document.getElementById("tabPanel_" + t);
-        if (btn) btn.classList.toggle("active", t === tab);
-        if (panel) panel.classList.toggle("hidden", t !== tab);
-      });
+      applyActiveTabUi(tab);
+      saveSessionViewState();
 
       if (tab === "request") renderRequestTab();
       else if (tab === "liveBook") renderLiveBookTab();
@@ -3582,6 +3634,7 @@
       if (!sel) return;
       state.selectedWeekLabel = sel.value;
       state.userPickedWeek = true;
+      saveSessionViewState();
       loadDraftForSelectedStaff();
       renderAll();
       if (state.activeTab === "roster") refreshActiveRosterMirror(true);
@@ -3593,6 +3646,7 @@
       const next = Math.max(0, Math.min(list.length - 1, (idx < 0 ? 0 : idx) + delta));
       state.selectedWeekLabel = list[next].label;
       state.userPickedWeek = true;
+      saveSessionViewState();
       loadDraftForSelectedStaff();
       renderAll();
       if (state.activeTab === "roster") refreshActiveRosterMirror(true);
@@ -5770,7 +5824,11 @@
         updateInstallUi();
       });
 
-      // Restore theme, language, and role session
+      restoreRoleSession();
+      state.selectedWeekLabel = pickInitialOpenWeek();
+      restoreSessionViewStateOnReload();
+
+      // Restore theme and language
       try {
         setTheme(localStorage.getItem(LS_THEME_KEY) || "auto");
         setLang(localStorage.getItem(LS_LANG_KEY) || "en");
@@ -5779,8 +5837,9 @@
         setLang("en");
       }
 
-      restoreRoleSession();
-      state.selectedWeekLabel = pickInitialOpenWeek();
+      applyActiveTabUi(state.activeTab);
+      saveSessionViewState();
+      window.addEventListener("pagehide", saveSessionViewState);
       bindPhotoStageInteractions();
 
       const rmkEl = document.getElementById("remarksInput");
